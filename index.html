@@ -1175,7 +1175,7 @@
     function runeAfterDamage(attacker,target,actualHpLoss,source){
       if(!attacker||!target||actualHpLoss<=0)return;
       const rune=getRune(attacker.side);
-      if(rune?.name==='Lifesteal'){
+      if(rune?.name==='Lifesteal'&&!attacker.sharedDeathGravestone){
         const heal=actualHpLoss*.20,missing=Math.max(0,attacker.maxHp-attacker.hp),actual=Math.min(missing,heal);
         attacker.hp+=actual;
         const overflow=Math.max(0,heal-actual)*1.5;
@@ -1239,25 +1239,31 @@
       frameStatsSnapshot=null;
     }
     function clearVesselStatuses(ball){
-      for(const k of ['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','seraphBleedTimer','seraphForcedTimer','aegisFearedTimer','aegisHealBlockTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'])if(typeof ball[k]==='number')ball[k]=0;
+      for(const k of ['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','seraphBleedTimer','seraphFearTimer','seraphForcedTimer','aegisFearedTimer','aegisHealBlockTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'])if(typeof ball[k]==='number')ball[k]=0;
       ball.slowFactor=1;ball.pistoleerSlowFactor=1;ball.seraphForcedOwner=null;ball.seraphForcedVx=0;ball.seraphForcedVy=0;ball.seraphBleedOwner=null;ball.qiBurnOwner=null;ball.qiWindPushOwner=null;ball.qiWindPushed=false;ball.burnOwner=null;ball.viperPoisonOwner=null;ball.cosmosOverloaded=false;ball.wardenDeathMark=null;ball.wardenExecutionMark=null;
     }
     function applyWarriorLastFuneral(owner,victim){
       if(!owner||owner.typeKey!=='warriorvessel'||!victim||victim.warriorFuneralTriggered)return;
       victim.warriorFuneralTriggered=true;
+      const oldMax=owner.maxHp;owner.maxHp=Math.max(1,owner.maxHp-SKILL_CONFIG.warriorvessel.funeralMaxHpLoss);owner.hp=Math.min(owner.hp,owner.maxHp);
+      createShockwave(owner.x,owner.y,Math.max(canvas.width,canvas.height),'#541923',5);createShockwave(owner.x,owner.y,owner.radius*2.8,'#9b3038',3);
+      createParticles(owner.x,owner.y,'#171316',22,1.35);createParticles(owner.x,owner.y,'#8b2933',12,1.05);
+      createFloatingText(owner.x,owner.y-owner.radius-16,`LAST FUNERAL · −${oldMax-owner.maxHp} MAX HP`,'#b77a7c');
       for(const foe of getOpponents(owner)){
-        foe.maxHp=Math.max(1,foe.maxHp-20);foe.hp=Math.min(foe.hp,foe.maxHp);
-        createFloatingText(foe.x,foe.y-foe.radius-14,'−20 HP TỐI ĐA · LAST FUNERAL','#e5e7eb');
-        foe.takeDamage(20,'Warrior Vessel • Last Funeral',false,owner);
+        if(!foe||foe.hp<=0||foe.isDead)continue;
+        createShockwave(foe.x,foe.y,foe.radius*3.4,'#6b202b',3);createParticles(foe.x,foe.y,'#171316',10,.9);createFloatingText(foe.x,foe.y-foe.radius-14,'−20 · LAST FUNERAL','#bd7778');
+        foe.takeDamage(SKILL_CONFIG.warriorvessel.funeralDamage,'Warrior Vessel • Last Funeral',false,owner);
       }
-      logMessage('⚔️ LAST FUNERAL: kẻ địch còn lại mất vĩnh viễn 20 HP tối đa và chịu 20 sát thương!','wrath');
+      logMessage('⚔️ LAST FUNERAL: Warrior Vessel hy sinh 20 HP tối đa vĩnh viễn để gây 20 sát thương lên mọi kẻ địch còn sống!','wrath');
     }
     function activateSharedDeath(owner,target){
-      if(sharedDeathLinks.some(l=>l.timer>0||l.after))return;
-      sharedDeathLinks.push({owner,target,teamA:owner.team,teamB:target.team,timer:6,after:false,tick:0,pendingTargets:[],funeralApplied:false});
-      owner.vesselSharedDeathActive=true;target.sharedDeathLocked=false;target.sharedDeathGravestone=false;target.sharedDeathPendingDeath=false;
-      createShockwave(target.x,target.y,100,'#f5e7c6',5);createFloatingText(target.x,target.y-target.radius-22,'🪦 SHARED DEATH · 6s','#f5e7c6');
-      logMessage(`⚔️ Shared Death liên kết ${owner.name} và ${target.name} trong 6 giây!`,'wrath');
+      if(!owner||!target||sharedDeathLinks.some(l=>l.timer>0||l.after))return;
+      const markedTargets=getOpponents(owner).filter(e=>e&&e.hp>0&&!e.isDead);
+      const link={owner,target,teamA:owner.team,teamB:target.team,timer:SKILL_CONFIG.warriorvessel.sharedDeathDuration,after:false,tick:0,pendingTargets:markedTargets.slice(),funeralApplied:false};
+      sharedDeathLinks.push(link);owner.vesselSharedDeathActive=true;
+      markedTargets.forEach(e=>{e.sharedDeathLocked=true;e.sharedDeathGravestone=true;e.sharedDeathPendingDeath=false;createFloatingText(e.x,e.y-e.radius-22,'🪦 DEATH MARK · 6s','#b8797d');createParticles(e.x,e.y,'#26171b',7,.65);});
+      createShockwave(target.x,target.y,Math.max(canvas.width,canvas.height)*.48,'#6e202b',5);createShockwave(target.x,target.y,100,'#a33a3e',3);
+      logMessage(`⚔️ SHARED DEATH: ${markedTargets.length} kẻ địch bị đánh dấu trong 6 giây; đồng minh được Death Denied!`,'wrath');
     }
     function stormTargetControlled(target){
       return !!target&&(target.stunTimer>0||target.slowTimer>0||target.drownedTimer>0||target.cosmosOverloaded||target.aegisFearedTimer>0||target.wardenSuppressTimer>0||target.seraphForcedTimer>0||target.qiWindPushTimer>0);
@@ -1353,7 +1359,7 @@
 
     function transferAllyDebuffsToSeraph(b){
       if(!b||b.typeKey!=='seraphvessel')return;
-      const keys=['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','aegisFearedTimer','aegisHealBlockTimer','seraphBleedTimer','seraphForcedTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'];
+      const keys=['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','aegisFearedTimer','aegisHealBlockTimer','seraphBleedTimer','seraphFearTimer','seraphForcedTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'];
       getAllBalls().filter(a=>a.team===b.team&&a!==b&&a.hp>0&&!a.isDead).forEach(a=>{
         if(a.pistoleerSlowTimer>0)b.pistoleerSlowFactor=Math.min(b.pistoleerSlowFactor||1,a.pistoleerSlowFactor||1);
         if(a.burnTimer>0)b.burnOwner=a.burnOwner||null;if(a.viperPoisonTimer>0)b.viperPoisonOwner=a.viperPoisonOwner||null;if(a.qiBurnTimer>0)b.qiBurnOwner=a.qiBurnOwner||null;if(a.seraphBleedTimer>0)b.seraphBleedOwner=a.seraphBleedOwner||null;
@@ -1376,6 +1382,14 @@
         if(b.typeKey!=='warriorvessel'&&b.typeKey!=='seraphvessel')continue;
         if(!b.vesselAwakened){
           b.vesselAwakeningTimer-=dt;
+          if(b.typeKey==='warriorvessel'&&b.vesselAwakeningTimer<=4.5){
+            if(!b.vesselAwakeningCharging){b.vesselAwakeningCharging=true;b.vesselAwakeningSavedVx=b.vx;b.vesselAwakeningSavedVy=b.vy;}
+            b.vx=0;b.vy=0;const charge=1-Math.max(0,b.vesselAwakeningTimer)/4.5,pulse=.5+.5*Math.sin(globalTick*.28);
+            ctx.save();ctx.translate(b.x,b.y);ctx.globalAlpha=.22+.62*charge;ctx.strokeStyle='#7d2832';ctx.shadowColor='#9b2636';ctx.shadowBlur=10+20*pulse;ctx.lineWidth=1.4+charge;
+            for(let n=0;n<4;n++){ctx.beginPath();ctx.ellipse(0,0,b.radius+8+n*8+Math.sin(globalTick*.08+n)*3,b.radius+5+n*7,globalTick*.002*(n%2?1:-1),0,Math.PI*2);ctx.stroke();}
+            ctx.strokeStyle='rgba(18,12,17,.9)';ctx.lineWidth=1.6;for(let n=0;n<5;n++){const a=n*1.256+globalTick*.004;ctx.beginPath();ctx.moveTo(Math.cos(a)*(b.radius*.45),Math.sin(a)*(b.radius*.45));ctx.lineTo(Math.cos(a+.22)*(b.radius+12+charge*18),Math.sin(a+.22)*(b.radius+12+charge*18));ctx.stroke();}ctx.restore();
+            if(globalTick%7===0){const a=globalTick*.071,r=b.radius+10+Math.random()*18;createParticles(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,globalTick%2?'#6d202b':'#171316',1,.8);}
+          }
           if(b.typeKey==='seraphvessel'&&b.vesselAwakeningTimer<=4.5){
             const charge=1-Math.max(0,b.vesselAwakeningTimer)/4.5,pulse=.5+.5*Math.sin(globalTick*.32);
             ctx.save();ctx.globalAlpha=.25+.55*charge;ctx.strokeStyle='#fff0b5';ctx.shadowColor='#fff3c4';ctx.shadowBlur=10+20*pulse;ctx.lineWidth=1.5;
@@ -1383,7 +1397,11 @@
             ctx.restore();
             if(globalTick%5===0){const a=Math.random()*Math.PI*2,r=b.radius+12+Math.random()*28;createParticles(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,'#fff1b8',1,.8);}
           }
-          if(b.vesselAwakeningTimer<=0){b.vesselAwakened=true;vesselNightActive=true;const cfg=SKILL_CONFIG[b.typeKey],gain=b.typeKey==='warriorvessel'?30:50;b.maxHp=cfg.awakenedMaxHp;b.hp=Math.min(b.maxHp,b.hp+gain);b.contactDmg=b.typeKey==='warriorvessel'?10:1;createShockwave(b.x,b.y,125,b.typeKey==='warriorvessel'?'#9ca3af':'#f5e6b8',6);createParticles(b.x,b.y,b.typeKey==='warriorvessel'?'#d1d5db':'#fff1b8',48,2);logMessage(`✦ ${b.name} thức tỉnh Indweller: HP tối đa ${b.maxHp}, hồi ${gain} HP!`,b.typeKey==='warriorvessel'?'wrath':'angel');if(b.typeKey==='seraphvessel'){b.seraphSavedVx=b.vx;b.seraphSavedVy=b.vy;b.seraphPurgeTimer=2;b.shield+=30;b.shieldTimer=0;createShockwave(b.x,b.y,canvas.width*.72,'#fff1b8',5);}}}
+          if(b.vesselAwakeningTimer<=0){b.vesselAwakened=true;const cfg=SKILL_CONFIG[b.typeKey],gain=b.typeKey==='warriorvessel'?30:50;b.maxHp=cfg.awakenedMaxHp;b.hp=Math.min(b.maxHp,b.hp+gain);b.contactDmg=b.typeKey==='warriorvessel'?10:1;
+            if(b.typeKey==='warriorvessel'){const saved=Math.hypot(b.vesselAwakeningSavedVx||0,b.vesselAwakeningSavedVy||0),fallback=getNearestEnemy(b),a=fallback?Math.atan2(fallback.y-b.y,fallback.x-b.x):(b.team===1?0:Math.PI),sp=b.baseSpeed*cfg.speedMult;if(saved>.15){b.vx=b.vesselAwakeningSavedVx;b.vy=b.vesselAwakeningSavedVy;}else{b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;}b.vesselAwakeningCharging=false;b.vesselAwakeningSavedVx=0;b.vesselAwakeningSavedVy=0;createShockwave(b.x,b.y,canvas.width*.48,'#76232e',7);createShockwave(b.x,b.y,canvas.width*.28,'#1b1118',5);createParticles(b.x,b.y,'#171316',56,2.3);createParticles(b.x,b.y,'#8e2d37',30,1.8);}
+            else createShockwave(b.x,b.y,125,'#f5e6b8',6);
+            createParticles(b.x,b.y,b.typeKey==='warriorvessel'?'#8e2d37':'#fff1b8',48,2);logMessage(`✦ ${b.name} thức tỉnh Indweller: HP tối đa ${b.maxHp}, hồi ${gain} HP!`,b.typeKey==='warriorvessel'?'wrath':'angel');
+            if(b.typeKey==='seraphvessel'){b.seraphSavedVx=b.vx;b.seraphSavedVy=b.vy;b.seraphPurgeTimer=2;b.shield+=30;b.shieldTimer=0;createShockwave(b.x,b.y,canvas.width*.72,'#fff1b8',5);}}}
         if(b.typeKey==='warriorvessel'&&b.vesselAwakened){
           const spearRange=b.radius*2*(SKILL_CONFIG.warriorvessel?.spearRangeDiam||4.5);
           if(b.vesselSpearWindup>0){
@@ -1394,32 +1412,28 @@
             ctx.restore();
             for(let n=0;n<3;n++){const a=globalTick*.09+n*Math.PI*2/3;const px=b.x+Math.cos(a)*(b.radius+10+charge*8),py=b.y+Math.sin(a)*(b.radius+10+charge*8);ctx.save();ctx.fillStyle='#c46a45';ctx.shadowColor='#e18b5d';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(px,py,1.5+charge,0,Math.PI*2);ctx.fill();ctx.restore();}
             if(b.vesselSpearWindup<=0){
-              const target=getOpponents(b).filter(e=>e&&e.hp>0&&!e.isDead&&Math.hypot(e.x-b.x,e.y-b.y)<=spearRange+e.radius).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];
-              if(target){b.vesselSpearAngle=Math.atan2(target.y-b.y,target.x-b.x);b.vesselSpearOrigin={x:b.x,y:b.y};b.vesselSpearHitIds=new Set();b.vesselSpearAttackTimer=.38;createFloatingText(b.x,b.y-b.radius-20,'DEATH SPEAR · THRUST','#c98a68');}
+              const target=getOpponents(b).filter(e=>e&&e.hp>0&&!e.isDead&&Math.hypot(e.x-b.x,e.y-b.y)<=spearRange).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];
+              b.vesselSpearAngle=target?Math.atan2(target.y-b.y,target.x-b.x):Math.atan2(b.vy,b.vx);
+              b.vesselSpearOrigin={x:b.x,y:b.y};b.vesselSpearHitIds=new Set();b.vesselSpearHealApplied=false;b.vesselSpearAttackTimer=.38;
+              createFloatingText(b.x,b.y-b.radius-20,target?'DEATH SPEAR · THRUST':'DEATH SPEAR · EMPTY THRUST','#c98a68');
               b.vesselSpearTimer=2.5;
             }
           }else if(b.vesselSpearAttackTimer>0){
             b.vesselSpearAttackTimer=Math.max(0,b.vesselSpearAttackTimer-dt);
             const progress=1-b.vesselSpearAttackTimer/.38,angle=b.vesselSpearAngle||0,origin=b.vesselSpearOrigin||{x:b.x,y:b.y};
             const reach=spearRange*(.55+.45*Math.min(1,progress*2.2)),tip={x:origin.x+Math.cos(angle)*reach,y:origin.y+Math.sin(angle)*reach};
-            ctx.save();ctx.translate(origin.x,origin.y);ctx.rotate(angle);ctx.shadowColor='#a63f2b';ctx.shadowBlur=14;
-            ctx.strokeStyle='#281b18';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-b.radius*.3,0);ctx.lineTo(reach-7,0);ctx.stroke();
-            ctx.strokeStyle='#8f3d2b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-b.radius*.3,0);ctx.lineTo(reach-7,0);ctx.stroke();
-            for(let x=5;x<reach-12;x+=13){ctx.fillStyle='#171412';ctx.fillRect(x,-3,3,6);}
-            ctx.fillStyle='#b65b3c';ctx.beginPath();ctx.moveTo(reach+8,0);ctx.lineTo(reach-8,-6);ctx.lineTo(reach-4,0);ctx.lineTo(reach-8,6);ctx.closePath();ctx.fill();
-            ctx.strokeStyle='#d08a66';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(reach-12,-8);ctx.lineTo(reach-12,8);ctx.stroke();ctx.restore();
             for(const enemy of getOpponents(b)){
               if(!enemy||enemy.hp<=0||enemy.isDead||b.vesselSpearHitIds.has(enemy.id))continue;
-              if(distToSegment({x:enemy.x,y:enemy.y},origin,tip)<=enemy.radius+b.radius*.28){
+              if(distToSegment({x:enemy.x,y:enemy.y},origin,tip)<=enemy.radius+b.radius){
                 b.vesselSpearHitIds.add(enemy.id);activateSharedDeath(b,enemy);enemy.takeDamage(SKILL_CONFIG.warriorvessel?.spearDamage||20,'Warrior Vessel • Death Spear',false,b);
-                if(b.aegisHealBlockTimer<=0&&!b.sharedDeathGravestone)b.hp=Math.min(b.maxHp,b.hp+(SKILL_CONFIG.warriorvessel?.spearHeal||7)*wrathHealingScale(b));
-                createParticles(enemy.x,enemy.y,'#a94c32',12,1.2);
+                if(!b.vesselSpearHealApplied){b.vesselSpearHealApplied=true;if(b.aegisHealBlockTimer<=0&&!b.sharedDeathGravestone){b.hp=Math.min(b.maxHp,b.hp+(SKILL_CONFIG.warriorvessel?.spearHeal||7)*wrathHealingScale(b));createFloatingText(b.x,b.y-b.radius-16,'+7 HP · DEATH SPEAR','#b97868');}}
+                createShockwave(enemy.x,enemy.y,enemy.radius*2.6,'#76232e',3);createParticles(enemy.x,enemy.y,'#171316',12,1.2);createParticles(enemy.x,enemy.y,'#a94c32',8,1.0);
               }
             }
           }else{
             b.vesselSpearTimer-=dt;
             if(b.vesselSpearTimer<=0){
-              const target=getOpponents(b).filter(e=>e&&e.hp>0&&!e.isDead&&Math.hypot(e.x-b.x,e.y-b.y)<=spearRange+e.radius).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];
+              const target=getOpponents(b).filter(e=>e&&e.hp>0&&!e.isDead&&Math.hypot(e.x-b.x,e.y-b.y)<=spearRange).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];
               b.vesselSpearAngle=target?Math.atan2(target.y-b.y,target.x-b.x):Math.atan2(b.vy,b.vx);
               b.vesselSpearWindup=2.5;createFloatingText(b.x,b.y-b.radius-18,'DEATH SPEAR · CHARGING','#c98a68');
             }
@@ -1441,8 +1455,43 @@
           b.seraphNailTimer-=dt;if(b.seraphNailTimer<=0&&b.seraphPurgeTimer<=0){b.seraphNailTimer=3.5;const target=getNearestEnemy(b);if(target){const base=Math.atan2(target.y-b.y,target.x-b.x),speed=BASE_SPEED*2;for(const deg of [-15,0,15]){const a=base+deg*Math.PI/180;seraphNailProjectiles.push({owner:b,x:b.x,y:b.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:3,hit:false});}}}
         }
       }
-      for(let i=seraphNailProjectiles.length-1;i>=0;i--){const p=seraphNailProjectiles[i],o=p.owner;p.life-=dt;p.x+=p.vx;p.y+=p.vy;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#fff1b8';ctx.shadowBlur=12;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-2);ctx.lineTo(-11,0);ctx.lineTo(-7,2);ctx.closePath();ctx.fill();ctx.restore();const target=getOpponents(o).find(e=>Math.hypot(e.x-p.x,e.y-p.y)<=e.radius+o.radius*.35);if(target&&!p.hit){p.hit=true;target.takeDamage(5,'Seraph Vessel • Divine Nails',false,o);const a=Math.atan2(p.vy,p.vx),sp=target.baseSpeed*1.5;target.seraphForcedTimer=4;target.seraphForcedVx=Math.cos(a)*sp;target.seraphForcedVy=Math.sin(a)*sp;target.seraphForcedOwner=o;target.aegisFearedTimer=Math.max(target.aegisFearedTimer||0,5);createParticles(target.x,target.y,'#fff1b8',12,1.2);}if(p.life<=0||p.hit||p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)seraphNailProjectiles.splice(i,1);}
-      for(let i=sharedDeathLinks.length-1;i>=0;i--){const l=sharedDeathLinks[i];if(!l.after){l.timer=Math.max(0,l.timer-dt);if(l.timer<=0){l.owner.vesselSharedDeathActive=false;if(l.pendingTargets.length){l.after=true;l.tick=0;l.pendingTargets.forEach(t=>{t.sharedDeathLocked=true;t.sharedDeathGravestone=true;createFloatingText(t.x,t.y-t.radius-22,'🪦 LAST FUNERAL','#e5e7eb');});}else{l.target.sharedDeathLocked=false;sharedDeathLinks.splice(i,1);}}}else{l.tick-=dt;if(l.tick<=0){l.tick=.1;for(const t of [...l.pendingTargets]){if(t.hp>0&&!t.isDead)t.takeDamage(1,'Shared Death • Last Funeral',true,l.owner);else{if(!l.funeralApplied){applyWarriorLastFuneral(l.owner,t);l.funeralApplied=true;}l.pendingTargets.splice(l.pendingTargets.indexOf(t),1);}}if(!l.pendingTargets.length)sharedDeathLinks.splice(i,1);}}}
+      for(let i=seraphNailProjectiles.length-1;i>=0;i--){const p=seraphNailProjectiles[i],o=p.owner;p.life-=dt;p.x+=p.vx;p.y+=p.vy;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#fff1b8';ctx.shadowBlur=12;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-2);ctx.lineTo(-11,0);ctx.lineTo(-7,2);ctx.closePath();ctx.fill();ctx.restore();const target=getOpponents(o).find(e=>Math.hypot(e.x-p.x,e.y-p.y)<=e.radius+o.radius*.35);if(target&&!p.hit){p.hit=true;target.takeDamage(5,'Seraph Vessel • Divine Nails',false,o);const a=Math.atan2(p.vy,p.vx),sp=target.baseSpeed*1.5;target.seraphForcedTimer=4;target.seraphForcedVx=Math.cos(a)*sp;target.seraphForcedVy=Math.sin(a)*sp;target.seraphForcedOwner=o;target.seraphFearTimer=Math.max(target.seraphFearTimer||0,SKILL_CONFIG.seraphvessel.fearDuration);createParticles(target.x,target.y,'#fff1b8',8,1.0);createParticles(target.x,target.y,'#77706a',5,.65);}if(p.life<=0||p.hit||p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)seraphNailProjectiles.splice(i,1);}
+      for(let i=sharedDeathLinks.length-1;i>=0;i--){const l=sharedDeathLinks[i];if(!l.after){l.timer=Math.max(0,l.timer-dt);if(l.timer<=0){l.owner.vesselSharedDeathActive=false;if(l.pendingTargets.length){l.after=true;l.tick=0;l.pendingTargets.forEach(t=>{t.sharedDeathLocked=true;t.sharedDeathGravestone=true;createFloatingText(t.x,t.y-t.radius-22,'🪦 LAST FUNERAL','#e5e7eb');});}else{l.target.sharedDeathLocked=false;sharedDeathLinks.splice(i,1);}}}else{l.tick-=dt;if(l.tick<=0){l.tick=.1;for(const t of [...l.pendingTargets]){if(t.hp>0&&!t.isDead){createShockwave(t.x,t.y,t.radius*1.65,'#8b2933',2);createParticles(t.x,t.y,'#8b2933',3,.45);t.takeDamage(1,'Shared Death • Last Funeral',true,l.owner);}else{createParticles(t.x,t.y,'#171316',18,1.15);createParticles(t.x,t.y,'#7d2933',8,.8);createFloatingText(t.x,t.y-t.radius-16,'🪦 DISSOLVED','#9a6b70');if(!l.funeralApplied){applyWarriorLastFuneral(l.owner,t);l.funeralApplied=true;}l.pendingTargets.splice(l.pendingTargets.indexOf(t),1);}}if(!l.pendingTargets.length)sharedDeathLinks.splice(i,1);}}}
+    }
+
+    function drawWarriorVesselForeground(){
+      for(const b of getAllBalls()){
+        if(!b||b.typeKey!=='warriorvessel'||!b.vesselAwakened||b.hp<=0||b.isDead)continue;
+        const angle=Number.isFinite(b.vesselSpearAngle)?b.vesselSpearAngle:Math.atan2(b.vy,b.vx),r=b.radius;
+        if(b.vesselSpearWindup>0){
+          const q=Math.max(0,Math.min(1,1-b.vesselSpearWindup/2.5)),reach=r*2*(2.2+2.3*q),alpha=.18+.62*q;
+          ctx.save();ctx.translate(b.x,b.y);ctx.rotate(angle);ctx.globalAlpha=alpha;
+          ctx.shadowColor='#9a2e38';ctx.shadowBlur=10+q*12;ctx.lineCap='round';
+          ctx.strokeStyle='rgba(21,13,17,.92)';ctx.lineWidth=r*.62;ctx.beginPath();ctx.moveTo(r*.25,0);ctx.lineTo(reach,0);ctx.stroke();
+          const shaft=ctx.createLinearGradient(0,-r*.25,0,r*.25);shaft.addColorStop(0,'#54251f');shaft.addColorStop(.42,'#a64b35');shaft.addColorStop(.7,'#6d2b25');shaft.addColorStop(1,'#24191a');ctx.strokeStyle=shaft;ctx.lineWidth=r*.40;ctx.beginPath();ctx.moveTo(r*.25,0);ctx.lineTo(reach,0);ctx.stroke();
+          ctx.fillStyle='#6e2b28';ctx.strokeStyle='#211619';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(reach+r*.62,0);ctx.lineTo(reach-r*.12,-r*.52);ctx.lineTo(reach-r*.02,-r*.13);ctx.lineTo(reach-r*.35,-r*.08);ctx.lineTo(reach-r*.12,r*.39);ctx.closePath();ctx.fill();ctx.stroke();
+          ctx.strokeStyle='#bd6749';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(reach+r*.4,-r*.08);ctx.lineTo(reach-r*.1,-r*.38);ctx.stroke();
+          for(let i=0;i<5;i++){const q=(globalTick*.012+i*.21)%1,px=r*.6+(reach-r*.6)*q,py=Math.sin(globalTick*.09+i*2.1)*r*(.55-q*.38);ctx.globalAlpha=.16+.32*q;ctx.fillStyle=i%2?'#171316':'#8b3038';ctx.beginPath();ctx.arc(px,py,1.1+(i%3)*.35,0,Math.PI*2);ctx.fill();}
+          ctx.globalAlpha=alpha;for(let i=0;i<3;i++){const a=globalTick*.05+i*2.1;ctx.fillStyle='#a3443c';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(reach+Math.cos(a)*r*.32,Math.sin(a)*r*.32,1.4,0,Math.PI*2);ctx.fill();}ctx.restore();
+        }else if(b.vesselSpearAttackTimer>0){
+          const progress=1-b.vesselSpearAttackTimer/.38,reach=(r*2*(SKILL_CONFIG.warriorvessel.spearRangeDiam))*(.55+.45*Math.min(1,progress*2.2)),tipX=reach,fade=Math.min(1,b.vesselSpearAttackTimer/.38+.12);
+          ctx.save();ctx.translate((b.vesselSpearOrigin||b).x,(b.vesselSpearOrigin||b).y);ctx.rotate(angle);ctx.globalAlpha=fade;ctx.lineCap='round';
+          // Thick shadow and forged shaft: dark iron core, oxidized crimson sides, restrained red grooves.
+          ctx.shadowColor='#9c2937';ctx.shadowBlur=18;ctx.strokeStyle='rgba(8,7,10,.96)';ctx.lineWidth=r*.95;ctx.beginPath();ctx.moveTo(-r*.35,0);ctx.lineTo(tipX-r*.18,0);ctx.stroke();
+          const metal=ctx.createLinearGradient(0,-r*.34,0,r*.34);metal.addColorStop(0,'#bd6547');metal.addColorStop(.22,'#6e3029');metal.addColorStop(.48,'#281b1c');metal.addColorStop(.72,'#8d3b2e');metal.addColorStop(1,'#311d1c');ctx.strokeStyle=metal;ctx.lineWidth=r*.66;ctx.beginPath();ctx.moveTo(-r*.32,0);ctx.lineTo(tipX-r*.18,0);ctx.stroke();
+          ctx.strokeStyle='rgba(181,67,57,.75)';ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(r*.12,-1.4);ctx.lineTo(tipX-r*.25,-1.4);ctx.stroke();
+          for(let x=r*.2;x<tipX-r*.42;x+=Math.max(9,r*.58)){ctx.fillStyle='#151316';ctx.fillRect(x,-r*.22,r*.13,r*.44);ctx.fillStyle='rgba(185,93,66,.55)';ctx.fillRect(x+r*.12,-r*.18,1.1,r*.36);}
+          // Layered, broad, asymmetrical spearhead with a dark spine and rusty bevels.
+          ctx.fillStyle='#201619';ctx.strokeStyle='#0b090c';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(tipX,0);ctx.lineTo(tipX-r*1.02,-r*.54);ctx.lineTo(tipX-r*.82,-r*.18);ctx.lineTo(tipX-r*1.17,-r*.12);ctx.lineTo(tipX-r*.88,r*.42);ctx.closePath();ctx.fill();ctx.stroke();
+          ctx.fillStyle='#9b4936';ctx.beginPath();ctx.moveTo(tipX,-r*.015);ctx.lineTo(tipX-r*.92,-r*.40);ctx.lineTo(tipX-r*.72,-r*.12);ctx.lineTo(tipX-r*1.02,-r*.04);ctx.lineTo(tipX-r*.82,r*.28);ctx.closePath();ctx.fill();
+          ctx.fillStyle='#c07855';ctx.beginPath();ctx.moveTo(tipX,-r*.01);ctx.lineTo(tipX-r*.82,-r*.31);ctx.lineTo(tipX-r*.64,-r*.10);ctx.closePath();ctx.fill();
+          ctx.strokeStyle='#2a1919';ctx.lineWidth=r*.20;ctx.beginPath();ctx.moveTo(tipX-r*.62,-r*.48);ctx.lineTo(tipX-r*.62,r*.48);ctx.stroke();ctx.strokeStyle='#a75a43';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(tipX-r*.66,-r*.38);ctx.lineTo(tipX-r*.66,r*.38);ctx.stroke();
+          // Black-red smoke and sparks trail the point, never replacing the weapon silhouette.
+          for(let i=0;i<5;i++){const px=tipX-r*(.65+i*.36),py=Math.sin(globalTick*.12+i*1.8)*r*.25;ctx.globalAlpha=fade*(.18+i*.035);ctx.fillStyle=i%2?'#1a1117':'#7f2632';ctx.beginPath();ctx.arc(px,py,r*(.13+(i%2)*.035),0,Math.PI*2);ctx.fill();}
+          for(let i=0;i<4;i++){const px=tipX-r*(.25+i*.52),py=Math.sin(globalTick*.16+i*2)*r*.32;ctx.globalAlpha=fade*.75;ctx.fillStyle='#a43a3d';ctx.shadowColor='#a43a3d';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(px,py,1.1+(i%2)*.6,0,Math.PI*2);ctx.fill();}
+          ctx.restore();
+        }
+      }
     }
 
     // [WRATH 02] Rìu Cuồng Nộ: một hàm duy nhất điều khiển Nộ, xoay rìu và Hóa Thần.
@@ -1522,7 +1571,7 @@
       const bonusHeal=Math.min(20,cost*enemyMissingRatio);
       const heal=baseHeal+bonusHeal;
       const missing=Math.max(0,w.maxHp-w.hp);
-      const actualHeal=w.aegisHealBlockTimer<=0?Math.min(missing,heal*wrathHealingScale(w)):0;
+      const actualHeal=w.aegisHealBlockTimer<=0&&!w.sharedDeathGravestone?Math.min(missing,heal*wrathHealingScale(w)):0;
       if(actualHeal>0)w.hp+=actualHeal;
       createFloatingText(w.x,w.y-w.radius-22,`+${actualHeal.toFixed(1)} HP · ${Math.floor(cost)} NỘ`,'#a7df75');
       createShockwave(w.x,w.y,range,'#e34b32',isFollowUp?3:4);
@@ -1570,7 +1619,6 @@
     let floatingTexts = [];
     let oceanEnvironmentTimer = 0;
     let activeEnvironment = { type: null, timer: 0, owner: null };
-    let vesselNightActive=false;
     let skyEnvironmentUnlocked = false;
     let skyWindAngle = Math.random() * Math.PI * 2;
     let dragonFireShots = [];
@@ -1707,9 +1755,14 @@
     }
 
     function setEnvironment(type, duration = 0, owner = null) {
+      if(owner&&owner.typeKey!=='dragon'&&type!=='sky'&&(owner.seraphFearTimer||0)>0&&Math.random()<SKILL_CONFIG.seraphvessel.environmentFailChance){
+        createFloatingText(owner.x,owner.y-owner.radius-18,'SỢ HÃI · TRIỆU HỒI THẤT BẠI','#c9b9a2');
+        createParticles(owner.x,owner.y,'#77706a',7,.75);
+        logMessage(`✧ ${owner.name} bị Sợ Hãi: triệu hồi môi trường thất bại (50%)!`,'angel');return false;
+      }
       const pressure=getAllBalls().find(b=>b.typeKey==='seraphvessel'&&b.hp>0&&!b.isDead&&b.seraphPressureTimer>0);
       if(pressure&&owner&&owner.team!==pressure.team&&type!=='sky'&&Math.random()<.5){
-        getAllBalls().filter(b=>b.typeKey==='seraphvessel'&&b.team===pressure.team&&b.hp>0&&!b.isDead).forEach(a=>{if(a.aegisHealBlockTimer<=0)a.hp=Math.min(a.maxHp,a.hp+15*wrathHealingScale(a));createFloatingText(a.x,a.y-a.radius-12,'+15 HP · DIVINE PRESSURE','#fff1b8');});
+        getAllBalls().filter(b=>b.typeKey==='seraphvessel'&&b.team===pressure.team&&b.hp>0&&!b.isDead).forEach(a=>{if(a.aegisHealBlockTimer<=0&&!a.sharedDeathGravestone)a.hp=Math.min(a.maxHp,a.hp+15*wrathHealingScale(a));createFloatingText(a.x,a.y-a.radius-12,'+15 HP · DIVINE PRESSURE','#fff1b8');});
         logMessage('✧ Divine Pressure triệt tiêu một lần triệu hồi môi trường; toàn đội Seraph hồi 15 HP!','angel');return false;
       }
       // Môi trường được phép được triệu hồi trong Vũ Trụ, nhưng bị treo hoàn toàn
@@ -1735,9 +1788,31 @@
       }
     }
 
+    function drawSharedDeathField(){
+      const link=sharedDeathLinks.find(l=>!l.after&&l.timer>0);if(!link)return;
+      const w=canvas.width,h=canvas.height,t=globalTick;
+      const alpha=Math.max(0,Math.min(1,(6-link.timer)/.75,link.timer/.75));if(alpha<=0)return;
+      try{ctx.save();ctx.globalAlpha=alpha;
+        const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#09070b');sky.addColorStop(.42,'#1b0d13');sky.addColorStop(1,'#100c10');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+        const moonX=w*.72,moonY=h*.19,moonR=Math.min(w,h)*.145;
+        const halo=ctx.createRadialGradient(moonX,moonY,moonR*.45,moonX,moonY,moonR*2.25);halo.addColorStop(0,'rgba(117,22,34,.30)');halo.addColorStop(.55,'rgba(91,18,30,.16)');halo.addColorStop(1,'rgba(30,8,15,0)');ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+        const moon=ctx.createRadialGradient(moonX-moonR*.32,moonY-moonR*.35,moonR*.08,moonX,moonY,moonR);moon.addColorStop(0,'#a3484b');moon.addColorStop(.48,'#6f252d');moon.addColorStop(.82,'#3b171f');moon.addColorStop(1,'#1b1018');ctx.fillStyle=moon;ctx.beginPath();ctx.arc(moonX,moonY,moonR,0,Math.PI*2);ctx.fill();
+        ctx.save();ctx.beginPath();ctx.arc(moonX,moonY,moonR*.98,0,Math.PI*2);ctx.clip();for(let i=0;i<7;i++){const a=i*2.4;ctx.fillStyle=i%2?'rgba(13,9,14,.24)':'rgba(24,10,17,.30)';ctx.beginPath();ctx.ellipse(moonX+Math.cos(a)*moonR*.48,moonY+Math.sin(a)*moonR*.42,moonR*(.10+(i%3)*.035),moonR*(.06+(i%2)*.03),a,0,Math.PI*2);ctx.fill();}ctx.restore();
+        // Slow layered clouds partly veil the moon without covering the combat area.
+        for(let i=0;i<4;i++){const cy=h*(.12+i*.105)+Math.sin(t*.006+i*2)*h*.018,cx=((t*(.12+i*.035)+i*w*.31)%(w+260))-130;ctx.fillStyle=i%2?'rgba(24,20,25,.42)':'rgba(58,43,47,.25)';ctx.beginPath();ctx.ellipse(cx,cy,w*.22,h*.035,0,0,Math.PI*2);ctx.ellipse(cx+w*.12,cy+8,w*.17,h*.028,0,0,Math.PI*2);ctx.fill();}
+        // Sparse dead rice stalks stay near the arena edges, leaving the Balls readable.
+        ctx.strokeStyle='rgba(40,29,27,.86)';ctx.lineWidth=1.35;for(let i=0;i<24;i++){const side=i<12?0:1,k=i%12,x=side?w*(.025+k*.018):w*(.975-k*.018),baseY=h*(.90+(k%3)*.018),lean=Math.sin(t*.012+k*1.7)*5+(side?1:-1)*4,len=h*(.08+(k%4)*.012);ctx.beginPath();ctx.moveTo(x,baseY);ctx.quadraticCurveTo(x+lean,baseY-len*.55,x+lean*1.6,baseY-len);ctx.stroke();for(let q=0;q<3;q++){const yy=baseY-len*(.45+q*.16),dir=(q%2?1:-1)*(side?1:-1);ctx.beginPath();ctx.moveTo(x+lean*(.5+q*.25),yy);ctx.lineTo(x+lean*(.5+q*.25)+dir*8,yy-5);ctx.stroke();}}
+        // Ground fog is low and translucent.
+        for(let i=0;i<5;i++){const fx=((i*w*.24+t*(i%2?-.09:.07)+w*2)%(w+180))-90,fy=h*(.79+(i%3)*.045),fr=w*(.12+(i%2)*.035),fg=ctx.createRadialGradient(fx,fy,2,fx,fy,fr);fg.addColorStop(0,'rgba(119,113,111,.13)');fg.addColorStop(.65,'rgba(67,58,60,.10)');fg.addColorStop(1,'rgba(20,15,19,0)');ctx.fillStyle=fg;ctx.fillRect(fx-fr,fy-fr*.45,fr*2,fr);}
+        // Three distant crows: restrained silhouettes with tiny blood-red eyes.
+        for(let i=0;i<3;i++){const x=((t*(.34+i*.09)+i*w*.39)%(w+100))-50,y=h*(.24+i*.10)+Math.sin(t*.018+i*2)*9,wing=Math.sin(t*.08+i)*5;ctx.save();ctx.translate(x,y);ctx.strokeStyle='#08070a';ctx.fillStyle='#08070a';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-11,0);ctx.quadraticCurveTo(-5,-8,-1,wing);ctx.quadraticCurveTo(4,-7,12,0);ctx.stroke();ctx.beginPath();ctx.ellipse(0,1,5,2.7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9d2633';ctx.shadowColor='#9d2633';ctx.shadowBlur=5;ctx.beginPath();ctx.arc(3,0,1.15,0,Math.PI*2);ctx.fill();ctx.restore();}
+        const vignette=ctx.createRadialGradient(w*.5,h*.48,Math.min(w,h)*.18,w*.5,h*.48,Math.max(w,h)*.78);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.48)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+      ctx.restore();}catch(_){try{ctx.restore();}catch(__){}}
+    }
+
     function drawEnvironmentEffects() {
       const type = activeEnvironment.type;
-      if (!type) {if(vesselNightActive){ctx.save();ctx.fillStyle='rgba(3,5,18,.34)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}return;}
+      if (!type) {drawSharedDeathField();return;}
       ctx.save();
       if (type === 'cosmos') {
         const w=canvas.width,h=canvas.height,cx=w*.52,cy=h*.48,t=globalTick;
@@ -1873,7 +1948,7 @@
         }
       }
       ctx.restore();
-      if(vesselNightActive){ctx.save();ctx.fillStyle='rgba(3,5,18,.34)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+      drawSharedDeathField();
     }
 
     function logMessage(msg, type = 'normal') {
@@ -1981,6 +2056,16 @@
     // Dấu ấn thị giác riêng cho từng chiến binh. Không thay đổi thông số chiến đấu.
     function drawBallSignatureVFX(ball) {
       const x = ball.x, y = ball.y, r = ball.radius, t = globalTick;
+      if((ball.typeKey==='warriorvessel'||ball.typeKey==='seraphvessel')&&ball.vesselAwakened){
+        ctx.save();ctx.globalCompositeOperation='source-over';const pulse=.5+.5*Math.sin(t*.085),outer=r*(2.05+.12*Math.sin(t*.07));
+        const haze=ctx.createRadialGradient(x,y,r*.55,x,y,outer);haze.addColorStop(0,ball.typeKey==='warriorvessel'?'rgba(104,24,34,.30)':'rgba(117,83,42,.18)');haze.addColorStop(.48,ball.typeKey==='warriorvessel'?'rgba(48,13,22,.22)':'rgba(122,95,55,.13)');haze.addColorStop(1,'rgba(20,10,16,0)');ctx.fillStyle=haze;ctx.beginPath();ctx.arc(x,y,outer,0,Math.PI*2);ctx.fill();
+        for(let i=0;i<3;i++){const a=t*.012*(i%2?1:-1)+i*2.1,rx=r+6+i*5,ry=r+4+i*4;ctx.strokeStyle=ball.typeKey==='warriorvessel'?`rgba(129,39,49,${.25+.18*pulse})`:`rgba(179,146,91,${.18+.15*pulse})`;ctx.lineWidth=1.2;ctx.shadowColor=ball.typeKey==='warriorvessel'?'#8e2936':'#a98b55';ctx.shadowBlur=9;ctx.beginPath();ctx.ellipse(x+Math.cos(a)*2,y+Math.sin(a)*2,rx,ry,a,0,Math.PI*2);ctx.stroke();}
+        for(let i=0;i<5;i++){const a=t*.018+i*2.399,rr=r+7+((t*.13+i*9)%(r*.8+10));ctx.globalAlpha=.38+.35*Math.sin(t*.07+i)**2;ctx.fillStyle=ball.typeKey==='warriorvessel'?(i%2?'#9c3540':'#342027'):'#b69a68';ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1+(i%2)*.55,0,Math.PI*2);ctx.fill();}
+        if(Math.hypot(ball.vx,ball.vy)>1){ctx.globalAlpha=.14;ctx.strokeStyle=ball.typeKey==='warriorvessel'?'#7d2834':'#9a8055';ctx.lineWidth=r*.55;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-ball.vx*.55,y-ball.vy*.55);ctx.lineTo(x-ball.vx*1.9,y-ball.vy*1.9);ctx.stroke();}
+        ctx.restore();
+      }
+      if(!ball.vesselAwakened&&(ball.vesselHitFlash||0)>0){ctx.save();const q=Math.min(1,ball.vesselHitFlash/.24);ctx.globalAlpha=q*.72;ctx.strokeStyle='#9f3039';ctx.shadowColor='#8f1d2c';ctx.shadowBlur=8;ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(x,y,r+3+q*2,0,Math.PI*2);ctx.stroke();for(let i=0;i<3;i++){const a=i*2.1+t*.05;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r*.25,y+Math.sin(a)*r*.25);ctx.lineTo(x+Math.cos(a+.3)*(r+4),y+Math.sin(a+.3)*(r+4));ctx.stroke();}ctx.fillStyle='#171316';for(let i=0;i<3;i++){const a=t*.09+i*2.1;ctx.beginPath();ctx.arc(x+Math.cos(a)*(r+8),y+Math.sin(a)*(r+8),1.1,0,Math.PI*2);ctx.fill();}ctx.restore();}
+
       if(ball.typeKey==='warden'){
         ctx.save();ctx.globalCompositeOperation='lighter';const pulse=.5+.5*Math.sin(t*.12);const aura=ctx.createRadialGradient(x,y,2,x,y,r*2.1);aura.addColorStop(0,`rgba(180,35,43,${.22+.12*pulse})`);aura.addColorStop(.65,`rgba(255,93,57,${.13+.08*pulse})`);aura.addColorStop(1,'rgba(80,8,18,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(x,y,r*2.1,0,Math.PI*2);ctx.fill();ctx.strokeStyle=`rgba(255,184,91,${.5+.3*pulse})`;ctx.lineWidth=1.5;ctx.shadowColor='#ff9b39';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,r+6+2*pulse,t*.025,t*.025+Math.PI*1.7);ctx.stroke();
         for(let k=0;k<8;k++){const a=t*.018+k*Math.PI/4,inner=r+5,outer=r+10+(k%2)*5;ctx.strokeStyle=k%2?'rgba(255,190,88,.85)':'rgba(255,224,145,.9)';ctx.lineWidth=k%2?1.1:1.7;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*inner,y+Math.sin(a)*inner);ctx.lineTo(x+Math.cos(a+.025)*outer,y+Math.sin(a+.025)*outer);ctx.stroke();}
@@ -2489,7 +2574,8 @@
         this.rubyAuraTimer = 3; this.rubyAllyAverageTimer = 0; this.rubyRescuePulseTimer = 1; this.rubyDamageImmuneTimer = 0; this.rubyFirstDeathUsed = false; this.rubyShattered = false; this.rubyAuraPulse = 0;
         this.pistoleerCycleTimer=3; this.pistoleerBurstShotsLeft=0; this.pistoleerBurstShotTimer=0; this.pistoleerSigar=0; this.pistoleerUltTimer=0; this.pistoleerUltTickTimer=0; this.pistoleerUltSlowTimer=0; this.pistoleerSlowTimer=0; this.pistoleerSlowStacks=0; this.pistoleerBleedStacks=0; this.pistoleerBleedTimer=0; this.pistoleerFacingAngle=this.team===1?0:Math.PI;
         this.vesselAwakeningTimer=12;this.vesselAwakened=false;this.vesselSpeedStacks=[];this.vesselSpearTimer=2.5;this.vesselSpearWindup=0;this.vesselSpearAttackTimer=0;this.vesselSpearHitIds=new Set();this.vesselSharedDeathActive=false;
-        this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=3.5;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;
+        this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=3.5;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;
+        this.vesselAwakeningCharging=false;this.vesselAwakeningSavedVx=0;this.vesselAwakeningSavedVy=0;this.vesselHitFlash=0;this.vesselSpearHealApplied=false;
         this.angelHealTimer = 0;
         this.angelReviveUsed = false;
 
@@ -2662,6 +2748,10 @@
         if(this.pistoleerBleedTimer>0){this.pistoleerBleedTimer=Math.max(0,this.pistoleerBleedTimer-FIXED_STEP_SECONDS);if(this.pistoleerBleedTimer<=0)this.pistoleerBleedStacks=0;}
         if(this.pistoleerUltSlowTimer>0)this.pistoleerUltSlowTimer=Math.max(0,this.pistoleerUltSlowTimer-FIXED_STEP_SECONDS);
         if(this.seraphBleedTimer>0){this.seraphBleedTimer=Math.max(0,this.seraphBleedTimer-FIXED_STEP_SECONDS);this.seraphBleedTick=(this.seraphBleedTick||0)+FIXED_STEP_SECONDS;if(this.seraphBleedTick>=1){this.seraphBleedTick-=1;this.takeDamage(1,'Seraph Vessel • Xuất Huyết',true,this.seraphBleedOwner||null);}if(this.seraphBleedTimer<=0){this.seraphBleedTick=0;this.seraphBleedOwner=null;}}
+        if(this.seraphFearTimer>0)this.seraphFearTimer=Math.max(0,this.seraphFearTimer-FIXED_STEP_SECONDS);
+        if(this.vesselHitFlash>0)this.vesselHitFlash=Math.max(0,this.vesselHitFlash-FIXED_STEP_SECONDS);
+        // Divine Nail's forced movement duration must elapse even while the target is stunned.
+        if(this.seraphForcedTimer>0){this.seraphForcedTimer=Math.max(0,this.seraphForcedTimer-FIXED_STEP_SECONDS);if(this.seraphForcedTimer<=0){this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphForcedOwner=null;}}
         if(this.pistoleerSlowTimer>0){this.pistoleerSlowTimer=Math.max(0,this.pistoleerSlowTimer-FIXED_STEP_SECONDS);if(this.pistoleerSlowTimer<=0){this.pistoleerSlowStacks=0;this.pistoleerSlowFactor=1;}}
         if(this.typeKey==='cosmos'){this.stunTimer=0;this.drownedTimer=0;this.slowTimer=0;this.slowFactor=1;}
         if(this.cosmosOverloaded){if(this.typeKey==='warden'&&this.wardenDash)this.finishWardenHook(true);return;}
@@ -2806,7 +2896,7 @@
         if(this.typeKey==='warden'&&this.wardenDash)return;
 
         if ((!aegisFeared || this.seraphForcedTimer>0) && !this.isGhosting && this.stunTimer <= 0 && this.seraphPurgeTimer<=0) {
-          if(this.seraphForcedTimer>0){this.seraphForcedTimer=Math.max(0,this.seraphForcedTimer-FIXED_STEP_SECONDS);this.vx=this.seraphForcedVx;this.vy=this.seraphForcedVy;}
+          if(this.seraphForcedTimer>0){this.vx=this.seraphForcedVx;this.vy=this.seraphForcedVy;}
           const currentMag = Math.hypot(this.vx, this.vy);
           const targetSpd = this.currentSpeed;
           if (currentMag > 0) {
@@ -2992,7 +3082,7 @@
         this.healTimer += FIXED_STEP_SECONDS;
         if (this.healTimer >= interval) {
           this.healTimer -= interval;
-          if (this.hp < this.maxHp && this.aegisHealBlockTimer<=0) {
+          if (this.hp < this.maxHp && this.aegisHealBlockTimer<=0&&!this.sharedDeathGravestone) {
             const actualHeal = Math.min(1, this.maxHp - this.hp);
             this.hp += actualHeal;
             this.effectiveHealStored += actualHeal;
@@ -3292,7 +3382,7 @@
         const isInsideNow = (Math.hypot(this.x - this.spiritBladeX, this.y - this.spiritBladeY) <= bladeRadius);
 
         if (isInsideNow && !this.wasInsideBladeZone) {
-          if(this.aegisHealBlockTimer<=0) this.hp=Math.min(this.maxHp,this.hp+SKILL_CONFIG.shen.entryHeal*wrathHealingScale(this));
+          if(this.aegisHealBlockTimer<=0&&!this.sharedDeathGravestone) this.hp=Math.min(this.maxHp,this.hp+SKILL_CONFIG.shen.entryHeal*wrathHealingScale(this));
           this.shenGraceTimer=0;
           createFloatingText(this.x,this.y-this.radius-18,'+4 HP · KIẾM HỒN','#a5f3fc');
           this.shield = SKILL_CONFIG.shen.shieldAmount;
@@ -3339,8 +3429,8 @@
         if(!enemies.length)return;
         if (this.angelHealTimer >= SKILL_CONFIG.angel.passiveHealInterval) {
           this.angelHealTimer = 0;
-          getAllies(this).forEach(ally=>{if(ally.typeKey!=='cosmos'&&ally.aegisHealBlockTimer<=0&&ally.hp>0&&ally.hp<ally.maxHp){ally.hp=Math.min(ally.maxHp,ally.hp+1*wrathHealingScale(ally));createFloatingText(ally.x,ally.y-ally.radius-10,'+1 HP · THIÊN ÂN','#86efac');}});
-          enemies.forEach(target=>{const over=target.receiveHealingFromAngel(SKILL_CONFIG.angel.passiveHealAmount,this)||0;const share=over*.20;getAllies(this).forEach(ally=>{if(share>0&&ally.typeKey!=='cosmos'&&ally.aegisHealBlockTimer<=0){const h=Math.min(share*wrathHealingScale(ally),ally.maxHp-ally.hp);ally.hp+=h;if(h>0)createFloatingText(ally.x,ally.y-ally.radius-12,`+${h.toFixed(1)} · THIÊN ÂN`,'#86efac');}});});
+          getAllies(this).forEach(ally=>{if(ally.typeKey!=='cosmos'&&ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone&&ally.hp>0&&ally.hp<ally.maxHp){ally.hp=Math.min(ally.maxHp,ally.hp+1*wrathHealingScale(ally));createFloatingText(ally.x,ally.y-ally.radius-10,'+1 HP · THIÊN ÂN','#86efac');}});
+          enemies.forEach(target=>{const over=target.receiveHealingFromAngel(SKILL_CONFIG.angel.passiveHealAmount,this)||0;const share=over*.20;getAllies(this).forEach(ally=>{if(share>0&&ally.typeKey!=='cosmos'&&ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone){const h=Math.min(share*wrathHealingScale(ally),ally.maxHp-ally.hp);ally.hp+=h;if(h>0)createFloatingText(ally.x,ally.y-ally.radius-12,`+${h.toFixed(1)} · THIÊN ÂN`,'#86efac');}});});
         }
       }
 
@@ -3363,7 +3453,7 @@
           this.wukongSkillTimer += FIXED_STEP_SECONDS;
           if (this.wukongSkillTimer >= SKILL_CONFIG.wukong.skillInterval) {
             this.wukongSkillTimer = 0;
-            if (this.aegisHealBlockTimer <= 0) this.hp = Math.min(this.maxHp, this.hp + 3 * wrathHealingScale(this));
+            if (this.aegisHealBlockTimer<=0&&!this.sharedDeathGravestone) this.hp = Math.min(this.maxHp, this.hp + 3 * wrathHealingScale(this));
             createFloatingText(this.x, this.y-this.radius-12, '+3 HP · ĐẤU CHIẾN', '#86efac');
             const choice = Math.floor(Math.random() * 4) + 1;
 
@@ -3385,7 +3475,7 @@
               createShockwave(this.x, this.y, 50, '#fb923c', 2.5);
               logMessage(`🐵 Wukong phân thân 3 bản sao!`, 'wukong');
             } else if (choice === 2) {
-              if(this.aegisHealBlockTimer<=0) this.hp = Math.min(this.maxHp, this.hp + SKILL_CONFIG.wukong.peachHeal*wrathHealingScale(this));
+              if(this.aegisHealBlockTimer<=0&&!this.sharedDeathGravestone) this.hp = Math.min(this.maxHp, this.hp + SKILL_CONFIG.wukong.peachHeal*wrathHealingScale(this));
               this.wukongImmortalTimer = SKILL_CONFIG.wukong.peachImmortalDur;
               this.burnStacks = 0;
               this.burnTimer = 0;
@@ -3475,7 +3565,7 @@
           if(!this.pykePermanentSea)this.pykeSeaTimer=Math.max(0,this.pykeSeaTimer-dt);
           const healTarget=this.pykeHealPool*(this.pykeSeaElapsed/cfg.environmentDuration);
           const healNow=Math.max(0,healTarget-this.pykeHealDone);
-          if(healNow>0){const actual=Math.min(healNow,this.maxHp-this.hp);this.hp+=actual;this.pykeHealDone+=healNow;createParticles(this.x+(Math.random()-0.5)*this.radius,this.y+(Math.random()-0.5)*this.radius,'#65e8d5',2,0.75);}
+          if(healNow>0&&!this.sharedDeathGravestone){const actual=Math.min(healNow,this.maxHp-this.hp);this.hp+=actual;this.pykeHealDone+=healNow;createParticles(this.x+(Math.random()-0.5)*this.radius,this.y+(Math.random()-0.5)*this.radius,'#65e8d5',2,0.75);}
           if(!this.pykePermanentSea && this.pykeSeaTimer<=0){this.pykeInDeepSea=false;this.pykeSeaElapsed=0;this.pykeHealPool=0;this.pykeHealDone=0;createShockwave(this.x,this.y,76,'#36b8b0',2.5);logMessage('🌊 Biển Sâu Thẳm tan biến.','pyke');}
         }
         if(this.pykeInDeepSea && this.pykePermanentSea){
@@ -3496,7 +3586,7 @@
         this.pykeSeaTimer=permanent?999999:cfg.environmentDuration;
         if(!alreadyHidden){
           this.pykeSeaElapsed=0;this.pykeHealPool=this.pykeGrayHp;this.pykeHealDone=0;
-          if(this.aegisHealBlockTimer<=0){const entryHeal=Math.min(cfg.entryHeal,this.maxHp-this.hp);this.hp+=entryHeal;if(entryHeal>0){createFloatingText(this.x,this.y-this.radius-18,`+${entryHeal} HP · BIỂN SÂU`,'#9ffff1');createParticles(this.x,this.y,'#8fffee',18,1.1);}}
+          if(this.aegisHealBlockTimer<=0&&!this.sharedDeathGravestone){const entryHeal=Math.min(cfg.entryHeal,this.maxHp-this.hp);this.hp+=entryHeal;if(entryHeal>0){createFloatingText(this.x,this.y-this.radius-18,`+${entryHeal} HP · BIỂN SÂU`,'#9ffff1');createParticles(this.x,this.y,'#8fffee',18,1.1);}}
           this.pykeGrayHp=0;this.pykeGrayLayers=[];
         }
         if(!alreadyHidden || (permanent&&!wasPermanent)){
@@ -3613,7 +3703,7 @@
         }
         if (this.dragonForm < 2 && this.dragonSeals >= cfg.form2Seals) {
           this.dragonForm = 2;
-          if(this.aegisHealBlockTimer<=0) this.hp = Math.min(this.maxHp, this.hp + cfg.form2Heal*wrathHealingScale(this));
+          if(this.aegisHealBlockTimer<=0&&!this.sharedDeathGravestone) this.hp = Math.min(this.maxHp, this.hp + cfg.form2Heal*wrathHealingScale(this));
           if (enemy && enemy.hp > 0) enemy.applySlow(1, 0.5,this);
           createShockwave(this.x, this.y, 130, '#fbbf24', 5); createParticles(this.x, this.y, '#fde68a', 36, 2);
           createFloatingText(this.x, this.y - 32, '+14 HP • DẠNG 2', '#fde68a');
@@ -3706,7 +3796,7 @@
         if(sequenceTarget){this.gamberCurrentTargetId=sequenceTarget.id;if(!isBonus)this.gamberQueuedTargetId=sequenceTarget.id;}
         this.gamberSequence = { stage: 'duel', timer: 0, firstRoll: true, isBonus, targetId: sequenceTarget?.id||null };
         let healed = Math.min(cfg.healPerCast, this.maxHp - this.hp);
-        if(this.aegisHealBlockTimer<=0) this.hp += healed;
+        if(this.aegisHealBlockTimer<=0&&!this.sharedDeathGravestone) this.hp += healed;
         else healed=0;
         if (healed > 0) createFloatingText(this.x, this.y - 28, `+${healed} HP`, '#f7d98a');
         createShockwave(this.x, this.y, 48, '#d6a84b', 2.2);
@@ -4030,7 +4120,7 @@
           this.hadesHellCooldownTimer -= FIXED_STEP_SECONDS;
           if (this.hadesHellCooldownTimer <= 0) {
             this.hadesHellActive = true;
-            if(this.aegisHealBlockTimer<=0) this.hp = Math.min(this.maxHp, this.hp + SKILL_CONFIG.hades.hellHeal*wrathHealingScale(this));
+            if(this.aegisHealBlockTimer<=0&&!this.sharedDeathGravestone) this.hp = Math.min(this.maxHp, this.hp + SKILL_CONFIG.hades.hellHeal*wrathHealingScale(this));
             this.hadesCerberusClones = [];
             if (this.hadesCerberus) {
               this.hadesCerberus.radius = 18;
@@ -4104,7 +4194,11 @@
       }
 
       takeDamage(amount, source, bypassShield = false, attacker=null) {
-        if(this.dragonAbsoluteExecuted){const lost=Math.max(0,this.hp);this.hp=0;this.shield=0;this.aegisBarrier=0;this.pykeGrayHp=0;this.pykeGrayLayers=[];if(attacker&&lost>0&&frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(attacker.id,(ledger.get(attacker.id)||0)+lost);}endGame(this);updateHUD();return;}
+        if(this.dragonAbsoluteExecuted){
+          const shared=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(this.team===l.teamA||this.team===l.teamB));
+          if(shared){this.hp=1;if(this.team===shared.teamB){this.sharedDeathPendingDeath=true;this.sharedDeathLocked=true;this.sharedDeathGravestone=true;if(!shared.pendingTargets.includes(this))shared.pendingTargets.push(this);}createFloatingText(this.x,this.y-this.radius-18,'🪦 DEATH DENIED','#a75b62');updateHUD();return;}
+          const lost=Math.max(0,this.hp);this.hp=0;this.shield=0;this.aegisBarrier=0;this.pykeGrayHp=0;this.pykeGrayLayers=[];if(attacker&&lost>0&&frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(attacker.id,(ledger.get(attacker.id)||0)+lost);}endGame(this);updateHUD();return;
+        }
         if(this.typeKey==='ruby'&&this.rubyDamageImmuneTimer>0)return;
         if((isDuoBattleMode() && this.shenAllyImmortalTimer>0) || this.wardenGuardTimer>0 || this.bloomImmuneTimer>0 || (this.typeKey==='pyke' && this.isHadesUntargetable())) return;
         const enemy = attacker||getNearestEnemy(this);
@@ -4215,7 +4309,12 @@
         if(actualHpLoss>0&&enemy){runeAfterDamage(enemy,this,actualHpLoss,source);if(frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(enemy.id,(ledger.get(enemy.id)||0)+actualHpLoss);}}
         const activeSharedDeath=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(this.team===l.teamA||this.team===l.teamB));
         if(this.hp<=0&&activeSharedDeath&&!this.dragonAbsoluteExecuted){this.hp=1;if(this.team===activeSharedDeath.teamB){if(!activeSharedDeath.pendingTargets.includes(this))activeSharedDeath.pendingTargets.push(this);this.sharedDeathPendingDeath=true;this.sharedDeathLocked=true;this.sharedDeathGravestone=true;}updateHUD();return;}
-        if(actualHpLoss>0&&(this.typeKey==='warriorvessel'||this.typeKey==='seraphvessel')&&!this.vesselAwakened){this.vesselSpeedStacks.push({timer:5});if(Math.random()<Math.min(1,actualHpLoss*.0025))this.hp=0;}
+        if(actualHpLoss>0&&(this.typeKey==='warriorvessel'||this.typeKey==='seraphvessel')&&!this.vesselAwakened){
+          this.vesselSpeedStacks.push({timer:SKILL_CONFIG.warriorvessel.humanSpeedDuration});this.vesselHitFlash=.24;
+          if(Math.random()<Math.min(1,actualHpLoss*SKILL_CONFIG.warriorvessel.selfDeathChancePerDamage)){
+            this.hp=0;createShockwave(this.x,this.y,this.radius*3.2,'#6f1d29',4);createParticles(this.x,this.y,'#171316',24,1.25);createParticles(this.x,this.y,'#7f2932',10,.9);createFloatingText(this.x,this.y-this.radius-18,'FRAGILE BODY · DISSOLUTION','#9b6268');
+          }
+        }
         if(actualHpLoss>0&&enemy&&enemy.typeKey==='wrath'){
           const rageGain=Math.min(SKILL_CONFIG.wrath.rageDamageCap,Math.ceil(actualHpLoss*SKILL_CONFIG.wrath.rageDamageRatio));
           enemy.wrathRage=Math.min(SKILL_CONFIG.wrath.rageMax,(enemy.wrathRage||0)+rageGain);
@@ -4289,7 +4388,7 @@
           
           const selfShare = Math.round(overheal * SKILL_CONFIG.angel.selfHealShareFromOverheal);
           if (selfShare > 0) {
-            if(angelHealer.aegisHealBlockTimer<=0) angelHealer.hp = Math.min(angelHealer.maxHp, angelHealer.hp + selfShare*wrathHealingScale(angelHealer));
+            if(angelHealer.aegisHealBlockTimer<=0&&!angelHealer.sharedDeathGravestone) angelHealer.hp = Math.min(angelHealer.maxHp, angelHealer.hp + selfShare*wrathHealingScale(angelHealer));
             createFloatingText(angelHealer.x, angelHealer.y - 10, `+${selfShare}`, '#4ade80');
           }
         }
@@ -4320,6 +4419,10 @@
         if (this.hp<=0 || this.isDead || this.isHadesUntargetable()) return;
         ctx.save();
         drawBallSignatureVFX(this);
+        const sharedLink=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(this.team===l.teamA||this.team===l.teamB));
+        if(sharedLink&&this.team===sharedLink.teamA){ctx.save();ctx.translate(this.x,this.y);const q=.5+.5*Math.sin(globalTick*.19);const aura=ctx.createRadialGradient(0,0,this.radius*.7,0,0,this.radius*1.9);aura.addColorStop(0,'rgba(80,18,28,.02)');aura.addColorStop(.72,`rgba(91,24,35,${.15+.08*q})`);aura.addColorStop(1,'rgba(20,9,14,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,this.radius*1.9,0,Math.PI*2);ctx.fill();ctx.strokeStyle=`rgba(133,42,52,${.42+.22*q})`;ctx.shadowColor='#7b2632';ctx.shadowBlur=9;ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,0,this.radius+8+q*2,this.radius+4,globalTick*.008,0,Math.PI*2);ctx.stroke();for(let i=0;i<3;i++){const a=globalTick*.035+i*2.1;drawSpark(ctx,Math.cos(a)*(this.radius+12),Math.sin(a)*(this.radius+12),1.8,'#a94b50',.65);}ctx.restore();}
+        if(this.sharedDeathGravestone){ctx.save();const executing=sharedDeathLinks.some(l=>l.after&&l.pendingTargets.includes(this)),shake=executing?Math.sin(globalTick*.72)*1.7:0;ctx.translate(this.x+shake,this.y);const q=.5+.5*Math.sin(globalTick*.22);ctx.globalAlpha=.82+.15*q;const mist=ctx.createRadialGradient(0,0,this.radius*.5,0,0,this.radius*1.6);mist.addColorStop(0,'rgba(31,15,20,.22)');mist.addColorStop(1,'rgba(31,15,20,0)');ctx.fillStyle=mist;ctx.beginPath();ctx.arc(0,0,this.radius*1.6,0,Math.PI*2);ctx.fill();if(executing){ctx.strokeStyle=`rgba(145,35,47,${.45+.3*q})`;ctx.shadowColor='#8e2935';ctx.shadowBlur=8;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-this.radius*.72,this.radius+5);ctx.lineTo(this.radius*.72,this.radius+5);ctx.stroke();for(let i=0;i<3;i++){const a=globalTick*.04+i*2.1;ctx.fillStyle='#21151a';ctx.globalAlpha=.42;ctx.beginPath();ctx.arc(Math.cos(a)*(this.radius+8),Math.sin(a)*(this.radius+8),1.3,0,Math.PI*2);ctx.fill();}}ctx.globalAlpha=.82+.15*q;ctx.font='15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#8e3038';ctx.shadowBlur=8;ctx.fillStyle='#c7a5a2';ctx.fillText('🪦',0,-this.radius-17);ctx.restore();}
+        if(this.seraphFearTimer>0){ctx.save();ctx.translate(this.x,this.y);ctx.rotate(-globalTick*.018);ctx.strokeStyle='rgba(185,174,154,.72)';ctx.shadowColor='#81786d';ctx.shadowBlur=8;ctx.lineWidth=1.1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.ellipse(0,0,this.radius+10,this.radius+6,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);for(let i=0;i<3;i++){const a=globalTick*.025+i*2.1;ctx.fillStyle='#b5a28c';ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(Math.cos(a)*(this.radius+13),Math.sin(a)*(this.radius+13),1.4,0,Math.PI*2);ctx.fill();}ctx.restore();}
         const activeRune=getRune(this.side);
         if(activeRune){
           const runeGroup=RUNE_GROUPS[activeRune.group];
@@ -4648,12 +4751,12 @@
         if (b1.typeKey === 'viper') b1.viperCollisionWasTouching = true;
         if (b2.typeKey === 'viper') b2.viperCollisionWasTouching = true;
         if (b1!==cosmosClearedVictim && b1.typeKey === 'angel') {
-          if(b1.aegisHealBlockTimer<=0) b1.hp = Math.min(b1.maxHp, b1.hp + SKILL_CONFIG.angel.collisionSelfHeal*wrathHealingScale(b1));
+          if(b1.aegisHealBlockTimer<=0&&!b1.sharedDeathGravestone) b1.hp = Math.min(b1.maxHp, b1.hp + SKILL_CONFIG.angel.collisionSelfHeal*wrathHealingScale(b1));
           createFloatingText(b1.x, b1.y - 10, `+${SKILL_CONFIG.angel.collisionSelfHeal}`, '#4ade80');
           b2.receiveHealingFromAngel(SKILL_CONFIG.angel.collisionEnemyHeal, b1);
         }
         if (b2!==cosmosClearedVictim && b2.typeKey === 'angel') {
-          if(b2.aegisHealBlockTimer<=0) b2.hp = Math.min(b2.maxHp, b2.hp + SKILL_CONFIG.angel.collisionSelfHeal*wrathHealingScale(b2));
+          if(b2.aegisHealBlockTimer<=0&&!b2.sharedDeathGravestone) b2.hp = Math.min(b2.maxHp, b2.hp + SKILL_CONFIG.angel.collisionSelfHeal*wrathHealingScale(b2));
           createFloatingText(b2.x, b2.y - 10, `+${SKILL_CONFIG.angel.collisionSelfHeal}`, '#4ade80');
           b1.receiveHealingFromAngel(SKILL_CONFIG.angel.collisionEnemyHeal, b2);
         }
@@ -4689,12 +4792,12 @@
         if (b1!==cosmosClearedVictim && b1ViperNewContact) {
           const heal = (b2.viperPoisonStacks || 0) * SKILL_CONFIG.viper.collisionHealPerStack;
           const actual = Math.min(heal, b1.maxHp - b1.hp);
-          if (actual > 0 && b1.aegisHealBlockTimer<=0) { b1.hp += actual; createFloatingText(b1.x, b1.y - 22, `+${Number(actual.toFixed(1))} HP`, '#6ee7b7'); createParticles(b1.x, b1.y, '#34d399', 10, 1.0); updateHUD(); }
+          if (actual > 0 && b1.aegisHealBlockTimer<=0&&!b1.sharedDeathGravestone) { b1.hp += actual; createFloatingText(b1.x, b1.y - 22, `+${Number(actual.toFixed(1))} HP`, '#6ee7b7'); createParticles(b1.x, b1.y, '#34d399', 10, 1.0); updateHUD(); }
         }
         if (b2!==cosmosClearedVictim && b2ViperNewContact) {
           const heal = (b1.viperPoisonStacks || 0) * SKILL_CONFIG.viper.collisionHealPerStack;
           const actual = Math.min(heal, b2.maxHp - b2.hp);
-          if (actual > 0 && b2.aegisHealBlockTimer<=0) { b2.hp += actual; createFloatingText(b2.x, b2.y - 22, `+${Number(actual.toFixed(1))} HP`, '#6ee7b7'); createParticles(b2.x, b2.y, '#34d399', 10, 1.0); updateHUD(); }
+          if (actual > 0 && b2.aegisHealBlockTimer<=0&&!b2.sharedDeathGravestone) { b2.hp += actual; createFloatingText(b2.x, b2.y - 22, `+${Number(actual.toFixed(1))} HP`, '#6ee7b7'); createParticles(b2.x, b2.y, '#34d399', 10, 1.0); updateHUD(); }
         }
         createParticles((b1.x + b2.x) / 2, (b1.y + b2.y) / 2, '#ffffff', 6);
       }
@@ -4841,7 +4944,7 @@
               const missing=Math.max(0,target.maxHp-target.hp), dmg=cfg.gun2BaseDamage+missing*cfg.gun2MissingHpDamagePct;
               target.takeDamage(dmg,'Moonshot • Ngân Vũ',false,owner);
               const heal=cfg.gun2Heal+(owner.maxHp-owner.hp)*cfg.gun2HealMissingPct;
-              if(owner.aegisHealBlockTimer<=0) owner.hp=Math.min(owner.maxHp,owner.hp+heal*wrathHealingScale(owner));
+              if(owner.aegisHealBlockTimer<=0&&!owner.sharedDeathGravestone) owner.hp=Math.min(owner.maxHp,owner.hp+heal*wrathHealingScale(owner));
               owner.moonshotHitSpeedTimer=cfg.gun2HitSpeedDuration;
               createFloatingText(owner.x,owner.y-owner.radius-10,`+${heal.toFixed(1)} HP`,'#eaf3ff');
               createFloatingText(target.x,target.y-18,`-${dmg.toFixed(1)}`,'#dce8f8');
@@ -5006,7 +5109,7 @@
     function rubyHealAfterAverage(ruby,amount,allAllies=false){
       const allies=getAllBalls().filter(b=>b.hp>0&&!b.isDead&&b.team===ruby.team&&(allAllies||b!==ruby));
       if(!allies.length&& !allAllies && ruby.hp>=0)allies.push(ruby);
-      allies.forEach(ally=>{if(ally.aegisHealBlockTimer>0)return;const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+amount*wrathHealingScale(ally));if(ally.hp>before){createFloatingText(ally.x,ally.y-ally.radius-13,`+${(ally.hp-before).toFixed(1)} HP · RUBY`,'#f9a8d4');createParticles(ally.x,ally.y,'#f9a8d4',7,.8);}});
+      allies.forEach(ally=>{if(ally.aegisHealBlockTimer>0||ally.sharedDeathGravestone)return;const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+amount*wrathHealingScale(ally));if(ally.hp>before){createFloatingText(ally.x,ally.y-ally.radius-13,`+${(ally.hp-before).toFixed(1)} HP · RUBY`,'#f9a8d4');createParticles(ally.x,ally.y,'#f9a8d4',7,.8);}});
       updateHUD();
     }
     function triggerRubyAura(ruby,allowImmediateRepeat=true){
@@ -5036,7 +5139,7 @@
         const livingRubyAllies=getAllies(ruby).filter(a=>a.hp>0&&!a.isDead);
         if(livingRubyAllies.length===1&&ruby.rubyRescuePulseTimer<=0){
           const ally=livingRubyAllies[0];
-          if(ally.aegisHealBlockTimer<=0)ally.hp=Math.min(ally.maxHp,ally.hp+1*wrathHealingScale(ally));
+          if(ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone)ally.hp=Math.min(ally.maxHp,ally.hp+1*wrathHealingScale(ally));
           ally.shield=Math.max(ally.shield||0,1);ally.shieldTimer=Math.max(ally.shieldTimer||0,1);
           createFloatingText(ally.x,ally.y-ally.radius-12,'+1 HP · PHA LÊ','#fda4af');
           createParticles(ally.x,ally.y,'#ff5c9a',6,.8);ruby.rubyRescuePulseTimer=1;
@@ -5062,7 +5165,7 @@
         if(!b||b.hp<=0||b.isDead||b.typeKey!=='cosmos'||b.cosmosOverloaded||b.cosmosSilenceTimer>0)continue;
         if(activeEnvironment.type==='cosmos'){
           b.cosmosAllyHealTimer-=FIXED_STEP_SECONDS;
-          if(b.cosmosAllyHealTimer<=0){b.cosmosAllyHealTimer+=3;getAllies(b).forEach(ally=>{if(ally.hp>0&&!ally.isDead&&ally.aegisHealBlockTimer<=0){const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+2*wrathHealingScale(ally));if(ally.hp>before){createFloatingText(ally.x,ally.y-ally.radius-14,'+2 HP · VŨ TRỤ','#c4b5fd');createParticles(ally.x,ally.y,'#c4b5fd',8,0.8);}}});updateHUD();}
+          if(b.cosmosAllyHealTimer<=0){b.cosmosAllyHealTimer+=3;getAllies(b).forEach(ally=>{if(ally.hp>0&&!ally.isDead&&ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone){const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+2*wrathHealingScale(ally));if(ally.hp>before){createFloatingText(ally.x,ally.y-ally.radius-14,'+2 HP · VŨ TRỤ','#c4b5fd');createParticles(ally.x,ally.y,'#c4b5fd',8,0.8);}}});updateHUD();}
           continue;
         }
         if(b.cosmosCastTimer>0){b.cosmosCastTimer=Math.max(0,b.cosmosCastTimer-FIXED_STEP_SECONDS);b.cosmosChargePulse+=FIXED_STEP_SECONDS;const chargeQ=1-b.cosmosCastTimer;ctx.save();ctx.globalCompositeOperation='lighter';const haloR=b.radius*(1.7+chargeQ*1.25);const hg=ctx.createRadialGradient(b.x,b.y,b.radius*.5,b.x,b.y,haloR);hg.addColorStop(0,'rgba(196,181,253,.02)');hg.addColorStop(.65,`rgba(167,139,250,${.16+.12*Math.sin(globalTick*.3)})`);hg.addColorStop(1,'rgba(196,181,253,0)');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(b.x,b.y,haloR,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(237,233,254,.85)';ctx.shadowColor='#c4b5fd';ctx.shadowBlur=24;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(b.x,b.y,haloR,globalTick*.04,globalTick*.04+Math.PI*1.7);ctx.stroke();for(let k=0;k<10;k++){const a=globalTick*.035+k*Math.PI/5,rr=haloR*(.72+.18*Math.sin(globalTick*.07+k));ctx.fillStyle=k%2?'#f5d0fe':'#fff';ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,1.2+(k%3)*.5,0,Math.PI*2);ctx.fill();}ctx.restore(); if(b.cosmosCastTimer<=0){const radius=b.radius*8;const targets=getOpponents(b).filter(e=>Math.hypot(e.x-b.x,e.y-b.y)<=radius+e.radius);cosmosNebula={x:b.x,y:b.y,radius,timer:.42,max:.42,hit:targets.length>0};createShockwave(b.x,b.y,radius,'#c4b5fd',5);createShockwave(b.x,b.y,radius*.72,'#f5d0fe',3);createParticles(b.x,b.y,'#ddd6fe',70,2.1);if(targets.length){targets.forEach(e=>{e.takeDamage(5,'Cosmos • Tinh Vân',false,b);e.cosmosSilenceTimer=2.5;createFloatingText(e.x,e.y-e.radius-20,'CÂM LẶNG · 2,5s','#e9d5ff');});logMessage('🌌 Cosmos phát nổ Tinh Vân: kẻ địch trúng đòn nhận 5 sát thương và Câm Lặng 2,5 giây!','cosmos');}else{cosmosEnvironmentPrevious=activeEnvironment.type==='sky'?{type:'sky',timer:Infinity,owner:null}:{...activeEnvironment};cosmosPreviousOceanTimer=oceanEnvironmentTimer;oceanEnvironmentTimer=0;cosmosDeferredEnvironment=null;cosmosOverloadOwner=b;activeEnvironment={type:'cosmos',timer:Infinity,owner:b};getOpponents(b).forEach(e=>{e.cosmosOverloaded=true;e.vx=0;e.vy=0;registerStormCC(e,b);});createShockwave(canvas.width/2,canvas.height/2,Math.max(canvas.width,canvas.height),'#a78bfa',8);logMessage('🌌 VŨ TRỤ ÁP ĐẢO: toàn bộ kẻ địch Quá Tải cho đến khi va chạm được giải!','cosmos');}updateHUD();}}
@@ -5135,7 +5238,7 @@
         let picked=picker;
         if(isDuoBattleMode()) picked=getAllBalls().find(b=>b.hp>0&&!b.isDead&&b.typeKey!=='bloom'&&getAllBalls().some(m=>m.typeKey==='bloom'&&m.team===b.team)&&Math.hypot(b.x-r.x,b.y-r.y)<=b.radius+13);
         else picked=null;
-        if(picked){const heal=r.awake?3:1;const before=picked.hp;if(picked.typeKey!=='cosmos'&&picked.aegisHealBlockTimer<=0)picked.hp=Math.min(picked.maxHp,picked.hp+heal*wrathHealingScale(picked));const actual=Math.max(0,picked.hp-before);const bloom=getAllBalls().find(b=>b.typeKey==='bloom'&&b.team===picked.team&&b.hp>0&&!b.isDead);if(bloom&&actual>0&&bloom.aegisHealBlockTimer<=0){const bloomHeal=actual*2*wrathHealingScale(bloom);bloom.hp=Math.min(bloom.maxHp,bloom.hp+bloomHeal);createFloatingText(bloom.x,bloom.y-bloom.radius-12,`+${bloomHeal.toFixed(1)} HP · HOA ẢNH`,'#f9a8d4');}addBloomStack(picked,r.awake?2:1);createFloatingText(picked.x,picked.y-picked.radius-32,`+${heal} HP`,'#86efac');createParticles(r.x,r.y,r.awake?'#fb7185':'#f9a8d4',24,1.7);bloomRoses.splice(i,1);continue;}
+        if(picked){const heal=r.awake?3:1;const before=picked.hp;if(picked.typeKey!=='cosmos'&&picked.aegisHealBlockTimer<=0&&!picked.sharedDeathGravestone)picked.hp=Math.min(picked.maxHp,picked.hp+heal*wrathHealingScale(picked));const actual=Math.max(0,picked.hp-before);const bloom=getAllBalls().find(b=>b.typeKey==='bloom'&&b.team===picked.team&&b.hp>0&&!b.isDead);if(bloom&&actual>0&&bloom.aegisHealBlockTimer<=0&&!bloom.sharedDeathGravestone){const bloomHeal=actual*2*wrathHealingScale(bloom);bloom.hp=Math.min(bloom.maxHp,bloom.hp+bloomHeal);createFloatingText(bloom.x,bloom.y-bloom.radius-12,`+${bloomHeal.toFixed(1)} HP · HOA ẢNH`,'#f9a8d4');}addBloomStack(picked,r.awake?2:1);createFloatingText(picked.x,picked.y-picked.radius-32,`+${heal} HP`,'#86efac');createParticles(r.x,r.y,r.awake?'#fb7185':'#f9a8d4',24,1.7);bloomRoses.splice(i,1);continue;}
         const pulse=.5+.5*Math.sin(globalTick*.11+r.phase);ctx.save();ctx.translate(r.x,r.y);ctx.globalCompositeOperation='lighter';ctx.shadowColor=r.awake?'#fb7185':'#f9a8d4';ctx.shadowBlur=r.awake?22:12;
         const glow=ctx.createRadialGradient(0,0,1,0,0,r.awake?23:17);glow.addColorStop(0,r.awake?'rgba(251,113,133,.42)':'rgba(249,168,212,.30)');glow.addColorStop(1,'rgba(249,168,212,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r.awake?23:17,0,Math.PI*2);ctx.fill();
         for(let k=0;k<5;k++){const a=k*Math.PI*2/5+globalTick*.008;ctx.save();ctx.rotate(a);ctx.fillStyle=r.awake?'#fb7185':'#f9a8d4';ctx.beginPath();ctx.ellipse(0,-7-pulse*1.5,4.2,7,0,0,Math.PI*2);ctx.fill();ctx.restore();}
@@ -5559,7 +5662,7 @@
           if (b && b.typeKey === 'soul' && Math.hypot(b.x - orb.x, b.y - orb.y) < b.radius + orb.radius) {
             b.collectedSoulsCount++;
             b.maxHp += SKILL_CONFIG.soul.orbMaxHpBonus;
-            if(b.aegisHealBlockTimer<=0) b.hp = Math.min(b.maxHp, b.hp + SKILL_CONFIG.soul.orbHeal*wrathHealingScale(b));
+            if(b.aegisHealBlockTimer<=0&&!b.sharedDeathGravestone) b.hp = Math.min(b.maxHp, b.hp + SKILL_CONFIG.soul.orbHeal*wrathHealingScale(b));
             createShockwave(orb.x, floatY, 32, '#f472b6', 2);
             soulOrbs.splice(i, 1);
             updateHUD();
@@ -6145,7 +6248,7 @@
               shot.owner.shield += SKILL_CONFIG.dragon.permanentShieldPerAttack;
               createFloatingText(shot.owner.x, shot.owner.y - 24, '+3 Khiên', '#fde68a');
             }
-            if (shot.form >= 2) { if(shot.owner.aegisHealBlockTimer<=0) shot.owner.hp = Math.min(shot.owner.maxHp, shot.owner.hp + 1*wrathHealingScale(shot.owner)); shot.target.applySlow(1, 0.65,shot.owner); }
+            if (shot.form >= 2) { if(shot.owner.aegisHealBlockTimer<=0&&!shot.owner.sharedDeathGravestone) shot.owner.hp = Math.min(shot.owner.maxHp, shot.owner.hp + 1*wrathHealingScale(shot.owner)); shot.target.applySlow(1, 0.65,shot.owner); }
           }
           updateHUD(); dragonFireShots.splice(i, 1);
         }
@@ -6181,7 +6284,7 @@
         if (tree.fruitTimer <= 0) { tree.fruitReady = true; tree.fruitTimer = 6; }
         const dragon = tree.owner;
         if (tree.fruitReady && dragon && dragon.hp > 0 && Math.hypot(dragon.x - tree.x, dragon.y - tree.y) <= tree.radius + dragon.radius) {
-          tree.fruitReady = false; if(dragon.aegisHealBlockTimer<=0) dragon.hp = Math.min(dragon.maxHp, dragon.hp + 10*wrathHealingScale(dragon)); dragon.grantDragonSeal();
+          tree.fruitReady = false; if(dragon.aegisHealBlockTimer<=0&&!dragon.sharedDeathGravestone) dragon.hp = Math.min(dragon.maxHp, dragon.hp + 10*wrathHealingScale(dragon)); dragon.grantDragonSeal();
           createParticles(tree.x, tree.y, '#fde68a', 22, 1.6); createFloatingText(dragon.x, dragon.y - 26, '+10 HP • +1 LINH LONG', '#fde68a');
           logMessage('🌳 Dragon hấp thụ Thần Quả: hồi 10 HP và nhận thêm 1 ấn Linh Long!', 'dragon'); updateHUD();
           if (dragon.dragonForm < 1 && dragon.dragonSeals >= SKILL_CONFIG.dragon.form1Seals) {
@@ -6490,6 +6593,7 @@
       if (ball.typeKey === 'angel' && ball.angelReviveUsed) badges.innerHTML += `<span class="bg-yellow-950 text-yellow-300 border border-yellow-500/40 px-1 rounded">👼 Đã Hồi Sinh</span>`;
       if(ball.typeKey==='warriorvessel'){badges.innerHTML+=`<span class="bg-slate-900 text-slate-200 border border-slate-500/50 px-1 rounded">⚔️ ${ball.vesselAwakened?'Indweller':'Human Vessel · '+Math.max(0,ball.vesselAwakeningTimer).toFixed(1)+'s'}</span>`;if(ball.vesselSpearWindup>0)badges.innerHTML+=`<span class="bg-zinc-900 text-zinc-100 border border-zinc-400 px-1 rounded">🗡️ Death Spear ${ball.vesselSpearWindup.toFixed(1)}s</span>`;if(ball.vesselSharedDeathActive)badges.innerHTML+=`<span class="bg-slate-900 text-slate-100 border border-slate-300 px-1 rounded">🪦 Shared Death</span>`;}
       if(ball.typeKey==='seraphvessel'){badges.innerHTML+=`<span class="bg-amber-950 text-amber-100 border border-amber-300/50 px-1 rounded">✧ ${ball.vesselAwakened?'Indweller':'Human Vessel · '+Math.max(0,ball.vesselAwakeningTimer).toFixed(1)+'s'}</span>`;if(ball.seraphPurgeTimer>0)badges.innerHTML+=`<span class="bg-yellow-950 text-yellow-100 border border-yellow-300 px-1 rounded">Thanh Tẩy ${ball.seraphPurgeTimer.toFixed(1)}s</span>`;if(ball.seraphPressureTimer>0)badges.innerHTML+=`<span class="bg-amber-950 text-amber-100 border border-amber-300 px-1 rounded">Divine Pressure ${ball.seraphPressureTimer.toFixed(1)}s</span>`;}
+      if(ball.seraphFearTimer>0)badges.innerHTML+=`<span class="bg-stone-900 text-stone-200 border border-stone-400/60 px-1 rounded">☾ Sợ Hãi ${ball.seraphFearTimer.toFixed(1)}s</span>`;
       if(ball.sharedDeathGravestone)badges.innerHTML+=`<span class="bg-slate-950 text-slate-100 border border-slate-400 px-1 rounded">🪦 Chờ Last Funeral</span>`;
       if(ball.seraphBleedTimer>0)badges.innerHTML+=`<span class="bg-rose-950 text-rose-200 border border-rose-400/50 px-1 rounded">🩸 Bleed ${ball.seraphBleedTimer.toFixed(1)}s · −25% hồi máu</span>`;
       if (ball.typeKey === 'shen') {
@@ -6607,8 +6711,8 @@
       pistoleer:'Mỗi 3 giây bắn 12 viên đạn trong 2 giây, xen kẽ hai hàng súng. Mỗi viên gây 2 sát thương, đặt 1 tầng Xuất Huyết trong 12 giây và cộng dồn làm chậm mục tiêu: 10%, 20%, tối đa 25%. Đủ 12 tầng Xuất Huyết sẽ tiêu thụ toàn bộ tầng để gây 25 sát thương bỏ qua khiên. Mỗi viên trúng đích tích 1 tầng Sĩ Gái; đủ 10 tầng lập tức kích hoạt Ulti: lướt 4 đường kính về phía địch gần nhất, rồi xả 12 nhịp đạn trong 3 giây, mỗi nhịp gây 1,5 sát thương trong vùng 4,85 đường kính và làm chậm bản thân cùng địch 75%. Sau Ulti, chờ 0,75 giây mới bắn loạt tiếp theo.',
       warden:'Khai trận: Warden và đồng minh nhận Bất Tử + Miễn Khống Chế trong 2,25 giây. Sau 3 giây, phóng Xích Linh Hỏa có lưỡi liềm. Móc trúng gây 10 sát thương xuyên khiên, Đàn Áp 1,75 giây (mọi sát thương bỏ qua khiên, không nhận khiên mới) và Choáng 1,25 giây. Sau 1 giây, Warden lao theo xích; khi chạm địch gây 10 sát thương, đặt Án Tử 3,5 giây và đổi chỗ với một đồng minh còn sống. Án Tử không thể xóa/cộng dồn/trượt bởi Độc Chướng; đòn sát thương kế tiếp cộng thêm 25% HP đã mất của mục tiêu. Xích hụt hoặc cú lao bị ngắt sẽ thu hồi và cấp 5 khiên trong 2 giây.',
       qi:'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.',
-      warriorvessel:'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear vận 2,5 giây, miễn hiệu ứng bất lợi, tự đâm mục tiêu trong 4,5 đường kính: 20 sát thương, hồi 7 HP và kích hoạt Shared Death 6 giây. Hết thời gian, mục tiêu nhận 1 sát thương xuyên khiên mỗi 0,1 giây đến khi gục. Hạ địch trực tiếp kích hoạt Last Funeral: địch còn sống mất 20 HP tối đa và chịu 20 sát thương.',
-      seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±15°, tốc độ 2×, gây 5 sát thương; đẩy mục tiêu đến tường, nơi gây Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 2 giây. Mục tiêu trúng đinh chịu Khiếp Đảm 5 giây.',
+      warriorvessel:'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.',
+      seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±15°, tốc độ 2×, gây 5 sát thương; đẩy mục tiêu đến tường, nơi gây Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 2 giây. Mục tiêu trúng đinh chịu Sợ Hãi 5 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
       pyke:'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
     };
 
@@ -6760,7 +6864,7 @@
       gamePaused = false;
       btnPause.textContent = 'Ⅱ TẠM DỪNG';
       document.getElementById('match-state').textContent = 'ĐANG GIAO TRANH';
-      oceanEnvironmentTimer = 0;vesselNightActive=false;
+      oceanEnvironmentTimer = 0;
       activeEnvironment = { type: null, timer: 0, owner: null }; skyEnvironmentUnlocked = false; skyWindAngle = Math.random() * Math.PI * 2;
       dragonFireShots = []; dragonBurnZones = []; dragonAshTrees = []; dragonGroundFires = [];
       globalTick = 0;
@@ -6814,6 +6918,8 @@
 
     function endGame(loser) {
       if(!loser||loser.isDead)return;
+      const activeShared=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(loser.team===l.teamA||loser.team===l.teamB));
+      if(activeShared){loser.hp=1;if(loser.team===activeShared.teamB){loser.sharedDeathPendingDeath=true;loser.sharedDeathLocked=true;loser.sharedDeathGravestone=true;if(!activeShared.pendingTargets.includes(loser))activeShared.pendingTargets.push(loser);}createFloatingText(loser.x,loser.y-loser.radius-18,loser.team===activeShared.teamA?'☾ DEATH DENIED':'🪦 DEATH MARK','#a75b62');updateHUD();return;}
       // Demon phải xử lý hồi sinh trước khi bất kỳ hiệu ứng kết liễu trực tiếp nào kết thúc trận.
       if(loser.typeKey==='demon'&&!loser.sharedDeathGravestone&&!loser.dragonAbsoluteExecuted&&loser.demonReviveCount<SKILL_CONFIG.demon.maxRevives){
         loser.demonReviveCount++;loser.hp=Math.max(1,loser.maxHp);loser.isDead=false;
@@ -6976,6 +7082,7 @@
       updateAndDrawQiProjectiles();
 
       getAllBalls().forEach(ball=>{drawTeamAura(ball);ball.draw();});
+      drawWarriorVesselForeground();
       updateAndDrawRoninHadesEntities();
       // Gravestone trong Last Funeral bị khóa hồi phục: mọi đường hồi HP trực tiếp đều bị chặn ở cuối bước mô phỏng.
       getAllBalls().forEach(ball=>{if(ball.sharedDeathGravestone&&ball.hp>1)ball.hp=1;});
