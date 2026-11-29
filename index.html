@@ -1327,7 +1327,7 @@
           const stack=target.stormEyeStacks[i];
           if(controlled)stack.timer=cfg.markDuration;
           else stack.timer-=dt;
-          if(stack.timer<=0){if(stack.owner?.stormStrikeQueue)stack.owner.stormStrikeQueue.push({x:target.x,y:target.y,targetId:target.id,kind:'expiry'});target.stormEyeStacks.splice(i,1);marksChanged=true;}
+          if(stack.timer<=0){if(stack.owner){stack.owner.stormStrikeQueue=stack.owner.stormStrikeQueue||[];stack.owner.stormStrikeQueue.push({x:target.x,y:target.y,targetId:target.id,kind:'expiry'});}target.stormEyeStacks.splice(i,1);marksChanged=true;}
         }
       }
       for(const owner of getAllBalls().filter(b=>b?.typeKey==='storm')){
@@ -1341,7 +1341,7 @@
             const nearby=getAllBalls().some(other=>other&&other!==target&&other.team!==owner.team&&other.hp>0&&!other.isDead&&Math.hypot(other.x-target.x,other.y-target.y)<=target.radius*2*cfg.markRadiusDiam);
             if(nearby){target.stormEyeStacks.splice(idx,1);marksChanged=true;activated={x:target.x,y:target.y,targetId:target.id,kind:'nearby'};break;}
           }
-          if(activated){owner.stormStrikeQueue.push(activated);owner.stormNearbyCooldown=cfg.strikeInterval;}
+          if(activated){owner.stormStrikeQueue=owner.stormStrikeQueue||[];owner.stormStrikeQueue.push(activated);owner.stormNearbyCooldown=cfg.strikeInterval;}
         }
         if(owner.stormStrikeCooldown<=0&&owner.stormStrikeQueue?.length){
           const strike=owner.stormStrikeQueue.shift();const target=getAllBalls().find(b=>b.id===strike.targetId)||null;
@@ -1374,16 +1374,69 @@
         if(!b||b.hp<=0||b.isDead)continue;
         if(b.vesselSpeedStacks?.length){for(const st of b.vesselSpeedStacks)st.timer-=dt;b.vesselSpeedStacks=b.vesselSpeedStacks.filter(st=>st.timer>0).slice(-15);}
         if(b.typeKey!=='warriorvessel'&&b.typeKey!=='seraphvessel')continue;
-        if(!b.vesselAwakened){b.vesselAwakeningTimer-=dt;if(b.vesselAwakeningTimer<=0){b.vesselAwakened=true;vesselNightActive=true;const cfg=SKILL_CONFIG[b.typeKey],gain=b.typeKey==='warriorvessel'?30:50;b.maxHp=cfg.awakenedMaxHp;b.hp=Math.min(b.maxHp,b.hp+gain);b.contactDmg=b.typeKey==='warriorvessel'?10:1;createShockwave(b.x,b.y,125,b.typeKey==='warriorvessel'?'#9ca3af':'#f5e6b8',6);createParticles(b.x,b.y,b.typeKey==='warriorvessel'?'#d1d5db':'#fff1b8',48,2);logMessage(`✦ ${b.name} thức tỉnh Indweller: HP tối đa ${b.maxHp}, hồi ${gain} HP!`,b.typeKey==='warriorvessel'?'wrath':'angel');if(b.typeKey==='seraphvessel'){b.seraphPurgeTimer=2;b.shield+=30;b.shieldTimer=0;}}}
+        if(!b.vesselAwakened){
+          b.vesselAwakeningTimer-=dt;
+          if(b.typeKey==='seraphvessel'&&b.vesselAwakeningTimer<=4.5){
+            const charge=1-Math.max(0,b.vesselAwakeningTimer)/4.5,pulse=.5+.5*Math.sin(globalTick*.32);
+            ctx.save();ctx.globalAlpha=.25+.55*charge;ctx.strokeStyle='#fff0b5';ctx.shadowColor='#fff3c4';ctx.shadowBlur=10+20*pulse;ctx.lineWidth=1.5;
+            for(let n=0;n<4;n++){ctx.beginPath();ctx.arc(b.x,b.y,b.radius+8+n*9+Math.sin(globalTick*.1+n)*3,0,Math.PI*2);ctx.stroke();}
+            ctx.restore();
+            if(globalTick%5===0){const a=Math.random()*Math.PI*2,r=b.radius+12+Math.random()*28;createParticles(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,'#fff1b8',1,.8);}
+          }
+          if(b.vesselAwakeningTimer<=0){b.vesselAwakened=true;vesselNightActive=true;const cfg=SKILL_CONFIG[b.typeKey],gain=b.typeKey==='warriorvessel'?30:50;b.maxHp=cfg.awakenedMaxHp;b.hp=Math.min(b.maxHp,b.hp+gain);b.contactDmg=b.typeKey==='warriorvessel'?10:1;createShockwave(b.x,b.y,125,b.typeKey==='warriorvessel'?'#9ca3af':'#f5e6b8',6);createParticles(b.x,b.y,b.typeKey==='warriorvessel'?'#d1d5db':'#fff1b8',48,2);logMessage(`✦ ${b.name} thức tỉnh Indweller: HP tối đa ${b.maxHp}, hồi ${gain} HP!`,b.typeKey==='warriorvessel'?'wrath':'angel');if(b.typeKey==='seraphvessel'){b.seraphSavedVx=b.vx;b.seraphSavedVy=b.vy;b.seraphPurgeTimer=2;b.shield+=30;b.shieldTimer=0;createShockwave(b.x,b.y,canvas.width*.72,'#fff1b8',5);}}}
         if(b.typeKey==='warriorvessel'&&b.vesselAwakened){
+          const spearRange=b.radius*2*(SKILL_CONFIG.warriorvessel?.spearRangeDiam||4.5);
           if(b.vesselSpearWindup>0){
-            b.vesselSpearWindup-=dt;const range=b.radius*2*4.5,angle=b.vesselSpearAngle||0,end={x:b.x+Math.cos(angle)*range,y:b.y+Math.sin(angle)*range};
-            ctx.save();ctx.globalAlpha=.28+.42*Math.max(0,b.vesselSpearWindup/2.5);ctx.strokeStyle='#e5e7eb';ctx.shadowColor='#d1d5db';ctx.shadowBlur=12;ctx.lineWidth=b.radius*2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(end.x,end.y);ctx.stroke();ctx.restore();
-            if(b.vesselSpearWindup<=0){const target=getOpponents(b).filter(e=>distToSegment({x:e.x,y:e.y},{x:b.x,y:b.y},end)<=e.radius+b.radius).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];if(target){activateSharedDeath(b,target);target.takeDamage(20,'Warrior Vessel • Death Spear',false,b);if(b.aegisHealBlockTimer<=0&&!b.sharedDeathGravestone)b.hp=Math.min(b.maxHp,b.hp+7*wrathHealingScale(b));}b.vesselSpearTimer=2.5;}
-          }else{b.vesselSpearTimer-=dt;if(b.vesselSpearTimer<=0){const target=getNearestEnemy(b);b.vesselSpearAngle=target?Math.atan2(target.y-b.y,target.x-b.x):Math.atan2(b.vy,b.vx);b.vesselSpearWindup=2.5;createFloatingText(b.x,b.y-b.radius-18,'DEATH SPEAR · 2,5s','#e5e7eb');}}
+            b.vesselSpearWindup=Math.max(0,b.vesselSpearWindup-dt);
+            const pulse=.5+.5*Math.sin(globalTick*.28),charge=1-b.vesselSpearWindup/2.5;
+            ctx.save();ctx.translate(b.x,b.y);ctx.globalAlpha=.35+.45*charge;
+            for(let n=0;n<3;n++){ctx.beginPath();ctx.arc(0,0,b.radius+7+n*7+Math.sin(globalTick*.12+n)*3,0,Math.PI*2);ctx.strokeStyle=n%2?'#9b3d2e':'#d7c3a1';ctx.lineWidth=1.5+n*.35;ctx.shadowColor='#a63f2b';ctx.shadowBlur=8+pulse*8;ctx.stroke();}
+            ctx.restore();
+            for(let n=0;n<3;n++){const a=globalTick*.09+n*Math.PI*2/3;const px=b.x+Math.cos(a)*(b.radius+10+charge*8),py=b.y+Math.sin(a)*(b.radius+10+charge*8);ctx.save();ctx.fillStyle='#c46a45';ctx.shadowColor='#e18b5d';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(px,py,1.5+charge,0,Math.PI*2);ctx.fill();ctx.restore();}
+            if(b.vesselSpearWindup<=0){
+              const target=getOpponents(b).filter(e=>e&&e.hp>0&&!e.isDead&&Math.hypot(e.x-b.x,e.y-b.y)<=spearRange+e.radius).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];
+              if(target){b.vesselSpearAngle=Math.atan2(target.y-b.y,target.x-b.x);b.vesselSpearOrigin={x:b.x,y:b.y};b.vesselSpearHitIds=new Set();b.vesselSpearAttackTimer=.38;createFloatingText(b.x,b.y-b.radius-20,'DEATH SPEAR · THRUST','#c98a68');}
+              b.vesselSpearTimer=2.5;
+            }
+          }else if(b.vesselSpearAttackTimer>0){
+            b.vesselSpearAttackTimer=Math.max(0,b.vesselSpearAttackTimer-dt);
+            const progress=1-b.vesselSpearAttackTimer/.38,angle=b.vesselSpearAngle||0,origin=b.vesselSpearOrigin||{x:b.x,y:b.y};
+            const reach=spearRange*(.55+.45*Math.min(1,progress*2.2)),tip={x:origin.x+Math.cos(angle)*reach,y:origin.y+Math.sin(angle)*reach};
+            ctx.save();ctx.translate(origin.x,origin.y);ctx.rotate(angle);ctx.shadowColor='#a63f2b';ctx.shadowBlur=14;
+            ctx.strokeStyle='#281b18';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-b.radius*.3,0);ctx.lineTo(reach-7,0);ctx.stroke();
+            ctx.strokeStyle='#8f3d2b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-b.radius*.3,0);ctx.lineTo(reach-7,0);ctx.stroke();
+            for(let x=5;x<reach-12;x+=13){ctx.fillStyle='#171412';ctx.fillRect(x,-3,3,6);}
+            ctx.fillStyle='#b65b3c';ctx.beginPath();ctx.moveTo(reach+8,0);ctx.lineTo(reach-8,-6);ctx.lineTo(reach-4,0);ctx.lineTo(reach-8,6);ctx.closePath();ctx.fill();
+            ctx.strokeStyle='#d08a66';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(reach-12,-8);ctx.lineTo(reach-12,8);ctx.stroke();ctx.restore();
+            for(const enemy of getOpponents(b)){
+              if(!enemy||enemy.hp<=0||enemy.isDead||b.vesselSpearHitIds.has(enemy.id))continue;
+              if(distToSegment({x:enemy.x,y:enemy.y},origin,tip)<=enemy.radius+b.radius*.28){
+                b.vesselSpearHitIds.add(enemy.id);activateSharedDeath(b,enemy);enemy.takeDamage(SKILL_CONFIG.warriorvessel?.spearDamage||20,'Warrior Vessel • Death Spear',false,b);
+                if(b.aegisHealBlockTimer<=0&&!b.sharedDeathGravestone)b.hp=Math.min(b.maxHp,b.hp+(SKILL_CONFIG.warriorvessel?.spearHeal||7)*wrathHealingScale(b));
+                createParticles(enemy.x,enemy.y,'#a94c32',12,1.2);
+              }
+            }
+          }else{
+            b.vesselSpearTimer-=dt;
+            if(b.vesselSpearTimer<=0){
+              const target=getOpponents(b).filter(e=>e&&e.hp>0&&!e.isDead&&Math.hypot(e.x-b.x,e.y-b.y)<=spearRange+e.radius).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];
+              b.vesselSpearAngle=target?Math.atan2(target.y-b.y,target.x-b.x):Math.atan2(b.vy,b.vx);
+              b.vesselSpearWindup=2.5;createFloatingText(b.x,b.y-b.radius-18,'DEATH SPEAR · CHARGING','#c98a68');
+            }
+          }
         }
         if(b.typeKey==='seraphvessel'&&b.vesselAwakened){
-          if(b.seraphPurgeTimer>0){b.seraphPurgeTimer=Math.max(0,b.seraphPurgeTimer-dt);b.vx=0;b.vy=0;if(b.seraphPurgeTimer<=0){transferAllyDebuffsToSeraph(b);clearVesselStatuses(b);if(activeEnvironment.type==='cosmos'){getAllBalls().forEach(x=>{x.cosmosOverloaded=false;});const previous=cosmosEnvironmentPrevious;activeEnvironment=previous&&previous.type==='sky'?previous:{type:null,timer:0,owner:null};cosmosEnvironmentPrevious=null;cosmosDeferredEnvironment=null;cosmosPreviousOceanTimer=0;cosmosOverloadOwner=null;cosmosNebula=null;oceanEnvironmentTimer=0;}if(activeEnvironment.type&&activeEnvironment.type!=='sky'){if(activeEnvironment.type==='hell'&&activeEnvironment.owner)endHadesHell(activeEnvironment.owner,true);activeEnvironment={type:null,timer:0,owner:null};oceanEnvironmentTimer=0;}b.seraphPressureTimer=5;logMessage('✧ SERAPH VESSEL áp đặt DIVINE PRESSURE trong 5 giây; môi trường triệu hồi hiện tại bị thanh tẩy!','angel');}}
+          if(b.seraphPurgeTimer>0){
+            b.vx=0;b.vy=0;b.seraphPurgeTimer=Math.max(0,b.seraphPurgeTimer-dt);
+            const pulse=.5+.5*Math.sin(globalTick*.24),r=b.radius+10+(2-b.seraphPurgeTimer)*28;
+            ctx.save();ctx.globalAlpha=.35+.45*pulse;ctx.strokeStyle='#fff0b5';ctx.shadowColor='#fff4cf';ctx.shadowBlur=20;ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.stroke();ctx.restore();
+            if(b.seraphPurgeTimer<=0){
+              const saved=Math.hypot(b.seraphSavedVx||0,b.seraphSavedVy||0),fallback=getNearestEnemy(b),angle=fallback?Math.atan2(fallback.y-b.y,fallback.x-b.x):(b.team===1?0:Math.PI),speed=b.currentSpeed||b.baseSpeed||BASE_SPEED;
+              if(saved>0.15){b.vx=b.seraphSavedVx;b.vy=b.seraphSavedVy;}else{b.vx=Math.cos(angle)*speed;b.vy=Math.sin(angle)*speed;}
+              b.seraphSavedVx=0;b.seraphSavedVy=0;
+              createShockwave(b.x,b.y,canvas.width*.9,'#fff1b8',7);createParticles(b.x,b.y,'#fff8dc',64,2.2);createFloatingText(b.x,b.y-b.radius-28,'DIVINE PRESSURE · UY ÁP','#fff1b8');
+              for(const enemy of getOpponents(b)){if(Math.hypot(enemy.x-b.x,enemy.y-b.y)<=canvas.width*.45){enemy.takeDamage(12,'Seraph Vessel • Uy Áp',false,b);const a=Math.atan2(enemy.y-b.y,enemy.x-b.x);enemy.vx+=Math.cos(a)*BASE_SPEED*1.2;enemy.vy+=Math.sin(a)*BASE_SPEED*1.2;}}
+              transferAllyDebuffsToSeraph(b);clearVesselStatuses(b);if(activeEnvironment.type==='cosmos'){getAllBalls().forEach(x=>{x.cosmosOverloaded=false;});const previous=cosmosEnvironmentPrevious;activeEnvironment=previous&&previous.type==='sky'?previous:{type:null,timer:0,owner:null};cosmosEnvironmentPrevious=null;cosmosDeferredEnvironment=null;cosmosPreviousOceanTimer=0;cosmosOverloadOwner=null;cosmosNebula=null;oceanEnvironmentTimer=0;}if(activeEnvironment.type&&activeEnvironment.type!=='sky'){if(activeEnvironment.type==='hell'&&activeEnvironment.owner)endHadesHell(activeEnvironment.owner,true);activeEnvironment={type:null,timer:0,owner:null};oceanEnvironmentTimer=0;}b.seraphPressureTimer=5;logMessage('✧ SERAPH VESSEL áp đặt DIVINE PRESSURE trong 5 giây; môi trường triệu hồi hiện tại bị thanh tẩy!','angel');}}
           else if(b.seraphPressureTimer>0)b.seraphPressureTimer=Math.max(0,b.seraphPressureTimer-dt);
           b.seraphNailTimer-=dt;if(b.seraphNailTimer<=0&&b.seraphPurgeTimer<=0){b.seraphNailTimer=3.5;const target=getNearestEnemy(b);if(target){const base=Math.atan2(target.y-b.y,target.x-b.x),speed=BASE_SPEED*2;for(const deg of [-15,0,15]){const a=base+deg*Math.PI/180;seraphNailProjectiles.push({owner:b,x:b.x,y:b.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:3,hit:false});}}}
         }
@@ -2435,8 +2488,8 @@
         this.cosmosCycleTimer = 4.15; this.cosmosCastTimer = 0; this.cosmosSilenceTimer = 0; this.cosmosOverloaded = false; this.cosmosChargePulse = 0; this.cosmosAllyHealTimer = 3;
         this.rubyAuraTimer = 3; this.rubyAllyAverageTimer = 0; this.rubyRescuePulseTimer = 1; this.rubyDamageImmuneTimer = 0; this.rubyFirstDeathUsed = false; this.rubyShattered = false; this.rubyAuraPulse = 0;
         this.pistoleerCycleTimer=3; this.pistoleerBurstShotsLeft=0; this.pistoleerBurstShotTimer=0; this.pistoleerSigar=0; this.pistoleerUltTimer=0; this.pistoleerUltTickTimer=0; this.pistoleerUltSlowTimer=0; this.pistoleerSlowTimer=0; this.pistoleerSlowStacks=0; this.pistoleerBleedStacks=0; this.pistoleerBleedTimer=0; this.pistoleerFacingAngle=this.team===1?0:Math.PI;
-        this.vesselAwakeningTimer=12;this.vesselAwakened=false;this.vesselSpeedStacks=[];this.vesselSpearTimer=2.5;this.vesselSpearWindup=0;this.vesselSharedDeathActive=false;
-        this.seraphPurgeTimer=0;this.seraphNailTimer=3.5;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;
+        this.vesselAwakeningTimer=12;this.vesselAwakened=false;this.vesselSpeedStacks=[];this.vesselSpearTimer=2.5;this.vesselSpearWindup=0;this.vesselSpearAttackTimer=0;this.vesselSpearHitIds=new Set();this.vesselSharedDeathActive=false;
+        this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=3.5;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;
         this.angelHealTimer = 0;
         this.angelReviveUsed = false;
 
@@ -2957,7 +3010,7 @@
         if(this.stormMovementTimer>=SKILL_CONFIG.storm.movementMarkInterval){
           this.stormMovementTimer-=SKILL_CONFIG.storm.movementMarkInterval;
           const target=getOpponents(this).sort((a,b)=>a.hp-b.hp)[0];
-          if(target){addStormEyeMark(target,this);createFloatingText(this.x,this.y-this.radius-20,'⚡ MẮT BÃO · 10s DI CHUYỂN','#bae6fd');}
+          if(target){addStormEyeStack(this,target);createFloatingText(this.x,this.y-this.radius-20,'⚡ MẮT BÃO · 10s DI CHUYỂN','#bae6fd');}
         }
       }
 
@@ -6680,10 +6733,21 @@
       const rosterSummary=[1,2].map(t=>`T${t}: ${draftState.teams[t].map((slot,i)=>`S${i+1} ${slot.map(draftBallLabel).join(' + ')}`).join(' | ')}`).join(' · ');document.getElementById('draft-rune-banner').textContent=`ROUND ${draftState.round}/3 · BOUT ${draftState.boutIndex} · T1 ${draftState.roundWins[1]}-${draftState.roundWins[2]} T2 · ${rosterSummary}`;
       initGame(true);
     }
+
+    function renderDraftSeriesStats(durationSeconds,winnerTeam){
+      const statsEl=document.getElementById('match-stats');if(!statsEl)return;
+      const rows=Object.values(matchStats).sort((a,b)=>b.damage-a.damage);
+      const maxValue=Math.max(1,...rows.flatMap(r=>[r.damage,r.healing,r.shielding]));
+      const fmtTime=sec=>`${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}.${String(Math.floor((sec%1)*10))}`;
+      const bar=(value,label,cls)=>`<div class="flex items-center gap-2"><span class="w-12 shrink-0 text-[#b9a58a]">${label}</span><div class="h-2.5 flex-1 rounded-full bg-black/35 overflow-hidden"><div class="h-full rounded-full ${cls}" style="width:${Math.max(0,value/maxValue*100)}%"></div></div><b class="w-12 text-right tabular-nums">${value.toFixed(1)}</b></div>`;
+      statsEl.innerHTML=`<div class="grid grid-cols-2 gap-2"><div class="library-stat"><b>${fmtTime(durationSeconds)}</b><small>TỔNG THỜI LƯỢNG SERIES</small></div><div class="library-stat"><b>${durationSeconds>0?(rows.reduce((n,r)=>n+r.damage,0)/durationSeconds).toFixed(2):'0.00'}</b><small>DPS TOÀN SERIES</small></div></div>
+      ${rows.map(r=>`<article class="rounded-lg border border-[#59452f] bg-[#17110c] p-2"><div class="flex items-center justify-between gap-2 mb-2"><b class="truncate">${r.team===winnerTeam?'🟢':'🔴'} ${r.name}</b><span class="text-[#b9a58a] shrink-0">${(r.damage/Math.max(.001,durationSeconds)).toFixed(2)} DPS</span></div><div class="space-y-1.5">${bar(r.damage,'DMG','bg-gradient-to-r from-[#b84b32] to-[#f08a4b]')}${bar(r.healing,'HEAL','bg-gradient-to-r from-[#477b3b] to-[#a6d36b]')}${bar(r.shielding,'SHIELD','bg-gradient-to-r from-[#3d7194] to-[#8cc8e8]')}</div></article>`).join('')||'<div>Chưa có dữ liệu thống kê.</div>'}`;
+    }
+
     function finishDraftBout(){
       if(!draftState||draftState.phase!=='battle')return;const winnerTeam=defeatedBall?.team===1?2:1,loserTeam=winnerTeam===1?2:1;
       draftState.totalDuration+=Math.max(0,(simulationTimeMs-matchStartSimulationMs)/1000);draftState.slotIndex[loserTeam]++;
-      if(draftState.slotIndex[loserTeam]>=3){draftState.roundWins[winnerTeam]++;if(draftState.roundWins[winnerTeam]>=2){draftState.phase='finished';gameOver=true;const score=`${draftState.roundWins[1]}-${draftState.roundWins[2]}`;winnerText.innerText=`🏆 TEAM ${winnerTeam} CHIẾN THẮNG DRAFT ${draftState.mode}!\nTỶ SỐ SERIES ${score}`;document.getElementById('match-state').textContent='DRAFT KẾT THÚC';winnerOverlay.classList.remove('hidden');document.getElementById('draft-rune-banner').textContent=`SERIES KẾT THÚC · TEAM ${winnerTeam} THẮNG ${score}`;logMessage(`🏆 TEAM ${winnerTeam} thắng Draft ${draftState.mode} với tỷ số ${score}!`);return;}draftState.round++;draftState.slotIndex={1:0,2:0};}
+      if(draftState.slotIndex[loserTeam]>=3){draftState.roundWins[winnerTeam]++;if(draftState.roundWins[winnerTeam]>=2){draftState.phase='finished';gameOver=true;const score=`${draftState.roundWins[1]}-${draftState.roundWins[2]}`;winnerText.innerText=`🏆 TEAM ${winnerTeam} CHIẾN THẮNG DRAFT ${draftState.mode}!\nTỶ SỐ SERIES ${score}`;document.getElementById('match-state').textContent='DRAFT KẾT THÚC';renderDraftSeriesStats(draftState.totalDuration,winnerTeam);winnerOverlay.classList.remove('hidden');document.getElementById('draft-rune-banner').textContent=`SERIES KẾT THÚC · TEAM ${winnerTeam} THẮNG ${score}`;logMessage(`🏆 TEAM ${winnerTeam} thắng Draft ${draftState.mode} với tỷ số ${score}!`);return;}draftState.round++;draftState.slotIndex={1:0,2:0};}
       gameOver=true;gameEnding=false;document.getElementById('draft-content').innerHTML=`ROUND ${draftState.round}/3 · TEAM 1 ${draftState.roundWins[1]} - ${draftState.roundWins[2]} TEAM 2<br>${[1,2].map(t=>`TEAM ${t}: ${draftState.teams[t].map((slot,i)=>`S${i+1} ${slot.map(draftBallLabel).join(' + ')}`).join(' · ')}`).join('<br>')}`;document.getElementById('match-state').textContent='NGHỈ GIỮA BOUT · 3 GIÂY';document.getElementById('draft-rune-banner').textContent=`NGHỈ 3 GIÂY · ROUND ${draftState.round}/3 · TEAM 1 ${draftState.roundWins[1]} - ${draftState.roundWins[2]} TEAM 2`;
       if(draftBreakTimeout)clearTimeout(draftBreakTimeout);draftBreakTimeout=setTimeout(()=>{draftBreakTimeout=null;startDraftBout();},3000);
     }
