@@ -93,6 +93,67 @@
     .winner-title{font-family:Orbitron,sans-serif;text-shadow:0 0 12px rgba(251,191,36,.85),0 0 35px rgba(245,158,11,.55);letter-spacing:.08em;animation:winnerPulse 1.8s ease-in-out infinite}
     @keyframes winnerPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.045);filter:brightness(1.35)}}
 
+
+
+    /* ABYSSAL BLUE · responsive arena refresh */
+    :root{
+      color-scheme:dark;
+      --bba-bg:#050b18;--bba-bg2:#081326;--bba-panel:#0b1730;--bba-panel2:#10213f;
+      --bba-line:#1c3558;--bba-ice:#8debff;--bba-cyan:#42c9ee;--bba-text:#eaf5ff;
+      --bba-muted:#8fa8c8;--bba-violet:#a9a2ff;--bba-rose:#e7799c;--bba-green:#72e4c3;
+    }
+    html{background:var(--bba-bg);scroll-behavior:smooth}
+    body{background:radial-gradient(ellipse at 50% -18%,#15365a 0%,#0a1930 34%,#050b18 74%) !important;color:var(--bba-text) !important;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;min-height:100svh;}
+    header{width:100%;max-width:1440px;padding:10px 12px 4px}
+    header h1{background-image:linear-gradient(100deg,#f4fbff 0%,#8debff 42%,#6b9dff 78%,#d6e8ff 100%) !important;filter:drop-shadow(0 0 18px rgba(75,190,235,.24));letter-spacing:.13em}
+    header p{color:#9bb7d6 !important;letter-spacing:.055em}
+    .max-w-6xl{max-width:1440px !important;display:grid !important;grid-template-columns:minmax(245px,285px) minmax(420px,1fr) minmax(225px,265px);align-items:start !important;gap:14px !important}
+    .max-w-6xl>div:nth-child(1){grid-column:1;grid-row:1;order:0}
+    .max-w-6xl>div:nth-child(2){grid-column:2;grid-row:1;order:0;min-width:0;width:100%}
+    .max-w-6xl>div:nth-child(3){grid-column:3;grid-row:1;order:0;min-width:0;width:100%}
+    .arena-panel,.bg-slate-900\/90,.bg-slate-900\/80,.bg-slate-900\/70{background:linear-gradient(145deg,rgba(13,29,54,.97),rgba(7,17,34,.98)) !important;border:1px solid var(--bba-line) !important;color:var(--bba-text);box-shadow:0 16px 38px rgba(0,0,0,.28),inset 0 1px rgba(210,240,255,.035) !important;backdrop-filter:blur(14px)}
+    .arena-panel{border-radius:15px !important}
+    h2,h3{letter-spacing:.06em}
+    select,.arena-input,input[type="text"],input[type="search"]{background:#07142a !important;border:1px solid #28476e !important;color:#e6f4ff !important;border-radius:10px}
+    select:focus,.arena-input:focus,input:focus-visible{outline:none;border-color:var(--bba-ice) !important;box-shadow:0 0 0 3px rgba(105,210,245,.13) !important}
+    button{transition:filter .18s ease,transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    button:focus-visible{outline:2px solid var(--bba-ice);outline-offset:2px}
+    #btn-start,#btn-restart{background:linear-gradient(110deg,#8debff,#39a9d4 58%,#4678d6) !important;color:#031322 !important;border:1px solid rgba(180,245,255,.55) !important;box-shadow:0 8px 26px rgba(48,174,220,.2) !important}
+    #btn-start:hover,#btn-restart:hover{filter:brightness(1.1);box-shadow:0 10px 30px rgba(48,174,220,.3) !important}
+    .arena-btn{border:1px solid #31577e !important;border-radius:10px !important;padding:9px 10px;background:linear-gradient(145deg,#142b4b,#0c1d36) !important;color:#cfeeff !important;font-size:10px;font-weight:800;letter-spacing:.065em;min-height:36px}
+    .arena-btn:hover{border-color:#78dff5 !important;color:#fff !important;filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 6px 18px rgba(48,174,220,.12)}
+    canvas{border:1px solid #31577e !important;border-radius:15px !important;background:#030a17 !important;box-shadow:0 0 0 1px rgba(141,235,255,.06),0 20px 55px rgba(0,0,0,.58),0 0 28px rgba(36,137,194,.12) !important;max-width:100%}
+    #gameCanvas{touch-action:manipulation}
+    #battle-log{color:#c6dcf3 !important}
+    .custom-scrollbar::-webkit-scrollbar-track{background:#07142a !important}
+    .custom-scrollbar::-webkit-scrollbar-thumb{background:#29496d !important;border-radius:99px}
+    .library-shell{background:linear-gradient(145deg,#0d1d36,#071326) !important;border:1px solid #31577e !important;border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.72)}
+    .arena-input{width:100%;padding:10px 12px;font-size:12px}
+    .arena-filter{border:1px solid #29496d !important;color:#a9c5e3 !important;background:#0a1930 !important;border-radius:99px;padding:7px 11px;font-size:10px}
+    .arena-filter.active{background:linear-gradient(110deg,#8debff,#4b9fc8) !important;color:#041525 !important;border-color:#b7f4ff !important;font-weight:900}
+    .library-card{background:linear-gradient(135deg,#102541,#09182e) !important;border:1px solid #274668 !important;color:#e5f4ff !important;border-radius:12px}
+    .library-card.selected{border-color:#8debff !important;background:linear-gradient(135deg,#183c5b,#102541) !important;box-shadow:inset 0 0 0 1px rgba(141,235,255,.14),0 0 18px rgba(68,181,220,.1)}
+    .library-card small,.skin-choice small,.skin-choice em{color:#9ab6d5 !important}
+    .library-stat{border:1px solid #29496d !important;background:#091a32 !important}
+    .library-stat b{color:#bcefff !important}
+    .skin-choice{border:1px solid #29496d !important;background:#0b1b32 !important;color:#eaf5ff !important}
+    .skin-choice.chosen{border-color:#8debff !important;background:linear-gradient(110deg,#183b58,#0b1b32) !important}
+    .skin-check{color:#8debff !important}
+    .notebook-page{background:linear-gradient(135deg,#132943,#0a1a30) !important;border:1px solid #31577e !important;color:#eaf5ff !important;box-shadow:inset 0 0 28px rgba(62,156,203,.08),0 10px 35px rgba(0,0,0,.25)}
+    .notebook-rule{background:repeating-linear-gradient(90deg,#426b8e 0 5px,transparent 5px 9px)}
+    #winner-overlay{background:radial-gradient(circle at 50% 38%,rgba(12,46,76,.95),rgba(2,8,20,.98) 72%) !important;border:1px solid rgba(141,235,255,.65) !important;box-shadow:inset 0 0 55px rgba(65,184,225,.14)}
+    .winner-title{color:#a9efff;text-shadow:0 0 12px rgba(141,235,255,.75),0 0 35px rgba(65,184,225,.42)}
+    #stats-modal>section{background:linear-gradient(145deg,#102541,#08172d) !important;border-color:#31577e !important;color:#eaf5ff !important}
+    #selected-ball-info{background:linear-gradient(145deg,#102541,#09182e) !important}
+    #p1-hp-container,#p2-hp-container{border-color:#29496d !important;background:#030b18 !important}
+    #p1-hp-bar{filter:drop-shadow(0 0 6px rgba(66,201,238,.42))}
+    #p2-hp-bar{filter:drop-shadow(0 0 6px rgba(231,121,156,.38))}
+    .library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    @media(max-width:1100px){.max-w-6xl{grid-template-columns:minmax(220px,270px) minmax(0,1fr) !important}.max-w-6xl>div:nth-child(1){grid-column:1;grid-row:1 / span 2}.max-w-6xl>div:nth-child(2){grid-column:2;grid-row:1}.max-w-6xl>div:nth-child(3){grid-column:2;grid-row:2}.max-w-6xl>div:nth-child(3)>div{height:auto !important;min-height:180px;max-height:320px}}
+    @media(max-width:720px){body{padding-left:max(8px,env(safe-area-inset-left)) !important;padding-right:max(8px,env(safe-area-inset-right)) !important;padding-top:max(8px,env(safe-area-inset-top)) !important;padding-bottom:max(12px,env(safe-area-inset-bottom)) !important}.max-w-6xl{display:flex !important;flex-direction:column !important;gap:11px !important;align-items:stretch !important}.max-w-6xl>div:nth-child(1){order:2 !important;width:100% !important}.max-w-6xl>div:nth-child(2){order:1 !important;width:100% !important}.max-w-6xl>div:nth-child(3){order:3 !important;width:100% !important}.max-w-6xl>div:nth-child(3)>div{height:auto !important;min-height:150px;max-height:260px}.max-w-6xl>div:nth-child(2) .w-\[440px\]{width:100% !important}.max-w-6xl>div:nth-child(2) canvas{width:min(100%,616px) !important;height:auto !important;aspect-ratio:1}.library-shell{max-height:92svh !important;overflow:auto}.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arena-btn{min-height:40px}.notebook-page{padding:14px}}
+    @media(max-width:380px){header h1{font-size:1.25rem !important}.library-grid{grid-template-columns:1fr}.max-w-6xl>div:nth-child(2) .grid-cols-2{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
@@ -1020,7 +1081,7 @@
       warden: { openingGuard:2.25, firstCastDelay:3, hookCooldown:1.95, hookSpeed:10.5, hookRangeDiam:10, hookHitboxDiam:.75, hookDamage:10, suppress:1.75, stun:1.25, tether:1, dashSpeed:13, dashDuration:.42, missShield:5, missShieldDuration:2, executeMarkDuration:3.5, executeBonusMissingHp:.25, impactDamage:10 },
       qi: { wallSpeedBonus:.25, speedBonusDuration:2.25, maxSpeedStacks:2, dashDelay:.35, dashDiam:4, dashHitDiam:1, dashDamage:7, slowDuration:.5, slowFactor:.25, ringRadiusDiam:.6, ringDistanceDiam:4, ringDamage:14, burnDamage:1, burnDuration:5, ultStacks:4, ultDashUnits:4, ultDashDamage:7, ultShield:100, ultShieldDuration:3, windWidthDiam:3.25, windLengthDiam:4.5, windSpeedMult:1.75, wallStun:2, wallDamage:18 },
       warriorvessel: { awakening:12, awakenedMaxHp:120, collision:10, speedMult:1.35, spearWindup:2.25, spearRangeDiam:4.75, spearDamage:25, spearHeal:12, sharedDeathDuration:7, humanSpeedPerHit:.02, humanSpeedDuration:5, maxHumanSpeedStacks:15, selfDeathChancePerDamage:.0025, funeralMaxHpLoss:20, funeralDamage:20 },
-      seraphvessel: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:2, fearDuration:6, environmentFailChance:.5, failHeal:15 }
+      seraphvessel: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, forcedDuration:4, silenceDuration:2, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:2, fearDuration:6, environmentFailChance:.5, failHeal:15 }
     };
 
 
@@ -1239,7 +1300,7 @@
       frameStatsSnapshot=null;
     }
     function clearVesselStatuses(ball){
-      for(const k of ['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','seraphBleedTimer','seraphFearTimer','seraphForcedTimer','aegisFearedTimer','aegisHealBlockTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'])if(typeof ball[k]==='number')ball[k]=0;
+      for(const k of ['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','seraphBleedTimer','seraphFearTimer','seraphForcedTimer','seraphWallStunPending','aegisFearedTimer','aegisHealBlockTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'])if(typeof ball[k]==='number')ball[k]=0;
       ball.slowFactor=1;ball.pistoleerSlowFactor=1;ball.seraphForcedOwner=null;ball.seraphForcedVx=0;ball.seraphForcedVy=0;ball.seraphBleedOwner=null;ball.qiBurnOwner=null;ball.qiWindPushOwner=null;ball.qiWindPushed=false;ball.burnOwner=null;ball.viperPoisonOwner=null;ball.cosmosOverloaded=false;ball.wardenDeathMark=null;ball.wardenExecutionMark=null;
     }
     function applyWarriorLastFuneral(owner,victim){
@@ -1359,7 +1420,7 @@
 
     function transferAllyDebuffsToSeraph(b){
       if(!b||b.typeKey!=='seraphvessel')return;
-      const keys=['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','aegisFearedTimer','aegisHealBlockTimer','seraphBleedTimer','seraphFearTimer','seraphForcedTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'];
+      const keys=['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','aegisFearedTimer','aegisHealBlockTimer','seraphBleedTimer','seraphFearTimer','seraphForcedTimer','seraphWallStunPending','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'];
       getAllBalls().filter(a=>a.team===b.team&&a!==b&&a.hp>0&&!a.isDead).forEach(a=>{
         if(a.pistoleerSlowTimer>0)b.pistoleerSlowFactor=Math.min(b.pistoleerSlowFactor||1,a.pistoleerSlowFactor||1);
         if(a.burnTimer>0)b.burnOwner=a.burnOwner||null;if(a.viperPoisonTimer>0)b.viperPoisonOwner=a.viperPoisonOwner||null;if(a.qiBurnTimer>0)b.qiBurnOwner=a.qiBurnOwner||null;if(a.seraphBleedTimer>0)b.seraphBleedOwner=a.seraphBleedOwner||null;
@@ -1459,10 +1520,10 @@
               for(const enemy of getOpponents(b)){if(Math.hypot(enemy.x-b.x,enemy.y-b.y)<=canvas.width*.45){enemy.takeDamage(12,'Seraph Vessel • Uy Áp',false,b);const a=Math.atan2(enemy.y-b.y,enemy.x-b.x);enemy.vx+=Math.cos(a)*BASE_SPEED*1.2;enemy.vy+=Math.sin(a)*BASE_SPEED*1.2;}}
               transferAllyDebuffsToSeraph(b);clearVesselStatuses(b);if(activeEnvironment.type==='cosmos'){getAllBalls().forEach(x=>{x.cosmosOverloaded=false;});const previous=cosmosEnvironmentPrevious;activeEnvironment=previous&&previous.type==='sky'?previous:{type:null,timer:0,owner:null};cosmosEnvironmentPrevious=null;cosmosDeferredEnvironment=null;cosmosPreviousOceanTimer=0;cosmosOverloadOwner=null;cosmosNebula=null;oceanEnvironmentTimer=0;}if(activeEnvironment.type&&activeEnvironment.type!=='sky'){if(activeEnvironment.type==='hell'&&activeEnvironment.owner)endHadesHell(activeEnvironment.owner,true);activeEnvironment={type:null,timer:0,owner:null};oceanEnvironmentTimer=0;}b.seraphPressureTimer=5;logMessage('✧ SERAPH VESSEL áp đặt DIVINE PRESSURE trong 5 giây; môi trường triệu hồi hiện tại bị thanh tẩy!','angel');}}
           else if(b.seraphPressureTimer>0)b.seraphPressureTimer=Math.max(0,b.seraphPressureTimer-dt);
-          b.seraphNailTimer-=dt;if(b.seraphNailTimer<=0&&b.seraphPurgeTimer<=0){b.seraphNailTimer=3.5;const target=getNearestEnemy(b);if(target){const base=Math.atan2(target.y-b.y,target.x-b.x),speed=BASE_SPEED*2;for(const deg of [-15,0,15]){const a=base+deg*Math.PI/180;seraphNailProjectiles.push({owner:b,x:b.x,y:b.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:3,hit:false});}}}
+          b.seraphNailTimer-=dt;if(b.seraphNailTimer<=0&&b.seraphPurgeTimer<=0){const nailCfg=SKILL_CONFIG.seraphvessel;b.seraphNailTimer=nailCfg.nailInterval;const target=getNearestEnemy(b);if(target){const base=Math.atan2(target.y-b.y,target.x-b.x),speed=BASE_SPEED*nailCfg.nailSpeedMult;for(let i=0;i<nailCfg.nailCount;i++){const deg=(i-(nailCfg.nailCount-1)/2)*nailCfg.nailSpreadDeg;const a=base+deg*Math.PI/180;seraphNailProjectiles.push({owner:b,x:b.x,y:b.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:3,hit:false});}}}
         }
       }
-      for(let i=seraphNailProjectiles.length-1;i>=0;i--){const p=seraphNailProjectiles[i],o=p.owner;p.life-=dt;p.x+=p.vx;p.y+=p.vy;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#fff1b8';ctx.shadowBlur=12;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-2);ctx.lineTo(-11,0);ctx.lineTo(-7,2);ctx.closePath();ctx.fill();ctx.restore();const target=getOpponents(o).find(e=>Math.hypot(e.x-p.x,e.y-p.y)<=e.radius+o.radius*.35);if(target&&!p.hit){p.hit=true;target.takeDamage(5,'Seraph Vessel • Divine Nails',false,o);const a=Math.atan2(p.vy,p.vx),sp=target.baseSpeed*1.5;target.seraphForcedTimer=4;target.seraphForcedVx=Math.cos(a)*sp;target.seraphForcedVy=Math.sin(a)*sp;target.seraphForcedOwner=o;target.seraphFearTimer=Math.max(target.seraphFearTimer||0,SKILL_CONFIG.seraphvessel.fearDuration);target.cosmosSilenceTimer=Math.max(target.cosmosSilenceTimer||0,2);createFloatingText(target.x,target.y-target.radius-30,'NỘI TẠI BỊ PHONG ẤN · 2s','#c4b5fd');createParticles(target.x,target.y,'#c4b5fd',10,.85);for(const ally of getAllBalls().filter(a=>a.team===o.team&&a.hp>0&&!a.isDead)){if(ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone){const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+5*wrathHealingScale(ally));const healed=ally.hp-before;if(healed>0){createFloatingText(ally.x,ally.y-ally.radius-14,`+${healed.toFixed(0)} HP · DIVINE NAIL`,'#fff1b8');createParticles(ally.x,ally.y,'#fff1b8',6,.75);}}}createParticles(target.x,target.y,'#fff1b8',8,1.0);createParticles(target.x,target.y,'#77706a',5,.65);}if(p.life<=0||p.hit||p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)seraphNailProjectiles.splice(i,1);}
+      for(let i=seraphNailProjectiles.length-1;i>=0;i--){const p=seraphNailProjectiles[i],o=p.owner;p.life-=dt;p.x+=p.vx;p.y+=p.vy;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#fff1b8';ctx.shadowBlur=12;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-2);ctx.lineTo(-11,0);ctx.lineTo(-7,2);ctx.closePath();ctx.fill();ctx.restore();const target=getOpponents(o).find(e=>Math.hypot(e.x-p.x,e.y-p.y)<=e.radius+o.radius*SKILL_CONFIG.seraphvessel.nailWidthDiam);if(target&&!p.hit){p.hit=true;target.takeDamage(SKILL_CONFIG.seraphvessel.nailDamage,'Seraph Vessel • Divine Nails',false,o);const a=Math.atan2(p.vy,p.vx),sp=target.baseSpeed*SKILL_CONFIG.seraphvessel.forcedSpeedMult;target.seraphForcedTimer=SKILL_CONFIG.seraphvessel.forcedDuration;target.seraphForcedVx=Math.cos(a)*sp;target.seraphForcedVy=Math.sin(a)*sp;target.seraphForcedOwner=o;target.seraphFearTimer=Math.max(target.seraphFearTimer||0,SKILL_CONFIG.seraphvessel.fearDuration);target.cosmosSilenceTimer=Math.max(target.cosmosSilenceTimer||0,SKILL_CONFIG.seraphvessel.silenceDuration);createFloatingText(target.x,target.y-target.radius-30,`NỘI TẠI BỊ PHONG ẤN · ${SKILL_CONFIG.seraphvessel.silenceDuration}s`,'#c4b5fd');createParticles(target.x,target.y,'#c4b5fd',10,.85);for(const ally of getAllBalls().filter(a=>a.team===o.team&&a.hp>0&&!a.isDead)){if(ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone){const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+5*wrathHealingScale(ally));const healed=ally.hp-before;if(healed>0){createFloatingText(ally.x,ally.y-ally.radius-14,`+${healed.toFixed(0)} HP · DIVINE NAIL`,'#fff1b8');createParticles(ally.x,ally.y,'#fff1b8',6,.75);}}}createParticles(target.x,target.y,'#fff1b8',8,1.0);createParticles(target.x,target.y,'#77706a',5,.65);}if(p.life<=0||p.hit||p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)seraphNailProjectiles.splice(i,1);}
       for(let i=sharedDeathLinks.length-1;i>=0;i--){const l=sharedDeathLinks[i];if(!l.after){l.timer=Math.max(0,l.timer-dt);if(l.timer<=0){l.owner.vesselSharedDeathActive=false;if(l.pendingTargets.length){l.after=true;l.tick=0;l.pendingTargets.forEach(t=>{t.sharedDeathLocked=true;t.sharedDeathGravestone=true;createFloatingText(t.x,t.y-t.radius-22,'🪦 LAST FUNERAL','#e5e7eb');});}else{l.target.sharedDeathLocked=false;sharedDeathLinks.splice(i,1);}}}else{l.tick-=dt;if(l.tick<=0){l.tick=.1;for(const t of [...l.pendingTargets]){if(t.hp>0&&!t.isDead){createShockwave(t.x,t.y,t.radius*1.65,'#8b2933',2);createParticles(t.x,t.y,'#8b2933',3,.45);t.takeDamage(1,'Shared Death • Last Funeral',true,l.owner);}else{createParticles(t.x,t.y,'#171316',18,1.15);createParticles(t.x,t.y,'#7d2933',8,.8);createFloatingText(t.x,t.y-t.radius-16,'🪦 DISSOLVED','#9a6b70');if(!l.funeralApplied){applyWarriorLastFuneral(l.owner,t);l.funeralApplied=true;}l.pendingTargets.splice(l.pendingTargets.indexOf(t),1);}}if(!l.pendingTargets.length)sharedDeathLinks.splice(i,1);}}}
     }
 
@@ -2499,6 +2560,22 @@
       updateHUD();
     }
 
+    function resolveSeraphNailWallImpact(target, deferStun=false){
+      if(!target||!(target.seraphForcedTimer>0))return;
+      const cfg=SKILL_CONFIG.seraphvessel;
+      target.seraphForcedTimer=0;
+      target.seraphBleedTimer=Math.max(target.seraphBleedTimer||0,cfg.bleedDuration);
+      target.seraphBleedTick=0;
+      target.seraphBleedOwner=target.seraphForcedOwner||null;
+      if(deferStun)target.seraphWallStunPending=Math.max(target.seraphWallStunPending||0,cfg.wallStun);
+      else target.stunTimer=Math.max(target.stunTimer||0,cfg.wallStun);
+      target.seraphForcedVx=0;target.seraphForcedVy=0;target.seraphForcedOwner=null;
+      createShockwave(target.x,target.y,72,'#8debff',4);
+      createParticles(target.x,target.y,'#fff1b8',22,1.5);
+      createFloatingText(target.x,target.y-target.radius-18,'✧ DIVINE NAIL · XUẤT HUYẾT + CHOÁNG','#fff1b8');
+      logMessage(`✧ ${target.name} bị Divine Nail ghim vào tường: Bleed ${cfg.bleedDuration} giây, giảm ${Math.round(cfg.healingReduction*100)}% hồi máu và Choáng ${cfg.wallStun} giây!`,'angel');
+    }
+
     class Ball {
       constructor(id, typeKey, startX, startY, side) {
         const cfg = BALL_TYPES[typeKey];
@@ -2581,7 +2658,7 @@
         this.rubyAuraTimer = 3; this.rubyAllyAverageTimer = 0; this.rubyRescuePulseTimer = 1; this.rubyDamageImmuneTimer = 0; this.rubyFirstDeathUsed = false; this.rubyShattered = false; this.rubyAuraPulse = 0;
         this.pistoleerCycleTimer=3; this.pistoleerBurstShotsLeft=0; this.pistoleerBurstShotTimer=0; this.pistoleerSigar=0; this.pistoleerUltTimer=0; this.pistoleerUltTickTimer=0; this.pistoleerUltSlowTimer=0; this.pistoleerSlowTimer=0; this.pistoleerSlowStacks=0; this.pistoleerBleedStacks=0; this.pistoleerBleedTimer=0; this.pistoleerFacingAngle=this.team===1?0:Math.PI;
         this.vesselAwakeningTimer=12;this.vesselAwakened=false;this.vesselSpeedStacks=[];this.vesselSpearTimer=2.5;this.vesselSpearWindup=0;this.vesselSpearReady=false;this.vesselSpearAttackTimer=0;this.vesselSpearHitIds=new Set();this.vesselSharedDeathActive=false;
-        this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=3.5;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;
+        this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=SKILL_CONFIG.seraphvessel.nailInterval;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphWallStunPending=0;
         this.vesselAwakeningCharging=false;this.vesselAwakeningSavedVx=0;this.vesselAwakeningSavedVy=0;this.vesselHitFlash=0;this.vesselSpearHealApplied=false;
         this.angelHealTimer = 0;
         this.angelReviveUsed = false;
@@ -2718,7 +2795,7 @@
         else if (this.drownedTimer > 0 || this.stunTimer > 0 || this.cosmosOverloaded) return 0;
         let speed = this.baseSpeed;
         if(this.typeKey==='warriorvessel'&&this.vesselAwakened)speed*=1.35;
-        if(this.seraphForcedTimer>0)speed=this.baseSpeed*1.5;
+        if(this.seraphForcedTimer>0)speed=this.baseSpeed*SKILL_CONFIG.seraphvessel.forcedSpeedMult;
         if((this.typeKey==='warriorvessel'||this.typeKey==='seraphvessel')&&!this.vesselAwakened&&this.vesselSpeedStacks?.length)speed*=1+Math.min(15,this.vesselSpeedStacks.length)*.02;
         if(this.runeOpeningSpeed>0)speed*=1+.85*Math.max(0,Math.min(1,this.runeOpeningSpeed/5));
         if(this.runeGrowthSpeed>0)speed*=1.30;
@@ -2744,7 +2821,7 @@
 
       update(enemy) {
         if(this.hp<=0 || this.isDead) return;
-        if(this.cosmosSilenceTimer>0)this.cosmosSilenceTimer=Math.max(0,this.cosmosSilenceTimer-FIXED_STEP_SECONDS);
+        if(this.cosmosSilenceTimer>0){this.cosmosSilenceTimer=Math.max(0,this.cosmosSilenceTimer-FIXED_STEP_SECONDS);if(this.cosmosSilenceTimer<=0&&this.seraphWallStunPending>0){this.stunTimer=Math.max(this.stunTimer||0,this.seraphWallStunPending);this.seraphWallStunPending=0;createFloatingText(this.x,this.y-this.radius-18,'CHOÁNG · DIVINE NAIL','#fff1b8');}}
         if(this.wardenGuardTimer>0)this.wardenGuardTimer=Math.max(0,this.wardenGuardTimer-FIXED_STEP_SECONDS);
         if(this.wardenSuppressTimer>0){this.wardenSuppressTimer=Math.max(0,this.wardenSuppressTimer-FIXED_STEP_SECONDS);this.shield=Math.min(this.shield||0,this.wardenShieldLockValue||0);this.aegisBarrier=Math.min(this.aegisBarrier||0,this.wardenAegisLockValue||0);if(this.wardenSuppressTimer<=0){this.wardenShieldLockValue=0;this.wardenAegisLockValue=0;}}
         if(this.wardenDeathMark){this.wardenDeathMark.timer-=FIXED_STEP_SECONDS;if(this.wardenDeathMark.timer<=0)this.wardenDeathMark=null;}
@@ -2762,7 +2839,17 @@
         if(this.pistoleerSlowTimer>0){this.pistoleerSlowTimer=Math.max(0,this.pistoleerSlowTimer-FIXED_STEP_SECONDS);if(this.pistoleerSlowTimer<=0){this.pistoleerSlowStacks=0;this.pistoleerSlowFactor=1;}}
         if(this.typeKey==='cosmos'){this.stunTimer=0;this.drownedTimer=0;this.slowTimer=0;this.slowFactor=1;}
         if(this.cosmosOverloaded){if(this.typeKey==='warden'&&this.wardenDash)this.finishWardenHook(true);return;}
-        if(this.cosmosSilenceTimer>0){this.burnStacks=0;this.burnTimer=0;this.burnTickTimer=0;this.slowTimer=0;this.slowFactor=1;this.stunTimer=0;this.drownedTimer=0;this.aegisFearedTimer=0;this.viperPoisonStacks=0;this.viperPoisonTimer=0;this.viperPoisonTickTimer=0;this.oceanicMarks=0;this.blessingMarks=0;this.soundHasteStacks=0;this.soundHasteTimer=0;this.roninStacks=0;this.vx*=0.985;this.vy*=0.985;this.x+=this.vx;this.y+=this.vy;this.x=Math.max(this.radius,Math.min(canvas.width-this.radius,this.x));this.y=Math.max(this.radius,Math.min(canvas.height-this.radius,this.y));return;}
+        if(this.cosmosSilenceTimer>0){this.burnStacks=0;this.burnTimer=0;this.burnTickTimer=0;this.slowTimer=0;this.slowFactor=1;this.stunTimer=0;this.drownedTimer=0;this.aegisFearedTimer=0;this.viperPoisonStacks=0;this.viperPoisonTimer=0;this.viperPoisonTickTimer=0;this.oceanicMarks=0;this.blessingMarks=0;this.soundHasteStacks=0;this.soundHasteTimer=0;this.roninStacks=0;
+          if(this.seraphForcedTimer>0){
+            const forcedMag=Math.hypot(this.seraphForcedVx||0,this.seraphForcedVy||0)||1;
+            const forcedSpeed=this.baseSpeed*SKILL_CONFIG.seraphvessel.forcedSpeedMult;
+            this.vx=(this.seraphForcedVx/forcedMag)*forcedSpeed;this.vy=(this.seraphForcedVy/forcedMag)*forcedSpeed;
+            this.x+=this.vx;this.y+=this.vy;let nailWallHit=false;
+            if(this.x-this.radius<=0){this.x=this.radius;nailWallHit=true;}else if(this.x+this.radius>=canvas.width){this.x=canvas.width-this.radius;nailWallHit=true;}
+            if(this.y-this.radius<=0){this.y=this.radius;nailWallHit=true;}else if(this.y+this.radius>=canvas.height){this.y=canvas.height-this.radius;nailWallHit=true;}
+            if(nailWallHit)resolveSeraphNailWallImpact(this,true);
+          }else{this.vx*=0.985;this.vy*=0.985;this.x+=this.vx;this.y+=this.vy;this.x=Math.max(this.radius,Math.min(canvas.width-this.radius,this.x));this.y=Math.max(this.radius,Math.min(canvas.height-this.radius,this.y));}
+          return;}
         if(this.aegisHealBlockTimer>0) this.aegisHealBlockTimer=Math.max(0,this.aegisHealBlockTimer-FIXED_STEP_SECONDS);
         if(this.rubyDamageImmuneTimer>0)this.rubyDamageImmuneTimer=Math.max(0,this.rubyDamageImmuneTimer-FIXED_STEP_SECONDS);
         if(this.bloomImmuneTimer>0)this.bloomImmuneTimer=Math.max(0,this.bloomImmuneTimer-FIXED_STEP_SECONDS);
@@ -2912,7 +2999,7 @@
           }
           this.x += this.vx;
           this.y += this.vy;
-          if (skyEnvironmentUnlocked) { this.x += Math.cos(skyWindAngle) * BASE_SPEED * SKILL_CONFIG.dragon.skyWindMult; this.y += Math.sin(skyWindAngle) * BASE_SPEED * SKILL_CONFIG.dragon.skyWindMult; }
+          if (skyEnvironmentUnlocked && this.seraphForcedTimer<=0) { this.x += Math.cos(skyWindAngle) * BASE_SPEED * SKILL_CONFIG.dragon.skyWindMult; this.y += Math.sin(skyWindAngle) * BASE_SPEED * SKILL_CONFIG.dragon.skyWindMult; }
 
           let hitWall = false;
           if (this.x - this.radius <= 0) { this.x = this.radius; this.vx = Math.abs(this.vx); hitWall = true; }
@@ -2920,7 +3007,7 @@
           if (this.y - this.radius <= 0) { this.y = this.radius; this.vy = Math.abs(this.vy); hitWall = true; }
           else if (this.y + this.radius >= canvas.height) { this.y = canvas.height - this.radius; this.vy = -Math.abs(this.vy); hitWall = true; }
 
-          if(hitWall&&this.seraphForcedTimer>0){this.seraphForcedTimer=0;this.seraphBleedTimer=Math.max(this.seraphBleedTimer||0,SKILL_CONFIG.seraphvessel.bleedDuration);this.seraphBleedTick=0;this.seraphBleedOwner=this.seraphForcedOwner||null;this.stunTimer=Math.max(this.stunTimer||0,SKILL_CONFIG.seraphvessel.wallStun);this.seraphForcedVx=0;this.seraphForcedVy=0;createShockwave(this.x,this.y,72,'#fff1b8',4);createParticles(this.x,this.y,'#fff1b8',22,1.5);createFloatingText(this.x,this.y-this.radius-18,'✧ DIVINE NAIL · XUẤT HUYẾT + CHOÁNG','#fff1b8');logMessage(`✧ ${this.name} bị Divine Nail ghim vào tường: Bleed 10 giây, giảm 25% hồi máu và Choáng 2 giây!`,'angel');}if(hitWall&&this.qiWindPushed&&this.qiWindPushOwner){this.qiWindPushed=false;this.qiWindPushTimer=0;this.qiWindForceHit=true;this.takeDamage(SKILL_CONFIG.qi.wallDamage,'Qi • Cuồng Phong Va Tường',true,this.qiWindPushOwner);this.qiWindForceHit=false;this.stunTimer=Math.max(this.stunTimer||0,SKILL_CONFIG.qi.wallStun);createShockwave(this.x,this.y,75,'#d9efff',4);createParticles(this.x,this.y,'#eaf7ff',24,1.6);logMessage(`🌀 ${this.name} bị Cuồng Phong đẩy vào tường: -18 HP và Choáng 2 giây!`,'qi');}
+          if(hitWall&&this.seraphForcedTimer>0)resolveSeraphNailWallImpact(this,false);if(hitWall&&this.qiWindPushed&&this.qiWindPushOwner){this.qiWindPushed=false;this.qiWindPushTimer=0;this.qiWindForceHit=true;this.takeDamage(SKILL_CONFIG.qi.wallDamage,'Qi • Cuồng Phong Va Tường',true,this.qiWindPushOwner);this.qiWindForceHit=false;this.stunTimer=Math.max(this.stunTimer||0,SKILL_CONFIG.qi.wallStun);createShockwave(this.x,this.y,75,'#d9efff',4);createParticles(this.x,this.y,'#eaf7ff',24,1.6);logMessage(`🌀 ${this.name} bị Cuồng Phong đẩy vào tường: -18 HP và Choáng 2 giây!`,'qi');}
           if(hitWall&&this.typeKey==='qi'){this.qiSpeedStacks=Math.min(SKILL_CONFIG.qi.maxSpeedStacks,(this.qiSpeedStacks||0)+1);this.qiSpeedTimer=SKILL_CONFIG.qi.speedBonusDuration;this.qiWallDashPending=true;this.qiWallDashTimer=SKILL_CONFIG.qi.dashDelay;createParticles(this.x,this.y,'#ffb15c',10,1.2);}
           if (hitWall && this.typeKey === 'sound') {
             soundWaves.push({ x: this.x, y: this.y, currentRadius: this.radius, owner: this, hitTarget: false, hueOffset: Math.random() * 360 });
@@ -6731,7 +6818,7 @@
       warden:'Khai trận: Warden và đồng minh nhận Bất Tử + Miễn Khống Chế trong 2,25 giây. Sau 3 giây, phóng Xích Linh Hỏa có lưỡi liềm. Móc trúng gây 10 sát thương xuyên khiên, Đàn Áp 1,75 giây (mọi sát thương bỏ qua khiên, không nhận khiên mới) và Choáng 1,25 giây. Sau 1 giây, Warden lao theo xích; khi chạm địch gây 10 sát thương, đặt Án Tử 3,5 giây và đổi chỗ với một đồng minh còn sống. Án Tử không thể xóa/cộng dồn/trượt bởi Độc Chướng; đòn sát thương kế tiếp cộng thêm 25% HP đã mất của mục tiêu. Xích hụt hoặc cú lao bị ngắt sẽ thu hồi và cấp 5 khiên trong 2 giây.',
       qi:'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.',
       warriorvessel:'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.',
-      seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±15°, tốc độ 2×, gây 5 sát thương; đẩy mục tiêu đến tường, nơi gây Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 2 giây. Mục tiêu trúng đinh chịu Sợ Hãi 5 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
+      seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 2 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
       pyke:'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
     };
 
