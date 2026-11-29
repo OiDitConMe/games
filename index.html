@@ -6705,4 +6705,294 @@
         applyRuneOpening(b);
       });
 
+      bloomRoses=[];bloomSpawnTimer=0;cosmosNebula=null;cosmosEnvironmentPrevious=null;cosmosPreviousOceanTimer=0;cosmosOverloadOwner=null;cosmosDeferredEnvironment=null;
+      pistoleerShots=[];pistoleerUltEffects=[];seraphNailProjectiles=[];sharedDeathLinks=[];
+      fireTrails = []; assassinShurikens = []; lightningBolts = [];
+      soulOrbs = []; activeSoulBeams = []; marksmanTraps = []; marksmanBullets = [];
+      ninjaProjectiles = []; reaperIllusions = []; reaperSlashes = []; soundWaves = [];
+      wukongClones = []; wukongStaffs = []; activeWukongSweeps = []; wukongAfterimages = [];
+      poseidonWaves = []; poseidonBursts = []; oceanBubbles = []; shockwaves = [];
+      roninTornadoes = []; roninSlashEffects = []; roninThrustEffects = []; hadesSpears = []; hadesSiphonEffects = [];
+      particles = []; floatingTexts = []; qiProjectiles=[]; gamberCards = []; moonshotShots = []; aegisSlashEffects = []; pykeHooks = [];
       
+      battleLog.innerHTML = '';
+      aimAngles=[0,Math.PI];aimChosen=[false,false];aimCountdown=5;aimPointer=null;aimStage=!(isDuoBattleMode()||(draftState&&draftState.phase==='battle'));matchStarted=!aimStage;canvas.classList.toggle('aiming',aimStage);
+      if(aimStage){document.getElementById('match-state').textContent='CHỌN HƯỚNG';updateHUD();drawAimFrame();}
+      else{document.getElementById('match-state').textContent=draftState?`DRAFT ${draftState.mode} · ROUND ${draftState.round}/3`:'ĐẤU ĐỘI 2V2';logMessage(`🟢 ${p1.name}${p3?' + '+p3.name:''} VS 🔴 ${p2.name}${p4?' + '+p4.name:''}`);updateHUD();}
+      animationFrameId=requestAnimationFrame(gameLoop);
+    }
+
+    function endGame(loser) {
+      if(!loser||loser.isDead)return;
+      // Demon phải xử lý hồi sinh trước khi bất kỳ hiệu ứng kết liễu trực tiếp nào kết thúc trận.
+      if(loser.typeKey==='demon'&&!loser.sharedDeathGravestone&&!loser.dragonAbsoluteExecuted&&loser.demonReviveCount<SKILL_CONFIG.demon.maxRevives){
+        loser.demonReviveCount++;loser.hp=Math.max(1,loser.maxHp);loser.isDead=false;
+        logMessage(`👿 Demon Ball hồi sinh lần ${loser.demonReviveCount}/${SKILL_CONFIG.demon.maxRevives}!`,'demon');
+        createShockwave(loser.x,loser.y,115,'#ef4444',6);createParticles(loser.x,loser.y,'#ef4444',42,2);
+        updateHUD();return;
+      }
+      if(loser.cosmosOverloaded){loser.cosmosOverloaded=false;createFloatingText(loser.x,loser.y-loser.radius-20,'QUÁ TẢI ĐƯỢC GIẢI · ĐÃ HẠ GỤC','#ddd6fe');if(!getAllBalls().some(b=>b.cosmosOverloaded))endCosmosOverload();}
+      // Rune Support: hiệu ứng khi chủ sở hữu Team Buff bị hạ.
+      const defeatedRune=getRune(loser.side);
+      if(defeatedRune?.name==='Team Buff'){
+        const livingAllies=runeAllies(loser);
+        if(livingAllies.length){
+          livingAllies.forEach(ally=>{ally.runeTeamDamageTimer=4;ally.runeTeamInvulnTimer=3;});
+          logMessage(`✚ TEAM BUFF: đồng minh +30% sát thương trong 4 giây và miễn sát thương trong 3 giây!`,'angel');
+        }else{
+          const fallen=getAllBalls().find(b=>b&&b.team===loser.team&&b!==loser&&b.isDead&&!b.sharedDeathGravestone);
+          if(fallen){fallen.isDead=false;fallen.hp=15;fallen.runeTeamInvulnTimer=2;createShockwave(fallen.x,fallen.y,75,'#86efac',4);logMessage(`✚ TEAM BUFF hồi sinh ${fallen.name} với 15 HP!`,'angel');}
+        }
+      }
+      transferStormMarksOnDeath(loser);
+      loser.isDead=true;
+      const wrathKiller=getAllBalls().filter(b=>b.typeKey==='wrath'&&b.team!==loser.team&&b.hp>0&&!b.isDead).sort((a,b)=>Math.hypot(a.x-loser.x,a.y-loser.y)-Math.hypot(b.x-loser.x,b.y-loser.y))[0];
+      if(wrathKiller)wrathKiller.wrathRage=Math.min(SKILL_CONFIG.wrath.rageMax,(wrathKiller.wrathRage||0)+SKILL_CONFIG.wrath.rageKill);
+      const c=loser.team===1?'#4ade80':'#fb7185';
+      createShockwave(loser.x,loser.y,190,'#ffffff',10);createShockwave(loser.x,loser.y,145,c,8);createShockwave(loser.x,loser.y,88,'#fef3c7',6);createShockwave(loser.x,loser.y,52,c,4);
+      createParticles(loser.x,loser.y,c,115,3.8);createParticles(loser.x,loser.y,'#ffffff',65,3.2);createParticles(loser.x,loser.y,'#fef3c7',42,2.6);
+      createFloatingText(loser.x,loser.y-loser.radius-26,'ELIMINATED','#fff1c2');
+      logMessage(`✦ ${loser.name} bị kết liễu!`, 'aegis');
+      const survivors=getAllBalls().filter(b=>b.team===loser.team&&b.hp>0&&!b.isDead);
+      if((gameMode==='2v2'||gameMode==='6v6')&&survivors.length>0){updateHUD();return;}
+      if (gameOver || gameEnding) return;gameEnding=true;gameEndTimer=1.25;defeatedBall=loser;document.getElementById('match-state').textContent='KẾT LIỄU';
+    }
+    function finishEndGame(){
+      if(gameOver)return;gameOver=true;gameEnding=false;if(draftState&&draftState.phase==='battle'){finishDraftBout();return;}
+      const winnerTeam=defeatedBall?.team===1?2:1;const winners=getAllBalls().filter(b=>b.team===winnerTeam);
+      document.getElementById('match-state').textContent='TRẬN ĐẤU KẾT THÚC';
+      winnerText.innerText=(gameMode==='2v2'||gameMode==='6v6')?`🏆 TEAM ${winnerTeam} CHIẾN THẮNG!\n${winners.map(b=>b.name).join('  +  ')}`:`🏆 ${(defeatedBall===p1?p2:p1).name.toUpperCase()} CHIẾN THẮNG!`;
+      matchDurationSeconds=Math.max(0,(simulationTimeMs-matchStartSimulationMs)/1000);
+      const statsEl=document.getElementById('match-stats');
+      if(statsEl){
+        const rows=Object.values(matchStats).sort((a,b)=>b.damage-a.damage);
+        const maxValue=Math.max(1,...rows.flatMap(r=>[r.damage,r.healing,r.shielding]));
+        const fmtTime=(sec)=>`${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}.${String(Math.floor((sec%1)*10))}`;
+        const bar=(value,label,cls)=>`<div class="flex items-center gap-2"><span class="w-12 shrink-0 text-[#b9a58a]">${label}</span><div class="h-2.5 flex-1 rounded-full bg-black/35 overflow-hidden"><div class="h-full rounded-full ${cls}" style="width:${Math.max(0,value/maxValue*100)}%"></div></div><b class="w-12 text-right tabular-nums">${value.toFixed(1)}</b></div>`;
+        statsEl.innerHTML=`<div class="grid grid-cols-2 gap-2"><div class="library-stat"><b>${fmtTime(matchDurationSeconds)}</b><small>THỜI LƯỢNG TRẬN</small></div><div class="library-stat"><b>${matchDurationSeconds>0?(rows.reduce((n,r)=>n+r.damage,0)/matchDurationSeconds).toFixed(2):'0.00'}</b><small>DPS TOÀN TRẬN</small></div></div>
+          ${rows.map(r=>`<article class="rounded-lg border border-[#59452f] bg-[#17110c] p-2"><div class="flex items-center justify-between gap-2 mb-2"><b class="truncate">${r.team===winnerTeam?'🟢':'🔴'} ${r.name}</b><span class="text-[#b9a58a] shrink-0">${(r.damage/Math.max(.001,matchDurationSeconds)).toFixed(2)} DPS</span></div><div class="space-y-1.5">${bar(r.damage,'DMG','bg-gradient-to-r from-[#b84b32] to-[#f08a4b]')}${bar(r.healing,'HEAL','bg-gradient-to-r from-[#477b3b] to-[#a6d36b]')}${bar(r.shielding,'SHIELD','bg-gradient-to-r from-[#3d7194] to-[#8cc8e8]')}</div></article>`).join('')||'<div>Chưa có dữ liệu.</div>'}`;
+      }
+      winnerOverlay.classList.remove('hidden');
+      logMessage((gameMode==='2v2'||gameMode==='6v6')?`TRẬN ĐẤU KẾT THÚC! TEAM ${winnerTeam} GIÀNH CHIẾN THẮNG!`:`TRẬN ĐẤU KẾT THÚC! ${(defeatedBall===p1?p2:p1).name} giành chiến thắng!`,winnerTeam===1?'p1':'p2');
+    }
+
+    // Một bước mô phỏng: giữ nguyên thứ tự cập nhật kỹ năng, vật lý và VFX.
+    // Tối ưu ở đây chỉ thay nền lưới tĩnh bằng ảnh cache, không bỏ qua hiệu ứng.
+    function gameStep() {
+      if(aimStage){drawAimFrame();aimCountdown-=FIXED_STEP_SECONDS;if(aimCountdown<=0)launchMatchAfterAim();return;}
+      let finishGameThisStep=false;
+      beginFrameStats();
+      globalTick++;
+      simulationTimeMs += FIXED_STEP_MS;
+      updateEnvironmentState();
+      updateRuneMechanics();
+      getAllBalls().forEach(ball=>{
+        if(!ball)return;
+        const hasLivingAlly=getAllBalls().some(a=>a!==ball&&a.team===ball.team&&a.hp>0&&!a.isDead);
+        ball.angelHealingTakenMultiplier=ball.typeKey==='angel'&&hasLivingAlly?1.3:1;
+        ball.runeTeamDamageTimer=Math.max(0,(ball.runeTeamDamageTimer||0)-FIXED_STEP_SECONDS);
+        ball.runeTeamInvulnTimer=Math.max(0,(ball.runeTeamInvulnTimer||0)-FIXED_STEP_SECONDS);
+      });
+      // Blit nền đã cache; không ảnh hưởng vật lý hay bất kỳ lớp hiệu ứng động nào.
+      ctx.drawImage(arenaBackground, 0, 0);
+      drawEnvironmentEffects();
+
+      // Vẽ Vùng Kiếm Hồn & Dây Liên Kết Phát Quang của Shen Ball
+      getAllBalls().forEach(ball => {
+        if (ball && ball.typeKey === 'shen') {
+          const zRadius = ball.radius * SKILL_CONFIG.shen.zoneRadiusMult;
+          ctx.save();
+
+          // Năng lượng phát quang mờ ảo quanh Kiếm Hồn
+          const shenAura = ctx.createRadialGradient(ball.spiritBladeX, ball.spiritBladeY, 6, ball.spiritBladeX, ball.spiritBladeY, zRadius);
+          shenAura.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
+          shenAura.addColorStop(0.65, 'rgba(6, 182, 212, 0.12)');
+          shenAura.addColorStop(1, 'rgba(8, 145, 178, 0)');
+          ctx.fillStyle = shenAura;
+          ctx.beginPath();
+          ctx.arc(ball.spiritBladeX, ball.spiritBladeY, zRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Vòng năng lượng xoay nhẹ quanh vùng kiếm
+          ctx.translate(ball.spiritBladeX, ball.spiritBladeY);
+          ctx.rotate(globalTick * 0.02);
+          ctx.beginPath();
+          ctx.arc(0, 0, zRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([12, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.rotate(-globalTick * 0.02);
+          ctx.translate(-ball.spiritBladeX, -ball.spiritBladeY);
+
+          // Sợi dây liên kết năng lượng phát sáng sắc nét giữa Shen và Kiếm Hồn
+          const linkGrad = ctx.createLinearGradient(ball.x, ball.y, ball.spiritBladeX, ball.spiritBladeY);
+          linkGrad.addColorStop(0, 'rgba(6, 182, 212, 0.85)');
+          linkGrad.addColorStop(0.5, 'rgba(165, 243, 252, 0.95)');
+          linkGrad.addColorStop(1, 'rgba(34, 211, 238, 0.85)');
+
+          ctx.beginPath();
+          ctx.moveTo(ball.x, ball.y);
+          ctx.lineTo(ball.spiritBladeX, ball.spiritBladeY);
+          ctx.strokeStyle = linkGrad;
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+          // Ba hạt linh lực tuần hoàn trên dây, làm rõ hướng liên kết.
+          for (let mote = 0; mote < 3; mote++) {
+            const q = (globalTick * 0.018 + mote / 3) % 1;
+            const mx = ball.x + (ball.spiritBladeX - ball.x) * q;
+            const my = ball.y + (ball.spiritBladeY - ball.y) * q;
+            ctx.beginPath(); ctx.arc(mx, my, 2.2 + Math.sin(globalTick * 0.12 + mote) * 0.7, 0, Math.PI * 2);
+            ctx.fillStyle = '#ecfeff'; ctx.shadowColor = '#67e8f9'; ctx.shadowBlur = 12; ctx.fill();
+          }
+
+          // Biểu tượng Kiếm Hồn phát sáng
+          ctx.font = '18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🗡️', ball.spiritBladeX, ball.spiritBladeY);
+          ctx.beginPath(); ctx.arc(ball.spiritBladeX, ball.spiritBladeY, 11 + Math.sin(globalTick * 0.09) * 1.5, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(207,250,254,0.8)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.beginPath(); ctx.arc(ball.spiritBladeX, ball.spiritBladeY, 16, globalTick * 0.025, globalTick * 0.025 + Math.PI * 1.2);
+          ctx.strokeStyle = 'rgba(34,211,238,0.65)'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      if(gameEnding){gameEndTimer-=FIXED_STEP_SECONDS;if(gameEndTimer<=0)finishGameThisStep=true;}
+      if (!gameOver && !gameEnding && p1 && p2) {
+        const live=getAllBalls().filter(b=>b.hp>0&&!b.isDead);
+        live.forEach(ball=>ball.update(getSkillTarget(ball)));
+        updateCerberusPhysics();
+        for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)checkAllCollisions(live[i],live[j]);
+      }
+
+      updateCosmosSkills();
+      updateVesselMechanics();
+      updateStormMechanics();
+      updateWrathMechanics();
+      updateRubySkills();
+      updatePistoleerSkills();
+      updateAndDrawBloomRoses();
+      updateAndDrawEntities();
+      updateAndDrawViperEntities();
+      updateAndDrawDragonEntities();
+      updateAndDrawGamberEntities();
+      updateAndDrawMoonshotEntities();
+      updateAndDrawAegisEntities();
+      updateAndDrawQiProjectiles();
+
+      getAllBalls().forEach(ball=>{drawTeamAura(ball);ball.draw();});
+      updateAndDrawRoninHadesEntities();
+      // Gravestone trong Last Funeral bị khóa hồi phục: mọi đường hồi HP trực tiếp đều bị chặn ở cuối bước mô phỏng.
+      getAllBalls().forEach(ball=>{if(ball.sharedDeathGravestone&&ball.hp>1)ball.hp=1;});
+      finishFrameStats();
+      if(finishGameThisStep)finishEndGame();
+
+    }
+
+    // Bộ lập lịch RAF chỉ quyết định khi nào vẽ; gameplay luôn chạy theo bước 1/60 giây.
+    function gameLoop(timestamp) {
+      if (lastFrameTimestamp === null) lastFrameTimestamp = timestamp;
+      const elapsedMs = Math.min(Math.max(0, timestamp - lastFrameTimestamp), MAX_FRAME_DELTA_MS);
+      lastFrameTimestamp = timestamp;
+      if (gamePaused) {
+        frameAccumulatorMs = 0;
+        animationFrameId = null;
+        return;
+      }
+      frameAccumulatorMs += elapsedMs;
+
+      let steps = 0;
+      while (!gamePaused && frameAccumulatorMs >= FIXED_STEP_MS && steps < MAX_CATCHUP_STEPS && !gameOver) {
+        gameStep();
+        frameAccumulatorMs -= FIXED_STEP_MS;
+        steps++;
+      }
+
+      if (!gameOver) animationFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    // Khi quay lại tab/app sau lúc ẩn, bỏ thời gian nền để game không nhảy tốc độ.
+    document.addEventListener('visibilitychange', () => {
+      lastFrameTimestamp = null;
+      frameAccumulatorMs = 0;
+    });
+
+    btnStart.addEventListener('click', initGame);
+    document.getElementById('btn-music').addEventListener('click',toggleMusic);
+    document.getElementById('music-volume').addEventListener('input',e=>{if(musicGain&&musicEnabled&&audioCtx)musicGain.gain.setTargetAtTime(Number(e.target.value),audioCtx.currentTime,.05);});
+    btnRestart.addEventListener('click', initGame);
+    btnPause.addEventListener('click', () => {
+      if (gameOver) return;
+      gamePaused=!gamePaused;
+      btnPause.textContent=gamePaused?'▶ TIẾP TỤC':'Ⅱ TẠM DỪNG';
+      document.getElementById('match-state').textContent=gamePaused?'ĐANG TẠM DỪNG':'ĐANG GIAO TRANH';
+      lastFrameTimestamp=null; frameAccumulatorMs=0;
+      if(gamePaused){if(animationFrameId!==null){cancelAnimationFrame(animationFrameId);animationFrameId=null;}if(musicEnabled)stopAmbientMusic();}
+      else{if(musicEnabled)startAmbientMusic();if(!gameOver&&animationFrameId===null)animationFrameId=requestAnimationFrame(gameLoop);}
+    });
+    document.getElementById('btn-library').addEventListener('click',openBallLibrary);
+    document.getElementById('btn-library-close').addEventListener('click',closeBallLibrary);
+    libraryModal.addEventListener('click',e=>{if(e.target===libraryModal)closeBallLibrary();});
+    librarySearch.addEventListener('input',renderBallLibrary);
+    document.getElementById('library-filters').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;libraryRoleFilter=b.dataset.role;renderBallLibrary();});
+    libraryGrid.addEventListener('click',e=>{const b=e.target.closest('[data-ball]');if(!b)return;librarySelectedKey=b.dataset.ball;renderBallLibrary();});
+    libraryDetail.addEventListener('click',e=>{
+      const notebook=e.target.closest('[data-notebook]'); if(notebook){const key=notebook.dataset.notebook,cfg=BALL_TYPES[key],meta=BALL_LIBRARY[key]||{role:'Đấu Sĩ'};libraryDetail.innerHTML=`<div class="notebook-page"><div class="text-[10px] tracking-[.25em] text-amber-700 font-bold">SỔ TAY CHIẾN BINH · ${(meta.role||'').toUpperCase()}</div><h2 class="text-2xl font-black text-[#3d2b1b] mt-2 mb-1">${cfg.icon} ${cfg.name}</h2><div class="text-[11px] text-[#806344] mb-4">Hồ sơ nội tại & kỹ năng</div><div class="notebook-rule"></div><p class="text-sm leading-7 text-[#493724] whitespace-pre-line">${BALL_SKILL_DETAILS[key]||meta.desc}</p><div class="notebook-rule mt-5 mb-4"></div><div class="text-[10px] tracking-[.2em] font-bold text-amber-800 mb-2">THÔNG SỐ VẬN HÀNH</div><div class="grid grid-cols-2 gap-2 mb-4"><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.maxHp}</b><small class="block text-[10px]">HP tối đa</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${(cfg.speed/BASE_SPEED).toFixed(2)}×</b><small class="block text-[10px]">Tốc độ</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.contactDmg}</b><small class="block text-[10px]">Sát thương va chạm</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.radius}</b><small class="block text-[10px]">Bán kính</small></div></div><div class="text-[10px] tracking-[.2em] font-bold text-amber-800 mb-2">THAM SỐ KỸ NĂNG</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${Object.entries(SKILL_CONFIG[key]||{}).map(([name,value])=>`<div class="flex justify-between gap-3 border-b border-[#c7ad83]/70 py-1 text-[11px]"><span class="text-[#70563a]">${name.replace(/([A-Z])/g,' $1')}</span><b class="text-[#3d2b1b]">${value}</b></div>`).join('')||'<div class="text-xs">Không có tham số cấu hình riêng.</div>'}</div><div class="notebook-rule mt-5"></div><button class="arena-btn mt-4" data-back-notebook="${key}">← QUAY LẠI HỒ SƠ</button></div>`;return;}
+      const back=e.target.closest('[data-back-notebook]');if(back){renderLibraryDetail(back.dataset.backNotebook);return;}
+      const skin=e.target.closest('[data-skin]'); if(skin){setBallSkin(librarySelectedKey,skin.dataset.skin);return;}
+      const pick=e.target.closest('[data-pick]'); if(pick){const key=librarySelectedKey,select=pick.dataset.pick==='p1'?p1Select:p2Select;select.value=key;renderSelectedBallInfo(key);initGame();closeBallLibrary();}
+    });
+    p1Select.addEventListener('change',()=>{renderSelectedBallInfo(p1Select.value);renderRuneUi();});
+    p2Select.addEventListener('change',()=>{renderSelectedBallInfo(p2Select.value);renderRuneUi();});
+    p3Select.addEventListener('change',renderRuneUi);
+    p4Select.addEventListener('change',renderRuneUi);
+    gameModeSelect.addEventListener('change',renderRuneUi);
+    document.getElementById('rune-ball-cards').addEventListener('click',e=>{
+      const card=e.target.closest('[data-rune-slot]');if(card)openRunePicker(card.dataset.runeSlot);
+    });
+    document.getElementById('rune-option-list').addEventListener('click',e=>{
+      const choice=e.target.closest('[data-rune-choice]');if(!choice||!runePickerSlot)return;
+      runeSelections[runePickerSlot]=choice.dataset.runeChoice;renderRuneUi();
+    });
+    document.getElementById('rune-picker-close').addEventListener('click',()=>document.getElementById('rune-options').classList.add('hidden'));
+
+    renderSelectedBallInfo(p1Select.value);
+    renderRuneUi();
+    matchStarted=false;
+    drawIdleFrame();
+    document.getElementById('match-state').textContent='SẴN SÀNG';
+  
+</script>
+<div id="draft-rune-banner" class="hidden fixed top-2 left-1/2 z-[90] w-[min(94vw,760px)] -translate-x-1/2 rounded-xl border border-amber-400/60 bg-slate-950/95 px-3 py-2 text-center text-xs font-black tracking-wide text-amber-200 shadow-xl"></div>
+<div id="draft-modal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-black/85 p-3 backdrop-blur-sm">
+  <section class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-amber-400/50 bg-[#100d0a] p-4 text-amber-100 shadow-2xl">
+    <div class="flex items-center justify-between gap-3 border-b border-amber-500/25 pb-3">
+      <div><div class="text-[10px] tracking-[.25em] text-amber-400">BALL BATTLE ARENA · PVE DRAFT</div><h2 id="draft-modal-title" class="mt-1 text-xl font-black">DRAFT</h2></div>
+      <span class="rounded-lg border border-amber-500/40 bg-black/40 px-3 py-2 text-xs font-black text-amber-300">TEAM 1 VS AI</span>
+    </div>
+    <div id="draft-modal-status" class="mt-3 text-xs text-slate-300"></div>
+    <div id="draft-content" class="mt-2 rounded-lg border border-slate-700 bg-black/30 p-2 text-xs text-slate-300"></div>
+    <div id="draft-reveal" class="mt-3 grid grid-cols-2 gap-2"></div>
+    <div class="mt-4 rounded-xl border border-amber-500/35 bg-black/35 p-3">
+      <div id="draft-pick-label" class="mb-2 text-sm font-semibold text-amber-100">Chọn Ball</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label class="text-[10px] font-bold text-cyan-200">BALL A
+          <select id="draft-choice-a" class="mt-1 w-full rounded-lg border border-cyan-500/40 bg-slate-950 p-2 text-sm text-white"></select>
+        </label>
+        <label class="text-[10px] font-bold text-cyan-200">BALL B
+          <select id="draft-choice-b" class="mt-1 w-full rounded-lg border border-cyan-500/40 bg-slate-950 p-2 text-sm text-white"></select>
+        </label>
+      </div>
+      <p id="draft-error" class="mt-2 min-h-4 text-xs text-rose-300"></p>
+      <button id="draft-lock" type="button" class="mt-2 w-full rounded-lg border border-amber-300 bg-amber-500 px-4 py-3 text-sm font-black text-slate-950 shadow-lg">🔒 KHÓA LỰA CHỌN</button>
+    </div>
+  </section>
+</div>
+</body>
+</html>
+ 
