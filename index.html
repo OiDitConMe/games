@@ -149,6 +149,7 @@
     #p1-hp-bar{filter:drop-shadow(0 0 6px rgba(66,201,238,.42))}
     #p2-hp-bar{filter:drop-shadow(0 0 6px rgba(231,121,156,.38))}
     .library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .max-w-6xl>div:first-child>#selected-ball-info,.max-w-6xl>div:first-child>#selected-ball-info+div{display:none!important}
     @media(max-width:1100px){.max-w-6xl{grid-template-columns:minmax(220px,270px) minmax(0,1fr) !important}.max-w-6xl>div:nth-child(1){grid-column:1;grid-row:1 / span 2}.max-w-6xl>div:nth-child(2){grid-column:2;grid-row:1}.max-w-6xl>div:nth-child(3){grid-column:2;grid-row:2}.max-w-6xl>div:nth-child(3)>div{height:auto !important;min-height:180px;max-height:320px}}
     @media(max-width:720px){body{padding-left:max(8px,env(safe-area-inset-left)) !important;padding-right:max(8px,env(safe-area-inset-right)) !important;padding-top:max(8px,env(safe-area-inset-top)) !important;padding-bottom:max(12px,env(safe-area-inset-bottom)) !important}.max-w-6xl{display:flex !important;flex-direction:column !important;gap:11px !important;align-items:stretch !important}.max-w-6xl>div:nth-child(1){order:2 !important;width:100% !important}.max-w-6xl>div:nth-child(2){order:1 !important;width:100% !important}.max-w-6xl>div:nth-child(3){order:3 !important;width:100% !important}.max-w-6xl>div:nth-child(3)>div{height:auto !important;min-height:150px;max-height:260px}.max-w-6xl>div:nth-child(2) .w-\[440px\]{width:100% !important}.max-w-6xl>div:nth-child(2) canvas{width:min(100%,616px) !important;height:auto !important;aspect-ratio:1}.library-shell{max-height:92svh !important;overflow:auto}.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arena-btn{min-height:40px}.notebook-page{padding:14px}}
     @media(max-width:380px){header h1{font-size:1.25rem !important}.library-grid{grid-template-columns:1fr}.max-w-6xl>div:nth-child(2) .grid-cols-2{grid-template-columns:1fr}}
@@ -219,6 +220,7 @@
               <option value="pistoleer">🤠 Pistoleer Ball</option>
               <option value="warriorvessel">⚔️ Warrior Vessel Ball</option>
               <option value="seraphvessel">✧ Seraph Vessel Ball</option>
+              <option value="nogitsune">🦊 Nogitsune Ball</option>
               <option value="wrath">🪓 Wrath Ball</option>
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
@@ -259,6 +261,7 @@
               <option value="pistoleer">🤠 Pistoleer Ball</option>
               <option value="warriorvessel">⚔️ Warrior Vessel Ball</option>
               <option value="seraphvessel">✧ Seraph Vessel Ball</option>
+              <option value="nogitsune">🦊 Nogitsune Ball</option>
               <option value="wrath">🪓 Wrath Ball</option>
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
@@ -384,7 +387,7 @@
   <div id="library-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-[#080604]/90 backdrop-blur-md">
     <section class="library-shell w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col">
       <header class="flex items-center justify-between p-4 border-b border-[#5a4938]">
-        <div><div class="text-[10px] tracking-[.28em] text-[#b9a184]">BALL BATTLE ARENA</div><h2 class="text-xl font-black text-[#f1e2cb] mt-1">THƯ VIỆN CHIẾN BINH</h2><p class="text-[11px] text-[#b7a58e] mt-1">Bộ sưu tập • Hồ sơ • Hiệu ứng trang phục</p></div>
+        <div><div class="text-[10px] tracking-[.28em] text-[#b9a184]">BALL BATTLE ARENA</div><h2 class="text-xl font-black text-[#f1e2cb] mt-1">THƯ VIỆN CHIẾN BINH</h2><p class="text-[11px] text-[#b7a58e] mt-1">Bộ sưu tập • Hồ sơ chiến binh</p></div>
         <button id="btn-library-close" class="arena-btn px-4">✕ ĐÓNG</button>
       </header>
       <div class="grid grid-cols-1 md:grid-cols-[1.05fr_.95fr] min-h-0 flex-1">
@@ -796,7 +799,8 @@
       warden: { name:'Warden Ball', color:'#a51f25', secondaryColor:'#3d1018', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*.9, contactDmg:1, icon:'⛓️' },
       qi: { name:'Qi Ball', color:'#f28c28', secondaryColor:'#78350f', hp:90, maxHp:90, radius:18, speed:BASE_SPEED*1.25, contactDmg:7, icon:'🌀' },
       warriorvessel: { name:'Warrior Vessel Ball', color:'#6b7280', secondaryColor:'#111827', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'⚔️' },
-      seraphvessel: { name:'Seraph Vessel Ball', color:'#f5e6b8', secondaryColor:'#9b7d3b', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'✧' }
+      seraphvessel: { name:'Seraph Vessel Ball', color:'#f5e6b8', secondaryColor:'#9b7d3b', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'✧' },
+      nogitsune: { name:'Nogitsune Ball', color:'#fffdf5', secondaryColor:'#9b382b', hp:99, maxHp:99, radius:18, speed:BASE_SPEED*.99, contactDmg:9, icon:'🦊' }
     };
 
     // ===== CẤU HÌNH NỘI TẠI =====
@@ -872,7 +876,7 @@
         step2DashDmg: 20,
         step3DashDistMult: 4.5,
         step3BaseDmg: 25,
-        step3MissingHpPct: 0.35
+        step3MissingHpPct: 0.4
       },
       // [10] Reaper Ball – ảo ảnh, tốc độ và sát thương
       reaper: {
@@ -1081,7 +1085,8 @@
       warden: { openingGuard:2.25, firstCastDelay:3, hookCooldown:1.95, hookSpeed:10.5, hookRangeDiam:10, hookHitboxDiam:.75, hookDamage:10, suppress:1.75, stun:1.25, tether:1, dashSpeed:13, dashDuration:.42, missShield:5, missShieldDuration:2, executeMarkDuration:3.5, executeBonusMissingHp:.25, impactDamage:10 },
       qi: { wallSpeedBonus:.25, speedBonusDuration:2.25, maxSpeedStacks:2, dashDelay:.35, dashDiam:4, dashHitDiam:1, dashDamage:7, slowDuration:.5, slowFactor:.25, ringRadiusDiam:.6, ringDistanceDiam:4, ringDamage:14, burnDamage:1, burnDuration:5, ultStacks:4, ultDashUnits:4, ultDashDamage:7, ultShield:100, ultShieldDuration:3, windWidthDiam:3.25, windLengthDiam:4.5, windSpeedMult:1.75, wallStun:2, wallDamage:18 },
       warriorvessel: { awakening:12, awakenedMaxHp:120, collision:10, speedMult:1.35, spearWindup:2.25, spearRangeDiam:4.75, spearDamage:25, spearHeal:12, sharedDeathDuration:7, humanSpeedPerHit:.02, humanSpeedDuration:5, maxHumanSpeedStacks:15, selfDeathChancePerDamage:.0025, funeralMaxHpLoss:20, funeralDamage:20 },
-      seraphvessel: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, forcedDuration:4, silenceDuration:2, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:1.5, fearDuration:6, environmentFailChance:.5, failHeal:15 }
+      seraphvessel: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, forcedDuration:4, silenceDuration:2, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:1.5, fearDuration:6, environmentFailChance:.5, failHeal:15 },
+      nogitsune: { charmThreshold:.5, foxCycle:2.5, foxCount:3, foxArmDelay:1, foxSpeedMult:1.5, foxDamage:2, foxHeal:2, cycleReductionPerDamage:.015, minFoxCycle:.35, executionWaveDamage:5, executionWaveRadius:220, executionWaveDuration:.78 }
     };
 
 
@@ -1704,6 +1709,8 @@
     let cosmosNebula = null; let cosmosEnvironmentPrevious = null; let cosmosPreviousOceanTimer = 0; let cosmosOverloadOwner = null; let cosmosDeferredEnvironment = null;
     let pykeHooks = [];
     let seraphNailProjectiles=[];
+    let nogitsuneFoxFires=[];
+    let nogitsuneExecutionWaves=[];
     let sharedDeathLinks=[];
     let gameOver = false;
     let gameEnding = false;
@@ -1757,7 +1764,8 @@
       warden:{role:'Hỗ Trợ',desc:'Bảo hộ đồng minh lúc khai trận, phóng xích lưỡi liềm linh hỏa để Đàn Áp và Choáng, sau đó lao theo xích, hoán đổi vị trí đồng minh và đặt Án Tử.'},
       qi:{role:'Sát Thủ',desc:'Tận dụng va chạm tường để tăng tốc, lướt xuyên mục tiêu và ném Luân Nguyên Tố ngẫu nhiên; tích đủ bốn lần trúng đòn để tung Cuồng Phong.'},
       warriorvessel:{role:'Đấu Sĩ',desc:'Vật chủ chiến binh: thức tỉnh thành Indweller, dùng Death Spear kích hoạt Shared Death và áp đặt Last Funeral.'},
-      seraphvessel:{role:'Hỗ Trợ',desc:'Vật chủ thiên sứ: thanh tẩy trạng thái toàn đội, áp đặt Divine Pressure và bắn Divine Nails đẩy đối thủ vào tường.'}
+      seraphvessel:{role:'Hỗ Trợ',desc:'Vật chủ thiên sứ: thanh tẩy trạng thái toàn đội, áp đặt Divine Pressure và bắn Divine Nails đẩy đối thủ vào tường.'},
+      nogitsune:{role:'Đỡ Đòn',desc:'Hào quang trắng lấp lánh phủ ánh đỏ gỉ sét. Khi kẻ địch xuống dưới 50% HP, Nogitsune đặt Lá Chắn Linh Hồn bằng HP còn lại và tích Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tung Sát Khí kết liễu; Ngọn Lửa Hồ Ly tự săn mục tiêu, phá Lá Chắn Linh Hồn, gây sát thương và hồi máu.'}
     };
     const BALL_SKINS = [
       {id:'brutal',name:'Bạo Liệt',tag:'Thô bạo • Lực • Tàn bạo',desc:'Vòng gai, vệt năng lượng mạnh và những tia va đập dứt khoát.'},
@@ -2134,6 +2142,14 @@
       }
       if(!ball.vesselAwakened&&(ball.vesselHitFlash||0)>0){ctx.save();const q=Math.min(1,ball.vesselHitFlash/.24);ctx.globalAlpha=q*.72;ctx.strokeStyle='#9f3039';ctx.shadowColor='#8f1d2c';ctx.shadowBlur=8;ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(x,y,r+3+q*2,0,Math.PI*2);ctx.stroke();for(let i=0;i<3;i++){const a=i*2.1+t*.05;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r*.25,y+Math.sin(a)*r*.25);ctx.lineTo(x+Math.cos(a+.3)*(r+4),y+Math.sin(a+.3)*(r+4));ctx.stroke();}ctx.fillStyle='#171316';for(let i=0;i<3;i++){const a=t*.09+i*2.1;ctx.beginPath();ctx.arc(x+Math.cos(a)*(r+8),y+Math.sin(a)*(r+8),1.1,0,Math.PI*2);ctx.fill();}ctx.restore();}
 
+      if(ball.typeKey==='nogitsune'){
+        ctx.save();ctx.globalCompositeOperation='lighter';const pulse=.5+.5*Math.sin(t*.12),outer=r*(2.05+.16*Math.sin(t*.075));
+        const aura=ctx.createRadialGradient(x,y,r*.25,x,y,outer);aura.addColorStop(0,'rgba(255,255,250,.18)');aura.addColorStop(.38,`rgba(255,244,224,${.12+.08*pulse})`);aura.addColorStop(.68,`rgba(151,48,37,${.18+.12*pulse})`);aura.addColorStop(1,'rgba(45,8,13,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(x,y,outer,0,Math.PI*2);ctx.fill();
+        for(let i=0;i<3;i++){const a=t*.012*(i%2?1:-1)+i*2.1;ctx.strokeStyle=i===1?`rgba(255,248,232,${.45+.2*pulse})`:`rgba(169,61,43,${.35+.2*pulse})`;ctx.lineWidth=1.5;ctx.shadowColor=i===1?'#fff8e8':'#a63b2b';ctx.shadowBlur=13;ctx.beginPath();ctx.ellipse(x,y,r+7+i*5,r+5+i*4,a,0,Math.PI*2);ctx.stroke();}
+        for(let i=0;i<12;i++){const a=t*.018+i*Math.PI/6,rr=r+9+((t*.09+i*11)%(r*.85+13));ctx.globalAlpha=.32+.42*Math.sin(t*.06+i)**2;ctx.fillStyle=i%3?'#fffaf0':'#b74734';ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1+(i%3)*.45,0,Math.PI*2);ctx.fill();}
+        ctx.restore();
+      }
+      if((ball.nogitsuneSoulShield||0)>0){ctx.save();ctx.globalCompositeOperation='lighter';const q=.5+.5*Math.sin(t*.16);ctx.strokeStyle=`rgba(255,130,83,${.42+.28*q})`;ctx.shadowColor='#b83b2d';ctx.shadowBlur=12;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(x,y,r+8+q*2,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffd3bd';ctx.font='bold 8px Inter,system-ui';ctx.textAlign='center';ctx.fillText(`魂 ${Math.ceil(ball.nogitsuneSoulShield)}`,x,y-r-14);ctx.restore();}
       if(ball.typeKey==='warden'){
         ctx.save();ctx.globalCompositeOperation='lighter';const pulse=.5+.5*Math.sin(t*.12);const aura=ctx.createRadialGradient(x,y,2,x,y,r*2.1);aura.addColorStop(0,`rgba(180,35,43,${.22+.12*pulse})`);aura.addColorStop(.65,`rgba(255,93,57,${.13+.08*pulse})`);aura.addColorStop(1,'rgba(80,8,18,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(x,y,r*2.1,0,Math.PI*2);ctx.fill();ctx.strokeStyle=`rgba(255,184,91,${.5+.3*pulse})`;ctx.lineWidth=1.5;ctx.shadowColor='#ff9b39';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,r+6+2*pulse,t*.025,t*.025+Math.PI*1.7);ctx.stroke();
         for(let k=0;k<8;k++){const a=t*.018+k*Math.PI/4,inner=r+5,outer=r+10+(k%2)*5;ctx.strokeStyle=k%2?'rgba(255,190,88,.85)':'rgba(255,224,145,.9)';ctx.lineWidth=k%2?1.1:1.7;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*inner,y+Math.sin(a)*inner);ctx.lineTo(x+Math.cos(a+.025)*outer,y+Math.sin(a+.025)*outer);ctx.stroke();}
@@ -2560,13 +2576,17 @@
       updateHUD();
     }
 
-    function resolveSeraphNailWallImpact(target, deferStun=false){
+    function resolveSeraphNailWallImpact(target, deferStun=false, hitX=0, hitY=0){
       if(!target||!(target.seraphForcedTimer>0))return;
       const cfg=SKILL_CONFIG.seraphvessel;
       target.seraphForcedTimer=0;
       target.seraphBleedTimer=Math.max(target.seraphBleedTimer||0,cfg.bleedDuration);
       target.seraphBleedTick=0;
       target.seraphBleedOwner=target.seraphForcedOwner||null;
+      // Keep a reflected escape velocity. The old code zeroed only the forced vector,
+      // leaving the Cosmos-silence branch to repeatedly clamp the ball into the corner.
+      if(hitX)target.vx=-Math.sign(hitX)*Math.max(1,target.baseSpeed*.72);
+      if(hitY)target.vy=-Math.sign(hitY)*Math.max(1,target.baseSpeed*.72);
       if(deferStun)target.seraphWallStunPending=Math.max(target.seraphWallStunPending||0,cfg.wallStun);
       else target.stunTimer=Math.max(target.stunTimer||0,cfg.wallStun);
       target.seraphForcedVx=0;target.seraphForcedVy=0;target.seraphForcedOwner=null;
@@ -2659,6 +2679,7 @@
         this.pistoleerCycleTimer=3; this.pistoleerBurstShotsLeft=0; this.pistoleerBurstShotTimer=0; this.pistoleerSigar=0; this.pistoleerUltTimer=0; this.pistoleerUltTickTimer=0; this.pistoleerUltSlowTimer=0; this.pistoleerSlowTimer=0; this.pistoleerSlowStacks=0; this.pistoleerBleedStacks=0; this.pistoleerBleedTimer=0; this.pistoleerFacingAngle=this.team===1?0:Math.PI;
         this.vesselAwakeningTimer=12;this.vesselAwakened=false;this.vesselSpeedStacks=[];this.vesselSpearTimer=2.5;this.vesselSpearWindup=0;this.vesselSpearReady=false;this.vesselSpearAttackTimer=0;this.vesselSpearHitIds=new Set();this.vesselSharedDeathActive=false;
         this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=SKILL_CONFIG.seraphvessel.nailInterval;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphWallStunPending=0;
+        this.nogitsuneCharmStacks={};this.nogitsuneFoxCycleTimer=SKILL_CONFIG.nogitsune.foxCycle;this.nogitsuneDamageDealt=0;this.nogitsuneThresholdSeen={};
         this.vesselAwakeningCharging=false;this.vesselAwakeningSavedVx=0;this.vesselAwakeningSavedVy=0;this.vesselHitFlash=0;this.vesselSpearHealApplied=false;
         this.angelHealTimer = 0;
         this.angelReviveUsed = false;
@@ -2844,11 +2865,13 @@
             const forcedMag=Math.hypot(this.seraphForcedVx||0,this.seraphForcedVy||0)||1;
             const forcedSpeed=this.baseSpeed*SKILL_CONFIG.seraphvessel.forcedSpeedMult;
             this.vx=(this.seraphForcedVx/forcedMag)*forcedSpeed;this.vy=(this.seraphForcedVy/forcedMag)*forcedSpeed;
-            this.x+=this.vx;this.y+=this.vy;let nailWallHit=false;
-            if(this.x-this.radius<=0){this.x=this.radius;nailWallHit=true;}else if(this.x+this.radius>=canvas.width){this.x=canvas.width-this.radius;nailWallHit=true;}
-            if(this.y-this.radius<=0){this.y=this.radius;nailWallHit=true;}else if(this.y+this.radius>=canvas.height){this.y=canvas.height-this.radius;nailWallHit=true;}
-            if(nailWallHit)resolveSeraphNailWallImpact(this,true);
-          }else{this.vx*=0.985;this.vy*=0.985;this.x+=this.vx;this.y+=this.vy;this.x=Math.max(this.radius,Math.min(canvas.width-this.radius,this.x));this.y=Math.max(this.radius,Math.min(canvas.height-this.radius,this.y));}
+            this.x+=this.vx;this.y+=this.vy;let hitX=0,hitY=0;
+            if(this.x-this.radius<=0){this.x=this.radius;hitX=-1;this.vx=Math.abs(this.vx);}
+            else if(this.x+this.radius>=canvas.width){this.x=canvas.width-this.radius;hitX=1;this.vx=-Math.abs(this.vx);}
+            if(this.y-this.radius<=0){this.y=this.radius;hitY=-1;this.vy=Math.abs(this.vy);}
+            else if(this.y+this.radius>=canvas.height){this.y=canvas.height-this.radius;hitY=1;this.vy=-Math.abs(this.vy);}
+            if(hitX||hitY)resolveSeraphNailWallImpact(this,true,hitX,hitY);
+          }else{this.vx*=0.985;this.vy*=0.985;this.x+=this.vx;this.y+=this.vy;if(this.x-this.radius<=0){this.x=this.radius;this.vx=Math.abs(this.vx);}else if(this.x+this.radius>=canvas.width){this.x=canvas.width-this.radius;this.vx=-Math.abs(this.vx);}if(this.y-this.radius<=0){this.y=this.radius;this.vy=Math.abs(this.vy);}else if(this.y+this.radius>=canvas.height){this.y=canvas.height-this.radius;this.vy=-Math.abs(this.vy);}}
           return;}
         if(this.aegisHealBlockTimer>0) this.aegisHealBlockTimer=Math.max(0,this.aegisHealBlockTimer-FIXED_STEP_SECONDS);
         if(this.rubyDamageImmuneTimer>0)this.rubyDamageImmuneTimer=Math.max(0,this.rubyDamageImmuneTimer-FIXED_STEP_SECONDS);
@@ -3001,13 +3024,13 @@
           this.y += this.vy;
           if (skyEnvironmentUnlocked && this.seraphForcedTimer<=0) { this.x += Math.cos(skyWindAngle) * BASE_SPEED * SKILL_CONFIG.dragon.skyWindMult; this.y += Math.sin(skyWindAngle) * BASE_SPEED * SKILL_CONFIG.dragon.skyWindMult; }
 
-          let hitWall = false;
-          if (this.x - this.radius <= 0) { this.x = this.radius; this.vx = Math.abs(this.vx); hitWall = true; }
-          else if (this.x + this.radius >= canvas.width) { this.x = canvas.width - this.radius; this.vx = -Math.abs(this.vx); hitWall = true; }
-          if (this.y - this.radius <= 0) { this.y = this.radius; this.vy = Math.abs(this.vy); hitWall = true; }
-          else if (this.y + this.radius >= canvas.height) { this.y = canvas.height - this.radius; this.vy = -Math.abs(this.vy); hitWall = true; }
+          let hitWall = false,seraphHitX=0,seraphHitY=0;
+          if (this.x - this.radius <= 0) { this.x = this.radius; this.vx = Math.abs(this.vx); hitWall = true;seraphHitX=-1; }
+          else if (this.x + this.radius >= canvas.width) { this.x = canvas.width - this.radius; this.vx = -Math.abs(this.vx); hitWall = true;seraphHitX=1; }
+          if (this.y - this.radius <= 0) { this.y = this.radius; this.vy = Math.abs(this.vy); hitWall = true;seraphHitY=-1; }
+          else if (this.y + this.radius >= canvas.height) { this.y = canvas.height - this.radius; this.vy = -Math.abs(this.vy); hitWall = true;seraphHitY=1; }
 
-          if(hitWall&&this.seraphForcedTimer>0)resolveSeraphNailWallImpact(this,false);if(hitWall&&this.qiWindPushed&&this.qiWindPushOwner){this.qiWindPushed=false;this.qiWindPushTimer=0;this.qiWindForceHit=true;this.takeDamage(SKILL_CONFIG.qi.wallDamage,'Qi • Cuồng Phong Va Tường',true,this.qiWindPushOwner);this.qiWindForceHit=false;this.stunTimer=Math.max(this.stunTimer||0,SKILL_CONFIG.qi.wallStun);createShockwave(this.x,this.y,75,'#d9efff',4);createParticles(this.x,this.y,'#eaf7ff',24,1.6);logMessage(`🌀 ${this.name} bị Cuồng Phong đẩy vào tường: -18 HP và Choáng 2 giây!`,'qi');}
+          if(hitWall&&this.seraphForcedTimer>0)resolveSeraphNailWallImpact(this,false,seraphHitX,seraphHitY);if(hitWall&&this.qiWindPushed&&this.qiWindPushOwner){this.qiWindPushed=false;this.qiWindPushTimer=0;this.qiWindForceHit=true;this.takeDamage(SKILL_CONFIG.qi.wallDamage,'Qi • Cuồng Phong Va Tường',true,this.qiWindPushOwner);this.qiWindForceHit=false;this.stunTimer=Math.max(this.stunTimer||0,SKILL_CONFIG.qi.wallStun);createShockwave(this.x,this.y,75,'#d9efff',4);createParticles(this.x,this.y,'#eaf7ff',24,1.6);logMessage(`🌀 ${this.name} bị Cuồng Phong đẩy vào tường: -18 HP và Choáng 2 giây!`,'qi');}
           if(hitWall&&this.typeKey==='qi'){this.qiSpeedStacks=Math.min(SKILL_CONFIG.qi.maxSpeedStacks,(this.qiSpeedStacks||0)+1);this.qiSpeedTimer=SKILL_CONFIG.qi.speedBonusDuration;this.qiWallDashPending=true;this.qiWallDashTimer=SKILL_CONFIG.qi.dashDelay;createParticles(this.x,this.y,'#ffb15c',10,1.2);}
           if (hitWall && this.typeKey === 'sound') {
             soundWaves.push({ x: this.x, y: this.y, currentRadius: this.radius, owner: this, hitTarget: false, hueOffset: Math.random() * 360 });
@@ -4324,13 +4347,13 @@
         if(this.bloomStacks>0){amount*=1-Math.min(75,this.bloomStacks*1.3)/100;}
         // Chỉ truyền độc nếu kẻ tấn công đã có Độc Chướng từ trước và đòn này không bị Trượt.
         spreadViperPoison(this, attackerHadPoison, source,enemy);
-        if (this.typeKey==='aegis' && source!=='Aegis • Thiêu Đốt' && !(this.wardenSuppressTimer>0 || bypassShield)) {
+        if (this.typeKey==='aegis' && !this.nogitsuneExecutionActive && source!=='Aegis • Thiêu Đốt' && !(this.wardenSuppressTimer>0 || bypassShield)) {
           let converted=Math.max(0,Number(amount)||0);
           if(this.aegisBarrier>0){const absorbed=Math.min(this.aegisBarrier,converted);this.aegisBarrier-=absorbed;converted-=absorbed;if(this.aegisBarrier<=0){this.aegisBarrier=0;this.aegisBarrierTimer=0;}}
           if(converted>0){this.aegisBurnLayers.push({remaining:converted,timer:0});createParticles(this.x,this.y,'#f4a15d',Math.min(18,5+Math.ceil(converted)),1.1);createFloatingText(this.x,this.y-this.radius-14,`+${Number(converted.toFixed(1))} THIÊU ĐỐT`,'#ffb36d');logMessage(`🛡️ Aegis chuyển ${Number(converted.toFixed(1))} sát thương thành thiêu đốt 1 DPS trong ${Number(converted.toFixed(1))} giây!`,'aegis');}
           updateHUD(); return;
         }
-        if (this.typeKey === 'wanderer' && this.wandererShieldActive) {
+        if (this.typeKey === 'wanderer' && this.wandererShieldActive && !this.nogitsuneExecutionActive) {
           this.wandererShieldActive = false;
           this.wandererShieldTimer = 0;
           createShockwave(this.x, this.y, 45, '#818cf8', 3);
@@ -4355,7 +4378,7 @@
         let finalIncomingDmg = amount;
         if (this.typeKey === 'demon') {
           finalIncomingDmg = amount * SKILL_CONFIG.demon.incomingDmgMult;
-          if (enemy && source !== 'Phản Đòn Demon') {
+          if (enemy && source !== 'Phản Đòn Demon' && !this.nogitsuneExecutionActive) {
             const shieldBonus = 1 + (this.shield * SKILL_CONFIG.demon.reflectBonusPerShield);
             const reflectedDmg = Math.round(amount * SKILL_CONFIG.demon.reflectBaseMult * shieldBonus);
             enemy.takeDamage(reflectedDmg, 'Phản Đòn Demon',false,this);
@@ -4364,6 +4387,13 @@
         }
 
         let remainingDmg = finalIncomingDmg;
+        if(enemy&&enemy.typeKey==='nogitsune'&&this.nogitsuneSoulShieldOwner===enemy&&(this.nogitsuneSoulShield||0)>0){
+          const absorbed=Math.min(this.nogitsuneSoulShield,remainingDmg);
+          this.nogitsuneSoulShield=Math.max(0,this.nogitsuneSoulShield-absorbed);
+          remainingDmg-=absorbed;enemy.nogitsuneDamageDealt=(enemy.nogitsuneDamageDealt||0)+absorbed;
+          if(this.nogitsuneSoulShield<=0){this.nogitsuneSoulShield=0;this.nogitsuneSoulShieldOwner=null;createShockwave(this.x,this.y,54,'#d45a3d',3);createParticles(this.x,this.y,'#ff9a55',18,1.25);createFloatingText(this.x,this.y-this.radius-18,'LÁ CHẮN LINH HỒN TAN VỠ','#ff9b67');if(addNogitsuneCharm(enemy,this,'Soul Shield')){updateHUD();return;}}
+          if(remainingDmg<=0){updateHUD();return;}
+        }
         if (this.shield > 0 && !bypassShield && !(this.wardenSuppressTimer>0)) {
           const absorbed = Math.min(this.shield, remainingDmg);
           this.shield -= absorbed;
@@ -4402,9 +4432,9 @@
           this.hp = Math.max(0, this.hp - remainingDmg);
           actualHpLoss = oldHp - this.hp;
         }
-        if(actualHpLoss>0&&enemy){runeAfterDamage(enemy,this,actualHpLoss,source);if(frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(enemy.id,(ledger.get(enemy.id)||0)+actualHpLoss);}}
+        if(actualHpLoss>0&&enemy){if(enemy.typeKey==='nogitsune')enemy.nogitsuneDamageDealt=(enemy.nogitsuneDamageDealt||0)+actualHpLoss;runeAfterDamage(enemy,this,actualHpLoss,source);if(frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(enemy.id,(ledger.get(enemy.id)||0)+actualHpLoss);}}
         const activeSharedDeath=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(this.team===l.teamA||this.team===l.teamB));
-        if(this.hp<=0&&activeSharedDeath&&!this.dragonAbsoluteExecuted){
+        if(this.hp<=0&&activeSharedDeath&&!this.dragonAbsoluteExecuted&&!this.nogitsuneExecutionActive){
           this.hp=1;
           if(this.team===activeSharedDeath.teamB){
             if(!activeSharedDeath.pendingTargets.includes(this))activeSharedDeath.pendingTargets.push(this);
@@ -4454,12 +4484,12 @@
         if(this.hp<=0&&!gameOver){
           if(this.dragonAbsoluteExecuted){this.demonReviveCount=SKILL_CONFIG.demon.maxRevives;this.angelReviveUsed=true;this.angelTeamReviveUsed=true;this.bloomReviveUsed=true;}
           const rune=getRune(this.side),allies=runeAllies(this);
-          if(!this.sharedDeathGravestone&&!this.dragonAbsoluteExecuted&&rune?.name==='Unyielding'&&runeIsSupport(this)&&allies.length){
+          if(!this.sharedDeathGravestone&&!this.dragonAbsoluteExecuted&&!this.nogitsuneExecutionActive&&rune?.name==='Unyielding'&&runeIsSupport(this)&&allies.length){
             this.hp=1;this.runeUnyieldingActive=true;
             createFloatingText(this.x,this.y-this.radius-20,'UNYIELDING · 1 HP','#86efac');
             updateHUD();return;
           }
-          if(!this.sharedDeathGravestone&&!this.dragonAbsoluteExecuted&&rune?.name==='Death Prevention'&&(this.runeDeathCooldown||0)<=0){
+          if(!this.sharedDeathGravestone&&!this.dragonAbsoluteExecuted&&!this.nogitsuneExecutionActive&&rune?.name==='Death Prevention'&&(this.runeDeathCooldown||0)<=0){
             this.hp=1;this.runeDeathCooldown=6;
             createFloatingText(this.x,this.y-this.radius-20,'DEATH PREVENTION · 1 HP','#9bdcff');
             updateHUD();return;
@@ -4559,7 +4589,7 @@
         }
 
         // Wanderer Ball: Khiên gió xoay tinh tế
-        if (this.typeKey === 'wanderer' && this.wandererShieldActive) {
+        if (this.typeKey === 'wanderer' && this.wandererShieldActive && !this.nogitsuneExecutionActive) {
           ctx.save();
           ctx.translate(this.x, this.y);
           ctx.rotate(globalTick * 0.05);
@@ -6818,7 +6848,8 @@
       warden:'Khai trận: Warden và đồng minh nhận Bất Tử + Miễn Khống Chế trong 2,25 giây. Sau 3 giây, phóng Xích Linh Hỏa có lưỡi liềm. Móc trúng gây 10 sát thương xuyên khiên, Đàn Áp 1,75 giây (mọi sát thương bỏ qua khiên, không nhận khiên mới) và Choáng 1,25 giây. Sau 1 giây, Warden lao theo xích; khi chạm địch gây 10 sát thương, đặt Án Tử 3,5 giây và đổi chỗ với một đồng minh còn sống. Án Tử không thể xóa/cộng dồn/trượt bởi Độc Chướng; đòn sát thương kế tiếp cộng thêm 25% HP đã mất của mục tiêu. Xích hụt hoặc cú lao bị ngắt sẽ thu hồi và cấp 5 khiên trong 2 giây.',
       qi:'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.',
       warriorvessel:'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.',
-      seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 2 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
+      seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 1,5 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
+      nogitsune:'HP 99, sát thương va chạm 9, tốc độ 0,99×. Mỗi khi kẻ địch xuống dưới 50% HP, Nogitsune nhận 1 tầng Mị Hoặc theo tên Ball và đặt Lá Chắn Linh Hồn vĩnh viễn bằng HP hiện tại của mục tiêu. Lá Chắn Linh Hồn chỉ chặn sát thương từ chính Nogitsune; sát thương của Nogitsune ưu tiên phá lớp chắn này. Khi lớp chắn vỡ, nhận thêm 1 tầng Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tiêu hao chúng để tung Sát Khí: kết liễu chắc chắn mục tiêu, bỏ qua bất tử/miễn sát thương nhưng vẫn cho phép nội tại hồi sinh; sóng Sát Khí gây 5 sát thương lên các địch khác trúng phải. Mỗi 2,5 giây triệu hồi 3 Ngọn Lửa Hồ Ly, quay quanh Nogitsune 1 giây rồi bay tới mục tiêu có Lá Chắn Linh Hồn thấp nhất (nếu chưa có thì chọn địch ít HP nhất), tốc độ 1,5×, mỗi ngọn gây 2 sát thương và hồi Nogitsune 2 HP khi trúng. Mỗi 1 HP sát thương Nogitsune gây ra giảm chu kỳ kế tiếp 0,015 giây, tối thiểu 0,35 giây.',
       pyke:'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
     };
 
@@ -6826,14 +6857,11 @@
       const cfg=BALL_TYPES[key]; if(!cfg) return;
       const meta=BALL_LIBRARY[key]||{role:'Đấu Sĩ',desc:'Chiến binh mới gia nhập đấu trường.'};
       const speed=(cfg.speed/BASE_SPEED).toFixed(2);
-      const skin=getBallSkin(key);
       libraryDetail.innerHTML=`
         <div class="flex items-center gap-3 mb-4"><div class="library-hero-orb" style="--orb:${cfg.color};--orb2:${cfg.secondaryColor}">${cfg.icon}</div><div><div class="text-[10px] tracking-[.2em] text-[#b69c7a]">${(meta.role||'').toUpperCase()}</div><h3 class="text-xl font-black text-[#f1e2cb]">${cfg.name}</h3><div class="text-[11px] text-[#bca98e]">Bộ sưu tập chiến binh</div></div></div>
         <div class="grid grid-cols-3 gap-2 mb-4"><div class="library-stat"><b>${cfg.maxHp}</b><small>HP tối đa</small></div><div class="library-stat"><b>${speed}×</b><small>Tốc độ</small></div><div class="library-stat"><b>${cfg.contactDmg}</b><small>Va chạm</small></div></div>
         <div class="text-[10px] tracking-[.2em] text-[#b69c7a] mb-1">NỘI TẠI & LỐI CHƠI</div><p class="text-xs leading-relaxed text-[#d3c2aa] mb-2">${meta.desc}</p>
         <button class="arena-btn w-full mb-4" data-notebook="${key}">📖 CHI TIẾT BỘ KỸ NĂNG</button>
-        <div class="flex items-center justify-between mb-2"><div><div class="text-[10px] tracking-[.2em] text-[#b69c7a]">TRANG PHỤC HIỆU ỨNG</div><div class="text-sm font-bold text-[#f1e2cb]">Chọn phong cách</div></div><span class="text-[10px] text-[#a99579]">Lưu tự động</span></div>
-        <div class="space-y-2">${BALL_SKINS.map(sk=>`<button class="skin-choice ${skin===sk.id?'chosen':''}" data-skin="${sk.id}"><span class="skin-swatch ${sk.id}"><i></i><i></i><i></i></span><span class="text-left flex-1"><b>${sk.name}</b><small>${sk.tag}</small><em>${sk.desc}</em></span><span class="skin-check">${skin===sk.id?'✓':'○'}</span></button>`).join('')}</div>
         <div class="mt-4 grid grid-cols-2 gap-2"><button class="arena-btn" data-pick="p1">Dùng cho Ball 1</button><button class="arena-btn" data-pick="p2">Dùng cho Ball 2</button></div>`;
     }
     function openBallLibrary() { libraryModal.classList.remove('hidden'); libraryModal.classList.add('flex'); renderBallLibrary(); }
@@ -7013,7 +7041,7 @@
       wukongClones = []; wukongStaffs = []; activeWukongSweeps = []; wukongAfterimages = [];
       poseidonWaves = []; poseidonBursts = []; oceanBubbles = []; shockwaves = [];
       roninTornadoes = []; roninSlashEffects = []; roninThrustEffects = []; hadesSpears = []; hadesSiphonEffects = [];
-      particles = []; floatingTexts = []; qiProjectiles=[]; gamberCards = []; moonshotShots = []; aegisSlashEffects = []; pykeHooks = [];
+      particles = []; floatingTexts = []; qiProjectiles=[]; gamberCards = []; moonshotShots = []; aegisSlashEffects = []; pykeHooks = []; nogitsuneFoxFires=[];nogitsuneExecutionWaves=[];
       
       battleLog.innerHTML = '';
       aimAngles=[0,Math.PI];aimChosen=[false,false];aimCountdown=5;aimPointer=null;aimStage=!(isDuoBattleMode()||(draftState&&draftState.phase==='battle'));matchStarted=!aimStage;canvas.classList.toggle('aiming',aimStage);
@@ -7024,7 +7052,7 @@
 
     function endGame(loser) {
       if(!loser||loser.isDead)return;
-      const activeShared=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(loser.team===l.teamA||loser.team===l.teamB));
+      const activeShared=!loser.nogitsuneExecutionActive&&sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(loser.team===l.teamA||loser.team===l.teamB));
       if(activeShared){loser.hp=1;if(loser.team===activeShared.teamB){loser.sharedDeathPendingDeath=true;loser.sharedDeathLocked=true;loser.sharedDeathGravestone=true;if(!activeShared.pendingTargets.includes(loser))activeShared.pendingTargets.push(loser);}createFloatingText(loser.x,loser.y-loser.radius-18,loser.team===activeShared.teamA?'☾ DEATH DENIED':'🪦 DEATH MARK','#a75b62');updateHUD();return;}
       // Demon phải xử lý hồi sinh trước khi bất kỳ hiệu ứng kết liễu trực tiếp nào kết thúc trận.
       if(loser.typeKey==='demon'&&!loser.sharedDeathGravestone&&!loser.dragonAbsoluteExecuted&&loser.demonReviveCount<SKILL_CONFIG.demon.maxRevives){
@@ -7076,6 +7104,113 @@
       }
       winnerOverlay.classList.remove('hidden');
       logMessage((gameMode==='2v2'||gameMode==='6v6')?`TRẬN ĐẤU KẾT THÚC! TEAM ${winnerTeam} GIÀNH CHIẾN THẮNG!`:`TRẬN ĐẤU KẾT THÚC! ${(defeatedBall===p1?p2:p1).name} giành chiến thắng!`,winnerTeam===1?'p1':'p2');
+    }
+
+
+    function performNogitsuneExecution(owner,target){
+      if(!owner||!target||target.hp<=0||target.isDead)return;
+      const cfg=SKILL_CONFIG.nogitsune;
+      nogitsuneExecutionWaves.push({owner,target,x:target.x,y:target.y,radius:8,timer:cfg.executionWaveDuration,max:cfg.executionWaveDuration,hitIds:new Set()});
+      createShockwave(target.x,target.y,Math.max(90,cfg.executionWaveRadius*.72),'#ff6a32',7);
+      createShockwave(target.x,target.y,Math.max(65,cfg.executionWaveRadius*.42),'#260b12',5);
+      createParticles(target.x,target.y,'#ff7138',62,2.8);createParticles(target.x,target.y,'#1b0b12',34,2.0);createParticles(target.x,target.y,'#fff4e7',18,1.5);
+      createFloatingText(target.x,target.y-target.radius-26,'☠ SÁT KHÍ · KẾT LIỄU','#ff7652');
+      logMessage(`🦊 Nogitsune giải phóng SÁT KHÍ, kết liễu ${target.name}!`,'nogitsune');
+      // Remove temporary protection flags for the strike, but do not use Dragon's absolute-execution
+      // path: ordinary revive passives (Demon, Angel, Bloom, Ruby) are still allowed to trigger.
+      const saved={ruby:target.rubyDamageImmuneTimer,shen:target.shenAllyImmortalTimer,warden:target.wardenGuardTimer,bloom:target.bloomImmuneTimer,dragon:target.dragonInvulnerableTimer,wukong:target.wukongImmortalTimer,ninja:target.ninjaInvulnerable,shenGrace:target.shenGraceTimer,pyke:target.pykeInDeepSea,unyield:target.runeUnyieldingActive,deathCd:target.runeDeathCooldown};
+      target.rubyDamageImmuneTimer=0;target.shenAllyImmortalTimer=0;target.wardenGuardTimer=0;target.bloomImmuneTimer=0;target.dragonInvulnerableTimer=0;target.wukongImmortalTimer=0;target.ninjaInvulnerable=false;target.shenGraceTimer=0;target.pykeInDeepSea=false;target.runeUnyieldingActive=false;target.runeDeathCooldown=999999;
+      target.nogitsuneSoulShield=0;target.nogitsuneSoulShieldOwner=null;target.shield=0;target.aegisBarrier=0;target.pykeGrayHp=0;target.pykeGrayLayers=[];target.nogitsuneExecutionActive=true;
+      target.takeDamage(Math.max(99999,target.hp+99999),'Nogitsune • Sát Khí',true,owner);target.nogitsuneExecutionActive=false;
+      // Restore non-death-related timers only if the target survived through a legitimate revive.
+      if(target.hp>0&&!target.isDead){target.rubyDamageImmuneTimer=saved.ruby||0;target.shenAllyImmortalTimer=saved.shen||0;target.wardenGuardTimer=saved.warden||0;target.bloomImmuneTimer=saved.bloom||0;target.dragonInvulnerableTimer=saved.dragon||0;target.wukongImmortalTimer=saved.wukong||0;target.ninjaInvulnerable=!!saved.ninja;target.shenGraceTimer=saved.shenGrace||0;target.pykeInDeepSea=!!saved.pyke;target.runeUnyieldingActive=!!saved.unyield;target.runeDeathCooldown=saved.deathCd||0;}
+      updateHUD();
+    }
+
+    function addNogitsuneCharm(owner,target,reason=''){
+      if(!owner||!target)return false;
+      const key=target.typeKey||target.name||'unknown';owner.nogitsuneCharmStacks=owner.nogitsuneCharmStacks||{};
+      const next=(owner.nogitsuneCharmStacks[key]||0)+1;owner.nogitsuneCharmStacks[key]=next;
+      createFloatingText(owner.x,owner.y-owner.radius-24,`MỊ HOẶC · ${target.name} ${next}/2`,'#f5d7c5');
+      createParticles(owner.x,owner.y,'#bd4a37',10,1.0);
+      logMessage(`🦊 Nogitsune nhận Mị Hoặc: ${target.name} (${next}/2)${reason?` · ${reason}`:''}.`,'nogitsune');
+      if(next>=2){owner.nogitsuneCharmStacks[key]=0;performNogitsuneExecution(owner,target);return true;}
+      return false;
+    }
+
+    function updateNogitsuneThresholds(){
+      const balls=getAllBalls();
+      for(const target of balls){
+        if(!target||target.hp<=0||target.isDead)continue;
+        target.nogitsuneThresholdSeen=target.nogitsuneThresholdSeen||{};
+        if(target.hp>=target.maxHp*SKILL_CONFIG.nogitsune.charmThreshold){target.nogitsuneThresholdSeen.half=false;continue;}
+        if(target.nogitsuneThresholdSeen.half)continue;
+        target.nogitsuneThresholdSeen.half=true;
+        const owners=balls.filter(b=>b&&b.typeKey==='nogitsune'&&b.team!==target.team&&b.hp>0&&!b.isDead);
+        for(const owner of owners){
+          if(!(target.nogitsuneSoulShield>0)){target.nogitsuneSoulShield=Math.max(0,target.hp);target.nogitsuneSoulShieldOwner=owner;createShockwave(target.x,target.y,target.radius*2.1,'#b94a35',3);createFloatingText(target.x,target.y-target.radius-16,`LÁ CHẮN LINH HỒN · ${target.nogitsuneSoulShield.toFixed(1)}`,'#e9b9a4');}
+          addNogitsuneCharm(owner,target,'HP xuống dưới 50%');
+        }
+      }
+    }
+
+    function drawNogitsuneFlame(x,y,scale=1,phase=0){
+      ctx.save();ctx.translate(x,y);ctx.rotate(phase);ctx.scale(scale,scale);ctx.globalCompositeOperation='lighter';
+      const flick=.82+.18*Math.sin(globalTick*.38+phase*4),glow=ctx.createRadialGradient(0,0,1,0,0,12*flick);
+      glow.addColorStop(0,'rgba(255,249,224,.98)');glow.addColorStop(.22,'rgba(255,203,103,.95)');glow.addColorStop(.55,'rgba(255,91,28,.78)');glow.addColorStop(1,'rgba(105,16,13,0)');
+      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,13*flick,0,Math.PI*2);ctx.fill();
+      ctx.shadowColor='#ff5b24';ctx.shadowBlur=18;ctx.fillStyle='#ff7a2f';ctx.beginPath();ctx.moveTo(0,-13*flick);ctx.bezierCurveTo(9,-7,8,2,2,8);ctx.bezierCurveTo(0,11,-7,8,-6,2);ctx.bezierCurveTo(-8,-3,-2,-7,0,-13*flick);ctx.fill();
+      ctx.fillStyle='#ffe5a3';ctx.shadowColor='#fff1c2';ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(0,-7);ctx.bezierCurveTo(4,-2,3,3,0,6);ctx.bezierCurveTo(-4,3,-3,-2,0,-7);ctx.fill();
+      for(let i=0;i<3;i++){const a=phase+i*2.1+globalTick*.08;ctx.globalAlpha=.75;ctx.fillStyle=i%2?'#ffb45c':'#fff2d4';ctx.beginPath();ctx.arc(Math.cos(a)*10,Math.sin(a)*10,1.2,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    }
+
+    function updateAndDrawNogitsuneMechanics(){
+      const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.nogitsune;
+      updateNogitsuneThresholds();
+      for(const owner of getAllBalls().filter(b=>b&&b.typeKey==='nogitsune'&&b.hp>0&&!b.isDead)){
+        owner.nogitsuneFoxCycleTimer=(owner.nogitsuneFoxCycleTimer??cfg.foxCycle)-dt;
+        if(owner.nogitsuneFoxCycleTimer<=0){
+          const cycle=Math.max(cfg.minFoxCycle,cfg.foxCycle-(owner.nogitsuneDamageDealt||0)*cfg.cycleReductionPerDamage);
+          owner.nogitsuneFoxCycleTimer=cycle;
+          for(let i=0;i<cfg.foxCount;i++)nogitsuneFoxFires.push({owner,phase:'orbit',age:0,angle:globalTick*.035+i*Math.PI*2/cfg.foxCount,orbitIndex:i,x:owner.x,y:owner.y,trail:[],hit:false});
+        }
+      }
+      for(let i=nogitsuneFoxFires.length-1;i>=0;i--){
+        const f=nogitsuneFoxFires[i],owner=f.owner;
+        if(!owner||owner.hp<=0||owner.isDead){nogitsuneFoxFires.splice(i,1);continue;}
+        f.age+=dt;
+        if(f.phase==='orbit'){
+          f.angle+=dt*3.5;const a=f.angle+f.orbitIndex*Math.PI*2/3,r=owner.radius+13+Math.sin(globalTick*.24+f.orbitIndex)*2;
+          f.x=owner.x+Math.cos(a)*r;f.y=owner.y+Math.sin(a)*r;
+          if(f.age>=cfg.foxArmDelay){
+            const enemies=getOpponents(owner).filter(e=>e.hp>0&&!e.isDead);
+            const shielded=enemies.filter(e=>(e.nogitsuneSoulShield||0)>0).sort((a,b)=>a.nogitsuneSoulShield-b.nogitsuneSoulShield||a.hp-b.hp);
+            f.target=(shielded[0]||enemies.sort((a,b)=>a.hp-b.hp)[0])||null;f.phase='homing';f.age=0;
+          }
+        }else if(f.phase==='homing'){
+          const target=f.target;
+          if(!target||target.hp<=0||target.isDead){nogitsuneFoxFires.splice(i,1);continue;}
+          const dx=target.x-f.x,dy=target.y-f.y,d=Math.hypot(dx,dy)||1,speed=BASE_SPEED*cfg.foxSpeedMult;
+          f.trail.push({x:f.x,y:f.y});if(f.trail.length>8)f.trail.shift();
+          f.x+=dx/d*speed;f.y+=dy/d*speed;
+          if(d<=target.radius+7){
+            const before=target.hp;target.takeDamage(cfg.foxDamage,'Nogitsune • Ngọn Lửa Hồ Ly',false,owner);
+            const dealt=Math.max(0,before-target.hp);
+            if(owner.aegisHealBlockTimer<=0&&!owner.sharedDeathGravestone){const healed=Math.min(cfg.foxHeal,owner.maxHp-owner.hp);owner.hp+=healed;if(healed>0)createFloatingText(owner.x,owner.y-owner.radius-14,`+${healed} HP · HỒ LY`,'#ffbd75');}
+            createParticles(target.x,target.y,'#ff7a32',13,1.3);createParticles(target.x,target.y,'#ffe7b5',6,.9);updateHUD();nogitsuneFoxFires.splice(i,1);continue;
+          }
+        }
+        // Fire streaks are pushed backward by the flight direction, like a flame in strong wind.
+        if(f.phase==='homing'&&f.trail.length){ctx.save();ctx.globalCompositeOperation='lighter';for(let j=1;j<f.trail.length;j++){const a=f.trail[j-1],b=f.trail[j];ctx.globalAlpha=.08+j/f.trail.length*.22;ctx.strokeStyle=j%2?'#ff4c1f':'#ffb15e';ctx.lineWidth=1.2+j/f.trail.length*3;ctx.lineCap='round';ctx.shadowColor='#ff5a22';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}ctx.restore();}
+        drawNogitsuneFlame(f.x,f.y,f.phase==='orbit'?1.0:1.12,f.angle);
+      }
+      for(let i=nogitsuneExecutionWaves.length-1;i>=0;i--){
+        const w=nogitsuneExecutionWaves[i];w.timer-=dt;const progress=1-w.timer/w.max;w.radius=cfg.executionWaveRadius*progress;
+        for(const enemy of getAllBalls())if(enemy&&enemy.team!==w.owner.team&&enemy!==w.target&&enemy.hp>0&&!enemy.isDead&&!w.hitIds.has(enemy.id)&&Math.hypot(enemy.x-w.x,enemy.y-w.y)<=w.radius+enemy.radius){w.hitIds.add(enemy.id);enemy.takeDamage(cfg.executionWaveDamage,'Nogitsune • Sóng Sát Khí',false,w.owner);createParticles(enemy.x,enemy.y,'#a92b28',13,1.25);createFloatingText(enemy.x,enemy.y-enemy.radius-16,'−5 · SÁT KHÍ','#d95a45');}
+        ctx.save();ctx.globalCompositeOperation='lighter';const shade=Math.min(1,progress),cr=Math.round(255+(35-255)*shade),cg=Math.round(105+(7-105)*shade),cb=Math.round(42+(17-42)*shade);const waveColor=`rgba(${cr},${cg},${cb},${.92-.18*progress})`;const grad=ctx.createLinearGradient(w.x-w.radius,w.y,w.x+w.radius,w.y);grad.addColorStop(0,waveColor);grad.addColorStop(.48,`rgba(${Math.round(cr*.72)},${Math.round(cg*.52)},${Math.round(cb*.75)},.78)`);grad.addColorStop(1,'rgba(15,4,12,.96)');ctx.strokeStyle=grad;ctx.shadowColor=shade<.5?'#ff682e':'#4a101b';ctx.shadowBlur=18;ctx.lineWidth=5*(1-progress)+1.4;ctx.beginPath();ctx.arc(w.x,w.y,w.radius,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.34*(1-progress);ctx.fillStyle=grad;ctx.beginPath();ctx.arc(w.x,w.y,w.radius,0,Math.PI*2);ctx.fill();ctx.restore();
+        if(w.timer<=0)nogitsuneExecutionWaves.splice(i,1);
+      }
     }
 
     // Một bước mô phỏng: giữ nguyên thứ tự cập nhật kỹ năng, vật lý và VFX.
@@ -7186,6 +7321,7 @@
       updateAndDrawMoonshotEntities();
       updateAndDrawAegisEntities();
       updateAndDrawQiProjectiles();
+      updateAndDrawNogitsuneMechanics();
 
       getAllBalls().forEach(ball=>{drawTeamAura(ball);ball.draw();});
       drawWarriorVesselForeground();
@@ -7247,7 +7383,6 @@
     libraryDetail.addEventListener('click',e=>{
       const notebook=e.target.closest('[data-notebook]'); if(notebook){const key=notebook.dataset.notebook,cfg=BALL_TYPES[key],meta=BALL_LIBRARY[key]||{role:'Đấu Sĩ'};libraryDetail.innerHTML=`<div class="notebook-page"><div class="text-[10px] tracking-[.25em] text-amber-700 font-bold">SỔ TAY CHIẾN BINH · ${(meta.role||'').toUpperCase()}</div><h2 class="text-2xl font-black text-[#3d2b1b] mt-2 mb-1">${cfg.icon} ${cfg.name}</h2><div class="text-[11px] text-[#806344] mb-4">Hồ sơ nội tại & kỹ năng</div><div class="notebook-rule"></div><p class="text-sm leading-7 text-[#493724] whitespace-pre-line">${BALL_SKILL_DETAILS[key]||meta.desc}</p><div class="notebook-rule mt-5 mb-4"></div><div class="text-[10px] tracking-[.2em] font-bold text-amber-800 mb-2">THÔNG SỐ VẬN HÀNH</div><div class="grid grid-cols-2 gap-2 mb-4"><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.maxHp}</b><small class="block text-[10px]">HP tối đa</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${(cfg.speed/BASE_SPEED).toFixed(2)}×</b><small class="block text-[10px]">Tốc độ</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.contactDmg}</b><small class="block text-[10px]">Sát thương va chạm</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.radius}</b><small class="block text-[10px]">Bán kính</small></div></div><div class="text-[10px] tracking-[.2em] font-bold text-amber-800 mb-2">THAM SỐ KỸ NĂNG</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${Object.entries(SKILL_CONFIG[key]||{}).map(([name,value])=>`<div class="flex justify-between gap-3 border-b border-[#c7ad83]/70 py-1 text-[11px]"><span class="text-[#70563a]">${name.replace(/([A-Z])/g,' $1')}</span><b class="text-[#3d2b1b]">${value}</b></div>`).join('')||'<div class="text-xs">Không có tham số cấu hình riêng.</div>'}</div><div class="notebook-rule mt-5"></div><button class="arena-btn mt-4" data-back-notebook="${key}">← QUAY LẠI HỒ SƠ</button></div>`;return;}
       const back=e.target.closest('[data-back-notebook]');if(back){renderLibraryDetail(back.dataset.backNotebook);return;}
-      const skin=e.target.closest('[data-skin]'); if(skin){setBallSkin(librarySelectedKey,skin.dataset.skin);return;}
       const pick=e.target.closest('[data-pick]'); if(pick){const key=librarySelectedKey,select=pick.dataset.pick==='p1'?p1Select:p2Select;select.value=key;renderSelectedBallInfo(key);initGame();closeBallLibrary();}
     });
     p1Select.addEventListener('change',()=>{renderSelectedBallInfo(p1Select.value);renderRuneUi();});
