@@ -467,13 +467,14 @@
     // ================================================================
     // HỆ THỐNG RUNE — CHỈNH SỬA TẬP TRUNG TẠI ĐÂY
     // Mỗi Ball dùng đúng 1 Rune. runeSelections lưu lựa chọn theo slot.
-    // 4 nhóm × 3 Rune = 12 Rune chính; không có nhánh phụ.
+    // 5 nhánh Rune với các lựa chọn riêng biệt cho từng Ball.
     // ================================================================
     const RUNE_GROUPS = {
       burst:   { name:'BURST',   color:'#ef4444', symbol:'✦', desc:'Sát thương bùng nổ' },
       sustain: { name:'SUSTAIN', color:'#f59e0b', symbol:'⚔', desc:'Hồi phục và duy trì' },
       support: { name:'SUPPORT', color:'#22c55e', symbol:'✚', desc:'Hỗ trợ đồng đội' },
-      defense: { name:'DEFENSE', color:'#7dd3fc', symbol:'🛡', desc:'Phòng thủ và sống sót' }
+      defense: { name:'DEFENSE', color:'#7dd3fc', symbol:'🛡', desc:'Phòng thủ và sống sót' },
+      magic: { name:'MAGIC', color:'#c084fc', symbol:'✧', desc:'Ma thuật và hiệu ứng đặc biệt' }
     };
     const RUNE_CONFIG = {
       burst: {
@@ -498,6 +499,12 @@
         ccResistance: { group:'defense', index:2, name:'CC Resistance', desc:'Khi bị khống chế cứng và không thể di chuyển, giảm 100% sát thương; đổi lại khống chế cứng kéo dài thêm 50%.' },
         openingSacrifice: { group:'defense', index:3, name:'Opening Sacrifice', desc:'Mất 20 HP lúc bắt đầu (không thấp hơn 1 HP), đổi lấy bất tử 6,5 giây.' },
         moonAegis: { group:'defense', index:4, name:'Moon Aegis', desc:'Giảm 35% sát thương gây ra và giảm 35% sát thương nhận vào; sát thương gây ra tối thiểu 1.' }
+      },
+      magic: {
+        cinderField: { group:'magic', index:1, name:'Cinder Field', desc:'Khi bạn làm địch bất động bằng khống chế, tạo vùng thiêu đốt dưới chân địch trong 4 giây, bán kính 2 đường kính Ball. Mỗi 0,375 giây gây 0,5 sát thương; sát thương gấp đôi khi mục tiêu dưới 50% HP. Hồi chiêu 1 giây.' },
+        shieldPierce: { group:'magic', index:2, name:'Arcane Breach', desc:'Đòn tấn công có 25% xác suất bỏ qua lá chắn. Nếu lần tấn công vào mục tiêu đang có lá chắn không kích hoạt, xác suất lần sau tăng thêm 25%; khi kích hoạt thành công, đặt lại về 25%.' },
+        firstEcho: { group:'magic', index:3, name:'First Echo', desc:'Đòn gây sát thương đầu tiên từ nội tại, kỹ năng hoặc hiệu ứng do nội tại tạo ra hồi HP bằng 100% sát thương gây ra. Không kích hoạt bởi sát thương va chạm.' },
+        phoenixDebt: { group:'magic', index:4, name:'Phoenix Debt', desc:'Lần đầu đáng lẽ bị hạ gục, hồi sinh với HP bằng 20% tổng sát thương đã gây lên địch, bao gồm sát thương bị lá chắn hấp thụ.' }
       }
     };
     const RUNE_LOOKUP = Object.values(RUNE_CONFIG).reduce((all,group)=>Object.assign(all,group),{});
@@ -1120,6 +1127,7 @@
     // RUNE RUNTIME — mọi cơ chế Rune được gom tại một khu vực riêng.
     // ================================================================
     let runePickerSlot = null;
+    let magicRuneBurnZones = [];
     function getRune(slot){
       const normalized=slot==='p1b'?'p3':slot==='p2b'?'p4':slot;
       return RUNE_LOOKUP[runeSelections[normalized]||'']||null;
@@ -1200,6 +1208,7 @@
         ball.runeGrowthSpeed=Math.max(0,(ball.runeGrowthSpeed||0)-dt);
         ball.runeAuraBlockCooldown=Math.max(0,(ball.runeAuraBlockCooldown||0)-dt);
         ball.runeDeathCooldown=Math.max(0,(ball.runeDeathCooldown||0)-dt);
+        ball.runeMagicCinderCooldown=Math.max(0,(ball.runeMagicCinderCooldown||0)-dt);
         ball.runeFirstStrikeReady=ball.runeFirstStrikeReady!==false;
         ball.runeGrowthTimer=(ball.runeGrowthTimer??3)-dt;
         if(ball.runeGrowthTimer<=0){ball.runeGrowthTimer+=3;ball.runeGrowthReady=true;}
@@ -1219,6 +1228,14 @@
           // Buff chủ động được áp dụng trong hàm tính sát thương; timer chỉ quản lý buff sau khi chủ sở hữu bị hạ.
         }
       });
+      for(let i=magicRuneBurnZones.length-1;i>=0;i--){
+        const zone=magicRuneBurnZones[i];zone.timer-=dt;zone.tick=(zone.tick||0)+dt;
+        if(zone.target&&zone.target.hp>0&&!zone.target.isDead){zone.x=zone.target.x;zone.y=zone.target.y;}
+        if(!zone.owner||zone.owner.hp<=0||zone.owner.isDead||zone.timer<=0){magicRuneBurnZones.splice(i,1);continue;}
+        while(zone.tick>=.375){zone.tick-=.375;const foes=getAllBalls().filter(b=>b&&b.team!==zone.owner.team&&b.hp>0&&!b.isDead&&Math.hypot(b.x-zone.x,b.y-zone.y)<=zone.radius+b.radius);
+          foes.forEach(target=>{const dmg=target.hp<target.maxHp*.5?1:.5;target.takeDamage(dmg,'Magic • Cinder Field',false,zone.owner);createParticles(target.x,target.y,'#fb923c',3,.45);});
+        }
+      }
     }
     function runeDamageOutgoing(attacker,target,amount,source){
       if(!attacker||!target||attacker.team===target.team)return amount;
@@ -1260,7 +1277,7 @@
       }
       const allies=getAllBalls().filter(b=>b&&b.team===target.team&&b.hp>0&&!b.isDead);
       const sourceText=String(source||'').toLowerCase();
-      const isPeriodicDamage=['cháy','độc','long hỏa','hỏa vực','thiêu đốt','xuất huyết','bleed','poison','burn'].some(tag=>sourceText.includes(tag));
+      const isPeriodicDamage=['cháy','độc','long hỏa','hỏa vực','thiêu đốt','xuất huyết','bleed','poison','burn','cinder field'].some(tag=>sourceText.includes(tag));
       const auraOwner=!isPeriodicDamage&&allies.find(b=>getRune(b.side)?.name==='Aura'&&b.runeAuraBlockCooldown<=0&&Math.hypot(b.x-target.x,b.y-target.y)<=b.radius*2*4);
       if(auraOwner&&source!=='Aura · Chặn đòn'){
         auraOwner.runeAuraBlockCooldown=5;
@@ -1273,6 +1290,20 @@
       if(allies.some(b=>getRune(b.side)?.name==='Team Buff'&&b!==target))amount*=.85;
       if(target.runeTeamInvulnTimer>0) return 0;
       return amount;
+    }
+    function recordRuneDamage(attacker,amount){
+      if(!attacker||!(amount>0))return;
+      attacker.runeMagicDamageDealt=(attacker.runeMagicDamageDealt||0)+amount;
+      if(attacker.typeKey==='nogitsune')attacker.nogitsuneDamageDealt=(attacker.nogitsuneDamageDealt||0)+amount;
+    }
+    function triggerMagicFirstEcho(attacker,amount,source){
+      if(!attacker||!(amount>0)||getRune(attacker.side)?.name!=='First Echo'||attacker.runeMagicFirstEchoUsed)return;
+      const src=String(source||'').toLowerCase();
+      if(src==='va chạm'||src.includes('va chạm')||src.includes('collision'))return;
+      attacker.runeMagicFirstEchoUsed=true;
+      const heal=Math.min(Math.max(0,attacker.maxHp-attacker.hp),amount);
+      attacker.hp+=heal;
+      if(heal>0)createFloatingText(attacker.x,attacker.y-attacker.radius-18,`FIRST ECHO · +${heal.toFixed(1)} HP`,'#d8b4fe');
     }
     function runeAfterDamage(attacker,target,actualHpLoss,source){
       if(!attacker||!target||actualHpLoss<=0)return;
@@ -2204,7 +2235,7 @@
       // Biểu tượng và số tầng Mèo Cào luôn hiển thị trên mục tiêu đã bị đánh dấu.
       if(ball.kittyScratchMarks){
         const stacks=Object.values(ball.kittyScratchMarks).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
-        if(stacks>0){ctx.save();ctx.translate(x,y-r-13);ctx.globalAlpha=.92;ctx.strokeStyle='#ffb9d8';ctx.fillStyle='#ffe0ec';ctx.shadowColor='#ff8fc4';ctx.shadowBlur=7;ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(0,0,5.2,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(-3.4,-4.2,1.7,0,Math.PI*2);ctx.arc(0,-5.2,1.7,0,Math.PI*2);ctx.arc(3.4,-4.2,1.7,0,Math.PI*2);ctx.stroke();ctx.font='bold 9px Inter,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`×${stacks}`,8,0);ctx.restore();}
+        if(stacks>0){ctx.save();ctx.translate(x,y-r-13);ctx.globalAlpha=.92;ctx.strokeStyle='#ffb9d8';ctx.fillStyle='#ffe0ec';ctx.shadowColor='#ff8fc4';ctx.shadowBlur=7;ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(0,0,5.2,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(-3.4,-4.2,1.7,0,Math.PI*2);ctx.arc(0,-5.2,1.7,0,Math.PI*2);ctx.arc(3.4,-4.2,1.7,0,Math.PI*2);ctx.stroke();ctx.font='bold 9px Inter,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`×${stacks}/16`,8,0);ctx.restore();}
       }
       if(ball.typeKey==='hakumen'&&(ball.hakumenMoonShield||0)>0){
         const pulse=.55+.45*Math.sin(t*.18),fill=ctx.createRadialGradient(x-r*.22,y-r*.32,1,x,y,r*2.15);
@@ -2788,6 +2819,7 @@
         this.runeAuraHealTimer=0;this.runeAuraBlockCooldown=0;this.runeDeathCooldown=0;
         this.runeUnyieldingActive=false;this.runeTeamDamageTimer=0;this.runeTeamInvulnTimer=0;
         this.runeErosionStacks={};
+        this.runeMagicPierceChance=.25;this.runeMagicCinderCooldown=0;this.runeMagicFirstEchoUsed=false;this.runeMagicPhoenixUsed=false;this.runeMagicDamageDealt=0;
 
         this.wardenGuardTimer=0; this.wardenFirstCastTimer=SKILL_CONFIG.warden.firstCastDelay; this.wardenHookCooldown=0; this.wardenHook=null; this.wardenTetherTimer=0; this.wardenDash=null; this.wardenDashLastVx=0; this.wardenSuppressTimer=0; this.wardenShieldLockValue=0; this.wardenAegisLockValue=0;
         this.qiSpeedStacks=0; this.qiSpeedTimer=0; this.qiWallDashTimer=0; this.qiWallDashPending=false; this.qiRing=null; this.qiUltStacks=0; this.qiUltDash=null; this.qiWind=null; this.qiBurnTimer=0; this.qiBurnTick=0;
@@ -3192,6 +3224,17 @@
         createFloatingText(this.x,this.y-this.radius-12,'🐾 +5 KHIÊN · TĂNG TỐC','#f0d5b8');
       }
 
+      removeKittyScratch(target){
+        if(!target?.kittyScratchMarks)return 0;
+        const keys=Object.keys(target.kittyScratchMarks),total=keys.reduce((sum,id)=>sum+Math.max(0,Number(target.kittyScratchMarks[id])||0),0);
+        if(total<=0)return 0;
+        let remainingToRemove=Math.ceil(total*.5);
+        for(let i=keys.length-1;i>=0&&remainingToRemove>0;i--){const id=keys[i],current=Math.max(0,Number(target.kittyScratchMarks[id])||0),take=Math.min(current,remainingToRemove),left=current-take;remainingToRemove-=take;if(left>0)target.kittyScratchMarks[id]=left;else delete target.kittyScratchMarks[id];}
+        const left=total-Math.ceil(total*.5);
+        createFloatingText(target.x,target.y-target.radius-20,`🐾 MÈO CÀO −${Math.ceil(total*.5)} · CÒN ${left}`,'#f3c5d9');
+        return Math.ceil(total*.5);
+      }
+
       resolveKittyClaw(target) {
         if(!target||target.hp<=0||this.kittyHasteTimer<=0||this.kittyDashTarget!==target)return;
         const hitAngle=Math.atan2(target.y-this.y,target.x-this.x);
@@ -3202,10 +3245,10 @@
 
         if(!target.kittyScratchMarks)target.kittyScratchMarks={};
         const key=String(this.id);
-        const oldStacks=Math.max(0,Math.min(999,Number(target.kittyScratchMarks[key])||0));
-        const newStacks=Math.min(999,oldStacks+1);
-        // Dấu Mèo Cào là dữ liệu vĩnh viễn của mục tiêu, không có thời hạn hay cơ chế xóa.
-        target.kittyScratchMarks[key]=newStacks;
+        const oldStacks=Math.min(16,Object.values(target.kittyScratchMarks).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0));
+        const newStacks=Math.min(16,oldStacks+1);
+        // Giới hạn 16 tầng tổng trên mỗi mục tiêu, kể cả khi bị nhiều Kitty đánh dấu.
+        if(newStacks>oldStacks)target.kittyScratchMarks[key]=(Number(target.kittyScratchMarks[key])||0)+1;
         const damage=this.kittyForm==='form2'?3+(oldStacks*3):3;
         if(this.kittyForm==='form1'){
           const shieldGain=3*newStacks;
@@ -3220,7 +3263,7 @@
         if(target.kittyPawBurstEffects.length>5)target.kittyPawBurstEffects.shift();
         createShockwave(target.x,target.y,target.radius*2.2,'#f3a9c9',3);
         createParticles(target.x,target.y,'#f4b7d1',22,1.25);
-        createFloatingText(target.x,target.y-target.radius-30,`🐾 MÈO CÀO ${newStacks}/999 · -${damage} · CHOÁNG 2s`,'#f3c5d9');
+        createFloatingText(target.x,target.y-target.radius-30,`🐾 MÈO CÀO ${newStacks}/16 · -${damage} · CHOÁNG 2s`,'#f3c5d9');
       }
 
       updateWarden(enemy) {
@@ -4493,6 +4536,10 @@
         spreadViperPoison(this, attackerHadPoison, 'Choáng',attacker);
         if(getRune(this.side)?.name==='CC Resistance')duration*=1.5;
         this.stunTimer = Math.max(this.stunTimer, duration);
+        if(attacker&&getRune(attacker.side)?.name==='Cinder Field'&&(attacker.runeMagicCinderCooldown||0)<=0){
+          attacker.runeMagicCinderCooldown=1;magicRuneBurnZones.push({owner:attacker,target:this,x:this.x,y:this.y,radius:this.radius*4,timer:4,tick:0});
+          createShockwave(this.x,this.y,attacker.radius*8,'#fb923c',2.2);createFloatingText(this.x,this.y-this.radius-18,'✧ CINDER FIELD · 4s','#fdba74');
+        }
         registerStormCC(this,attacker);
         updateHUD();
       }
@@ -4510,6 +4557,10 @@
         amount=runeDamageIncoming(this,enemy,amount,source);
         if(amount<=0){updateHUD();return;}
         if(enemy)amount=runeDamageOutgoing(enemy,this,amount,source);
+        if(enemy&&amount>0&&getRune(enemy.side)?.name==='Arcane Breach'){
+          const hasShield=(this.shield||0)>0||(this.hakumenMoonShield||0)>0||(this.aegisBarrier||0)>0||(this.nogitsuneSoulShield||0)>0||(this.pykeGrayHp||0)>0||(this.bloomReviveShield||0)>0||(this.dragonTempShield||0)>0||(this.dragonPermanentShield||0)>0||(this.roninTempShield||0)>0||(this.roninPermanentShield||0)>0;
+          if(hasShield){const chance=Math.max(.25,Math.min(1,enemy.runeMagicPierceChance||.25));if(Math.random()<chance){bypassShield=true;enemy.runeMagicPierceChance=.25;createFloatingText(enemy.x,enemy.y-enemy.radius-18,'ARCANE BREACH · XUYÊN KHIÊN','#d8b4fe');}else enemy.runeMagicPierceChance=Math.min(1,chance+.25);}
+        }
         const warriorSharedActive=!!(enemy&&enemy.typeKey==='warriorvessel'&&sharedDeathLinks.some(l=>!l.after&&l.timer>0&&l.owner===enemy));
         if(warriorSharedActive)amount*=1.5;
         // Đòn thường kích hoạt nội tại ngay khi đối thủ ra tay, kể cả khi bị né.
@@ -4536,7 +4587,8 @@
         spreadViperPoison(this, attackerHadPoison, source,enemy);
         if (this.typeKey==='aegis' && !this.nogitsuneExecutionActive && source!=='Aegis • Thiêu Đốt' && !(this.wardenSuppressTimer>0 || bypassShield)) {
           let converted=Math.max(0,Number(amount)||0);
-          if(this.aegisBarrier>0){const absorbed=Math.min(this.aegisBarrier,converted);this.aegisBarrier-=absorbed;converted-=absorbed;if(this.aegisBarrier<=0){this.aegisBarrier=0;this.aegisBarrierTimer=0;}}
+          let barrierAbsorbed=0;if(this.aegisBarrier>0){barrierAbsorbed=Math.min(this.aegisBarrier,converted);this.aegisBarrier-=barrierAbsorbed;converted-=barrierAbsorbed;if(this.aegisBarrier<=0){this.aegisBarrier=0;this.aegisBarrierTimer=0;}}
+          if(attacker&&attacker.team!==this.team&&barrierAbsorbed>0)recordRuneDamage(attacker,barrierAbsorbed);
           if(converted>0){this.aegisBurnLayers.push({remaining:converted,timer:0});createParticles(this.x,this.y,'#f4a15d',Math.min(18,5+Math.ceil(converted)),1.1);createFloatingText(this.x,this.y-this.radius-14,`+${Number(converted.toFixed(1))} THIÊU ĐỐT`,'#ffb36d');logMessage(`🛡️ Aegis chuyển ${Number(converted.toFixed(1))} sát thương thành thiêu đốt 1 DPS trong ${Number(converted.toFixed(1))} giây!`,'aegis');}
           updateHUD(); return;
         }
@@ -4574,21 +4626,22 @@
         }
 
         let remainingDmg = finalIncomingDmg;
-        if(enemy&&enemy.typeKey==='nogitsune'&&this.nogitsuneSoulShieldOwner===enemy&&(this.nogitsuneSoulShield||0)>0){
+        let shieldDamageCredited=0;
+        if(enemy&&enemy.typeKey==='nogitsune'&&this.nogitsuneSoulShieldOwner===enemy&&(this.nogitsuneSoulShield||0)>0&&!bypassShield){
           const absorbed=Math.min(this.nogitsuneSoulShield,remainingDmg);
           this.nogitsuneSoulShield=Math.max(0,this.nogitsuneSoulShield-absorbed);
-          remainingDmg-=absorbed;enemy.nogitsuneDamageDealt=(enemy.nogitsuneDamageDealt||0)+absorbed;
-          if(this.nogitsuneSoulShield<=0){this.nogitsuneSoulShield=0;this.nogitsuneSoulShieldOwner=null;createShockwave(this.x,this.y,54,'#d45a3d',3);createParticles(this.x,this.y,'#ff9a55',18,1.25);createFloatingText(this.x,this.y-this.radius-18,'LÁ CHẮN LINH HỒN TAN VỠ','#ff9b67');if(addNogitsuneCharm(enemy,this,'Soul Shield')){updateHUD();return;}}
-          if(remainingDmg<=0){updateHUD();return;}
+          remainingDmg-=absorbed;shieldDamageCredited+=absorbed;
+          if(this.nogitsuneSoulShield<=0){this.nogitsuneSoulShield=0;this.nogitsuneSoulShieldOwner=null;createShockwave(this.x,this.y,54,'#d45a3d',3);createParticles(this.x,this.y,'#ff9a55',18,1.25);createFloatingText(this.x,this.y-this.radius-18,'LÁ CHẮN LINH HỒN TAN VỠ','#ff9b67');if(addNogitsuneCharm(enemy,this,'Soul Shield')){recordRuneDamage(enemy,shieldDamageCredited);triggerMagicFirstEcho(enemy,shieldDamageCredited,source);updateHUD();return;}}
+          if(remainingDmg<=0){if(enemy){recordRuneDamage(enemy,shieldDamageCredited);triggerMagicFirstEcho(enemy,shieldDamageCredited,source);}updateHUD();return;}
         }
         if((this.hakumenMoonShield||0)>0&&!bypassShield&&!(this.wardenSuppressTimer>0)){
-          const absorbed=Math.min(this.hakumenMoonShield,remainingDmg);this.hakumenMoonShield=Math.max(0,this.hakumenMoonShield-absorbed);remainingDmg-=absorbed;
+          const absorbed=Math.min(this.hakumenMoonShield,remainingDmg);this.hakumenMoonShield=Math.max(0,this.hakumenMoonShield-absorbed);remainingDmg-=absorbed;shieldDamageCredited+=absorbed;
           if(absorbed>0){createParticles(this.x,this.y,'#c8efff',5,.75);if(this.hakumenMoonShield<=0){createShockwave(this.x,this.y,this.radius*2,'#c8efff',2.5);createFloatingText(this.x,this.y-this.radius-12,'NGUYỆT THUẪN VỠ','#d9f5ff');}}
         }
         if (this.shield > 0 && !bypassShield && !(this.wardenSuppressTimer>0)) {
           const absorbed = Math.min(this.shield, remainingDmg);
           this.shield -= absorbed;
-          remainingDmg -= absorbed;
+          remainingDmg -= absorbed;shieldDamageCredited+=absorbed;
           // Với Ronin, sát thương tiêu hao khiên tạm trước; khiên vĩnh viễn không bị trừ nhầm khi hết 3 giây.
           if (this.typeKey === 'ronin') {
             this.roninTempShield = Math.max(0, this.roninTempShield - absorbed);
@@ -4610,6 +4663,7 @@
           if(used<40){this.runeErosionStacks[erosionKey]=used+1;this.maxHp=Math.max(1,this.maxHp-1);this.hp=Math.min(this.hp,this.maxHp);}
         }
         if (remainingDmg > 0 && this.typeKey==='pyke') {
+          this._pykeGrayBefore=this.pykeGrayHp||0;
           const ratio=this.hp<SKILL_CONFIG.pyke.lowHpThreshold?SKILL_CONFIG.pyke.lowHpGrayRatio:SKILL_CONFIG.pyke.grayRatio;
           const proposedGray=remainingDmg*ratio,realDmg=remainingDmg-proposedGray,oldHp=this.hp;
           this.hp=Math.max(0,this.hp-realDmg);actualHpLoss=oldHp-this.hp;
@@ -4623,7 +4677,8 @@
           this.hp = Math.max(0, this.hp - remainingDmg);
           actualHpLoss = oldHp - this.hp;
         }
-        if(actualHpLoss>0&&enemy){if(enemy.typeKey==='nogitsune')enemy.nogitsuneDamageDealt=(enemy.nogitsuneDamageDealt||0)+actualHpLoss;runeAfterDamage(enemy,this,actualHpLoss,source);if(frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(enemy.id,(ledger.get(enemy.id)||0)+actualHpLoss);}}
+        const pykeGrayAdded=this.typeKey==='pyke'?Math.max(0,(this.pykeGrayHp||0)-(this._pykeGrayBefore||0)):0;
+        if(enemy&&enemy.team!==this.team){const dealtForCredit=shieldDamageCredited+actualHpLoss+pykeGrayAdded;if(dealtForCredit>0){recordRuneDamage(enemy,dealtForCredit);triggerMagicFirstEcho(enemy,dealtForCredit,source);}if(actualHpLoss>0){runeAfterDamage(enemy,this,actualHpLoss,source);if(frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(enemy.id,(ledger.get(enemy.id)||0)+actualHpLoss);}}}
         const activeSharedDeath=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(this.team===l.teamA||this.team===l.teamB));
         if(this.hp<=0&&activeSharedDeath&&!this.dragonAbsoluteExecuted&&!this.nogitsuneExecutionActive){
           this.hp=1;
@@ -4635,6 +4690,11 @@
             createParticles(this.x,this.y,'#26171b',10,.7);
           }
           updateHUD();return;
+        }
+        if(this.hp<=0&&!this.sharedDeathGravestone&&!this.dragonAbsoluteExecuted&&!this.nogitsuneExecutionActive&&getRune(this.side)?.name==='Phoenix Debt'&&!this.runeMagicPhoenixUsed){
+          this.runeMagicPhoenixUsed=true;this.hp=Math.min(this.maxHp,Math.max(1,(this.runeMagicDamageDealt||0)*.20));
+          createShockwave(this.x,this.y,125,'#c084fc',6);createParticles(this.x,this.y,'#d8b4fe',48,2.0);createFloatingText(this.x,this.y-this.radius-24,`PHOENIX DEBT · HỒI SINH ${this.hp.toFixed(1)} HP`,'#e9d5ff');
+          logMessage(`✧ ${this.name} kích hoạt Phoenix Debt và hồi sinh với ${this.hp.toFixed(1)} HP!`,'magic');updateHUD();return;
         }
         if(actualHpLoss>0&&(this.typeKey==='warriorvessel'||this.typeKey==='seraphvessel')&&!this.vesselAwakened){
           this.vesselSpeedStacks.push({timer:SKILL_CONFIG.warriorvessel.humanSpeedDuration});this.vesselHitFlash=.24;
@@ -5579,7 +5639,7 @@
       const cfg=SKILL_CONFIG.qi;
       for(let i=qiProjectiles.length-1;i>=0;i--){const p=qiProjectiles[i];p.x+=p.vx;p.y+=p.vy;p.life-=FIXED_STEP_SECONDS;const owner=p.owner;
         ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx)+globalTick*.12);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(9,15,22,.72)';ctx.beginPath();ctx.ellipse(1,5,p.radius*1.03,p.radius*.52,0,0,Math.PI*2);ctx.fill();const metal=ctx.createLinearGradient(-p.radius,-p.radius*.5,p.radius,p.radius*.5);metal.addColorStop(0,'#526477');metal.addColorStop(.28,'#f1f5f9');metal.addColorStop(.55,'#8294a7');metal.addColorStop(.82,'#e2e8f0');metal.addColorStop(1,'#39495b');ctx.strokeStyle=metal;ctx.lineWidth=5;ctx.shadowColor=['#ff783d','#8beaff','#c7a27a'][p.element];ctx.shadowBlur=9;ctx.beginPath();ctx.ellipse(0,0,p.radius,p.radius*.48,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(0,-1,p.radius*.78,p.radius*.34,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-        const hit=getOpponents(owner).find(e=>!p.hit&&Math.hypot(e.x-p.x,e.y-p.y)<=e.radius+p.radius*.45);if(hit){p.hit=true;hit.takeDamage(cfg.ringDamage,'Qi • Vòng Nguyên Tố',false,owner);if(p.element===0){hit.qiBurnTimer=Math.max(hit.qiBurnTimer||0,cfg.burnDuration);hit.qiBurnTick=0;}else if(p.element===1){hit.takeDamage(1,'Qi • Băng',false,owner);owner.qiWallDashPending=true;owner.qiWallDashTimer=0; }else{hit.applyStun(1.5,owner);hit.shield=0;hit.shieldTimer=0;hit.aegisBarrier=0;hit.aegisBarrierTimer=0;hit.roninTempShield=0;hit.roninPermanentShield=0;hit.dragonTempShield=0;hit.dragonPermanentShield=0;hit.bloomReviveShield=0;for(const k of ['burnStacks','viperPoisonStacks','oceanicMarks','blessingMarks','soundHasteStacks','roninStacks','bloomStacks','pistoleerBleedStacks'])if(hit[k])hit[k]=0;hit.burnTimer=0;hit.viperPoisonTimer=0;hit.slowTimer=0;hit.slowFactor=1;hit.blessingMarks=0;}
+        const hit=getOpponents(owner).find(e=>!p.hit&&Math.hypot(e.x-p.x,e.y-p.y)<=e.radius+p.radius*.45);if(hit){p.hit=true;hit.takeDamage(cfg.ringDamage,'Qi • Vòng Nguyên Tố',false,owner);if(p.element===0){hit.qiBurnTimer=Math.max(hit.qiBurnTimer||0,cfg.burnDuration);hit.qiBurnTick=0;}else if(p.element===1){hit.takeDamage(1,'Qi • Băng',false,owner);owner.qiWallDashPending=true;owner.qiWallDashTimer=0; }else{hit.applyStun(1.5,owner);hit.shield=0;hit.shieldTimer=0;hit.aegisBarrier=0;hit.aegisBarrierTimer=0;if(hit.kittyScratchMarks&&Object.keys(hit.kittyScratchMarks).length)hit.removeKittyScratch(hit);hit.roninTempShield=0;hit.roninPermanentShield=0;hit.dragonTempShield=0;hit.dragonPermanentShield=0;hit.bloomReviveShield=0;for(const k of ['burnStacks','viperPoisonStacks','oceanicMarks','blessingMarks','soundHasteStacks','roninStacks','bloomStacks','pistoleerBleedStacks'])if(hit[k])hit[k]=0;hit.burnTimer=0;hit.viperPoisonTimer=0;hit.slowTimer=0;hit.slowFactor=1;hit.blessingMarks=0;}
           owner.qiUltStacks=(owner.qiUltStacks||0)+1;createFloatingText(hit.x,hit.y-hit.radius-20,['🔥 LỬA','❄ BĂNG','⛰ ĐẤT'][p.element],'#ffe2ae');if(owner.qiUltStacks>=cfg.ultStacks){owner.qiUltStacks=0;owner.qiUltDash={angle:Math.atan2(hit.y-owner.y,hit.x-owner.x)};logMessage('🌀 Qi kích hoạt CUỒNG PHONG!','qi');}}
         if(p.life<=0||p.hit||p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)qiProjectiles.splice(i,1);
       }
@@ -7040,12 +7100,12 @@
       normal:'Không có nội tại. Ball cơ bản được tạo riêng để thử nghiệm, kiểm tra va chạm và cân bằng thông số.',
       pistoleer:'Mỗi 3 giây bắn 12 viên đạn trong 2 giây, xen kẽ hai hàng súng. Mỗi viên gây 2 sát thương, đặt 1 tầng Xuất Huyết trong 12 giây và cộng dồn làm chậm mục tiêu: 10%, 20%, tối đa 25%. Đủ 12 tầng Xuất Huyết sẽ tiêu thụ toàn bộ tầng để gây 25 sát thương bỏ qua khiên. Mỗi viên trúng đích tích 1 tầng Sĩ Gái; đủ 10 tầng lập tức kích hoạt Ulti: lướt 4 đường kính về phía địch gần nhất, rồi xả 12 nhịp đạn trong 3 giây, mỗi nhịp gây 1,5 sát thương trong vùng 4,85 đường kính và làm chậm bản thân cùng địch 75%. Sau Ulti, chờ 0,75 giây mới bắn loạt tiếp theo.',
       warden:'Khai trận: Warden và đồng minh nhận Bất Tử + Miễn Khống Chế trong 2,25 giây. Sau 3 giây, phóng Xích Linh Hỏa có lưỡi liềm. Móc trúng gây 10 sát thương xuyên khiên, Đàn Áp 1,75 giây (mọi sát thương bỏ qua khiên, không nhận khiên mới) và Choáng 1,25 giây. Sau 1 giây, Warden lao theo xích; khi chạm địch gây 10 sát thương, đặt Án Tử 3,5 giây và đổi chỗ với một đồng minh còn sống. Án Tử không thể xóa/cộng dồn/trượt bởi Độc Chướng; đòn sát thương kế tiếp cộng thêm 25% HP đã mất của mục tiêu. Xích hụt hoặc cú lao bị ngắt sẽ thu hồi và cấp 5 khiên trong 2 giây.',
-      kitty:'HP 110 · Va chạm 0 · Tốc độ 1,15×. Khi kẻ địch vào phạm vi 3,75 đường kính Ball, Kitty nhận 5 Khiên Vĩnh Viễn, tăng 100% tốc độ trong 3 giây và tự hướng về mục tiêu. Mỗi mục tiêu có hồi chiêu riêng 1,5 giây. Khi Lao Vào trúng mục tiêu, Kitty kết thúc tăng tốc, gây 3 sát thương và Choáng 2 giây, đồng thời cộng 1 tầng Mèo Cào vĩnh viễn (tối đa 999 tầng trên mỗi mục tiêu). Dạng 1: sau khi cộng tầng, Kitty nhận 3 Khiên Vĩnh Viễn cho mỗi tầng Mèo Cào trên mục tiêu. Dạng 2: gây thêm 3 sát thương cho mỗi tầng Mèo Cào đã có trên mục tiêu trước cú Lao Vào đó. Sau va chạm Kitty bật ngược hướng di chuyển để tách khỏi địch. Dấu chân mèo xuất hiện cả khi đi bình thường; lúc trúng địch có dấu chân viền hồng phóng to rồi tan.',
+      kitty:'HP 110 · Va chạm 0 · Tốc độ 1,15×. Khi kẻ địch vào phạm vi 3,75 đường kính Ball, Kitty nhận 5 Khiên Vĩnh Viễn, tăng 100% tốc độ trong 3 giây và tự hướng về mục tiêu. Mỗi mục tiêu có hồi chiêu riêng 1,5 giây. Khi Lao Vào trúng mục tiêu, Kitty kết thúc tăng tốc, gây 3 sát thương và Choáng 2 giây, đồng thời cộng 1 tầng Mèo Cào (tối đa 16 tầng tổng trên mỗi mục tiêu). Mỗi lần hiệu ứng xóa Mèo Cào chỉ loại bỏ 50% số tầng hiện tại, làm tròn lên. Dạng 1: sau khi cộng tầng, Kitty nhận 3 Khiên Vĩnh Viễn cho mỗi tầng Mèo Cào trên mục tiêu. Dạng 2: gây thêm 3 sát thương cho mỗi tầng Mèo Cào đã có trên mục tiêu trước cú Lao Vào đó. Sau va chạm Kitty bật ngược hướng di chuyển để tách khỏi địch. Dấu chân mèo xuất hiện cả khi đi bình thường; lúc trúng địch có dấu chân viền hồng phóng to rồi tan.',
       qi:'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.',
       warriorvessel:'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.',
       seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 1,5 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
       hakumen:'HP 100, sát thương va chạm 2, tốc độ 1,2×. Mỗi giây nhận 1 Nguyệt Thuẫn; mỗi 3 giây có thể hiến 3 HP (không thể tự hiến nếu HP còn 20 trở xuống) để nhận 3 Nguyệt Thuẫn. Hồi HP và khiên vĩnh viễn nhận được chuyển thành Nguyệt Thuẫn sau 0,25 giây; Nguyệt Thuẫn vĩnh viễn tối đa 500 và hấp thụ trước khiên thường. Khi có Nguyệt Thuẫn, Hakumen miễn khống chế và bất động. Mỗi 4,75 giây tiêu hao 50% Nguyệt Thuẫn để giáng Nguyệt Quang trong bán kính 5 đường kính Ball, gây 5 + 150% lượng khiên tiêu hao; hồi 5 Nguyệt Thuẫn cộng sát thương thực tế gây ra. Kẻ địch trúng chiêu nhận Trăng Non 5,5 giây; 75% HP hồi phục của chúng được chia thành Nguyệt Thuẫn cho Hakumen sau 0,25 giây.',
-      nogitsune:'HP 99, sát thương va chạm 9, tốc độ 0,99×. Mỗi khi kẻ địch xuống dưới 50% HP, Nogitsune nhận 1 tầng Mị Hoặc theo tên Ball và đặt Lá Chắn Linh Hồn vĩnh viễn bằng HP hiện tại của mục tiêu. Lá Chắn Linh Hồn chỉ chặn sát thương từ chính Nogitsune; sát thương của Nogitsune ưu tiên phá lớp chắn này. Khi lớp chắn vỡ, nhận thêm 1 tầng Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tiêu hao chúng để tung Sát Khí: kết liễu chắc chắn mục tiêu, bỏ qua bất tử/miễn sát thương nhưng vẫn cho phép nội tại hồi sinh; sóng Sát Khí gây 5 sát thương lên các địch khác trúng phải. Mỗi 2,5 giây triệu hồi 3 Ngọn Lửa Hồ Ly, quay quanh Nogitsune 1 giây rồi bay tới mục tiêu có Lá Chắn Linh Hồn thấp nhất (nếu chưa có thì chọn địch ít HP nhất), tốc độ 1,5×, mỗi ngọn gây 2 sát thương và hồi Nogitsune 2 HP khi trúng. Mỗi 1 HP sát thương Nogitsune gây ra giảm chu kỳ kế tiếp 0,015 giây, tối thiểu 0,35 giây.',
+      nogitsune:'HP 99, sát thương va chạm 9, tốc độ 0,99×. Chỉ lần đầu mỗi mục tiêu xuống dưới 50% HP, Nogitsune nhận 1 tầng Mị Hoặc theo tên Ball và đặt Lá Chắn Linh Hồn vĩnh viễn bằng HP hiện tại của mục tiêu; hồi lên trên 50% rồi tụt xuống lần nữa không nhận thêm Mị Hoặc từ ngưỡng HP. Lá Chắn Linh Hồn chỉ chặn sát thương từ chính Nogitsune; sát thương của Nogitsune ưu tiên phá lớp chắn này. Khi lớp chắn vỡ, nhận thêm 1 tầng Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tiêu hao chúng để tung Sát Khí: kết liễu chắc chắn mục tiêu, bỏ qua bất tử/miễn sát thương nhưng vẫn cho phép nội tại hồi sinh; sóng Sát Khí gây 5 sát thương lên các địch khác trúng phải. Mỗi 2,5 giây triệu hồi 3 Ngọn Lửa Hồ Ly, quay quanh Nogitsune 1 giây rồi bay tới mục tiêu có Lá Chắn Linh Hồn thấp nhất (nếu chưa có thì chọn địch ít HP nhất), tốc độ 1,5×, mỗi ngọn gây 2 sát thương và hồi Nogitsune 2 HP khi trúng. Mỗi 1 sát thương Nogitsune gây ra (kể cả sát thương bị mọi loại lá chắn hấp thụ) giảm chu kỳ kế tiếp 0,02 giây, tối thiểu 0,35 giây.',
       pyke:'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
     };
 
@@ -7349,8 +7409,8 @@
       for(const target of balls){
         if(!target||target.hp<=0||target.isDead)continue;
         target.nogitsuneThresholdSeen=target.nogitsuneThresholdSeen||{};
-        if(target.hp>=target.maxHp*SKILL_CONFIG.nogitsune.charmThreshold){target.nogitsuneThresholdSeen.half=false;continue;}
         if(target.nogitsuneThresholdSeen.half)continue;
+        if(target.hp>=target.maxHp*SKILL_CONFIG.nogitsune.charmThreshold)continue;
         target.nogitsuneThresholdSeen.half=true;
         const owners=balls.filter(b=>b&&b.typeKey==='nogitsune'&&b.team!==target.team&&b.hp>0&&!b.isDead);
         for(const owner of owners){
@@ -7507,6 +7567,16 @@
       // Blit nền đã cache; không ảnh hưởng vật lý hay bất kỳ lớp hiệu ứng động nào.
       ctx.drawImage(arenaBackground, 0, 0);
       drawEnvironmentEffects();
+      // Vùng thiêu đốt của Magic Rune: vòng lửa chuyển động bám dưới chân mục tiêu bị khống chế.
+      magicRuneBurnZones.forEach(zone=>{
+        const pulse=.92+.08*Math.sin(globalTick*.22),r=zone.radius*pulse,fade=Math.max(0,Math.min(1,zone.timer/0.7));
+        ctx.save();ctx.globalAlpha=.42*fade;
+        const g=ctx.createRadialGradient(zone.x,zone.y,2,zone.x,zone.y,r);g.addColorStop(0,'rgba(251,146,60,.20)');g.addColorStop(.62,'rgba(234,88,12,.16)');g.addColorStop(1,'rgba(127,29,29,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(zone.x,zone.y,r,0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=.72*fade;ctx.strokeStyle='rgba(251,146,60,.85)';ctx.lineWidth=2;ctx.setLineDash([7,6]);ctx.lineDashOffset=-globalTick*1.2;ctx.beginPath();ctx.arc(zone.x,zone.y,r*.94,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+        for(let k=0;k<8;k++){const a=globalTick*.035+k*Math.PI/4,rr=r*(.72+.12*Math.sin(globalTick*.12+k));ctx.fillStyle=k%2?'#fb923c':'#fde68a';ctx.globalAlpha=.55*fade;ctx.beginPath();ctx.arc(zone.x+Math.cos(a)*rr,zone.y+Math.sin(a)*rr,2.2,0,Math.PI*2);ctx.fill();}
+        ctx.restore();
+      });
 
       // Vẽ Vùng Kiếm Hồn & Dây Liên Kết Phát Quang của Shen Ball
       getAllBalls().forEach(ball => {
