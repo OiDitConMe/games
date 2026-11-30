@@ -1800,7 +1800,7 @@
       wrath:{role:'Đấu Sĩ',desc:'Tích Nộ theo thời gian, va chạm và sát thương; xoay rìu nặng 360° để gây sát thương, giảm hồi phục, tự hồi máu và bước vào Hóa Thần định kỳ.'},
       warden:{role:'Hỗ Trợ',desc:'Bảo hộ đồng minh lúc khai trận, phóng xích lưỡi liềm linh hỏa để Đàn Áp và Choáng, sau đó lao theo xích, hoán đổi vị trí đồng minh và đặt Án Tử.'},
       qi:{role:'Sát Thủ',desc:'Tận dụng va chạm tường để tăng tốc, lướt xuyên mục tiêu và ném Luân Nguyên Tố ngẫu nhiên; tích đủ bốn lần trúng đòn để tung Cuồng Phong.'},
-      kitty:{role:'Sát Thủ',desc:'Kitty đánh hơi mục tiêu trong tầm 4 đường kính Ball, nhận 5 Khiên Vĩnh Viễn và tăng 100% tốc độ trong 3 giây để lao tới. Va chạm tung Mèo Cào gây 3 sát thương và Choáng 2 giây; dấu Mèo Cào tồn tại vĩnh viễn trên từng kẻ địch. Dạng 1 nhận thêm 3 Khiên Vĩnh Viễn ở mỗi lần lao trúng mục tiêu đã có dấu; Dạng 2 tích thêm 3 sát thương cho đòn Mèo Cào kế tiếp.'},
+      kitty:{role:'Sát Thủ',desc:'Kitty phát hiện kẻ địch trong tầm 3,75 đường kính Ball, nhận 5 Khiên Vĩnh Viễn và tăng 100% tốc độ trong 3 giây để Lao Vào. Khi trúng địch, Kitty gây 3 sát thương, Choáng 2 giây và đặt 1 tầng Mèo Cào vĩnh viễn (tối đa 999 tầng trên mỗi mục tiêu). Dạng 1: sau mỗi lần Lao Vào trúng, Kitty nhận 3 Khiên Vĩnh Viễn cho mỗi tầng Mèo Cào trên mục tiêu. Dạng 2: mỗi tầng Mèo Cào đã có trên mục tiêu tăng 3 sát thương cho cú Lao Vào trúng tiếp theo.'},
       warriorvessel:{role:'Đấu Sĩ',desc:'Vật chủ chiến binh: thức tỉnh thành Indweller, dùng Death Spear kích hoạt Shared Death và áp đặt Last Funeral.'},
       seraphvessel:{role:'Hỗ Trợ',desc:'Vật chủ thiên sứ: thanh tẩy trạng thái toàn đội, áp đặt Divine Pressure và bắn Divine Nails đẩy đối thủ vào tường.'},
       hakumen:{role:'Đấu Sĩ',desc:'Nguyệt Thuẫn vĩnh viễn lấp lánh như pha lê, ưu tiên chặn sát thương và bảo vệ Hakumen khỏi khống chế. Triệu hồi Nguyệt Quang rực rỡ, để lại Trăng Non trên kẻ địch.'},
@@ -2186,6 +2186,25 @@
         (ball.kittyPawPrints||[]).forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.globalAlpha=Math.min(.42,p.life*.72);ctx.fillStyle='#e4c5a6';ctx.shadowColor='#c99b72';ctx.shadowBlur=5;ctx.beginPath();ctx.ellipse(0,2,3.1,4.1,0,0,Math.PI*2);ctx.fill();for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(-3.2+k*3.2,-3.2-(k===1?1:0),1.5,0,Math.PI*2);ctx.fill();}ctx.restore();});
         if(ball.kittySlashTimer>0){const q=ball.kittySlashTimer/.28;ctx.translate(x,y);ctx.rotate(ball.kittySlashAngle||0);ctx.lineCap='round';for(let i=-1;i<=1;i++){ctx.globalAlpha=q*.9;ctx.strokeStyle=i===0?'#fff1df':'#d6a77d';ctx.shadowColor='#e9c49e';ctx.shadowBlur=15;ctx.lineWidth=i===0?2.7:1.7;ctx.beginPath();ctx.moveTo(r*.15,-r*(.95+i*.23));ctx.lineTo(r*2.05,r*(.65+i*.25));ctx.stroke();}}
         ctx.restore();
+      }
+      // Dấu chân viền hồng nổi lên rồi tan khi Kitty vừa Lao Vào trúng mục tiêu.
+      if(ball.kittyPawBurstEffects&&ball.kittyPawBurstEffects.length){
+        ball.kittyPawBurstEffects=ball.kittyPawBurstEffects.filter(e=>globalTick-e.startTick<e.duration);
+        ball.kittyPawBurstEffects.forEach(e=>{
+          const q=Math.max(0,Math.min(1,(globalTick-e.startTick)/e.duration));
+          const ease=1-Math.pow(1-q,2),rr=ball.radius*(1.18+ease*.48),alpha=(1-q)*.9;
+          ctx.save();ctx.translate(ball.x,ball.y);ctx.scale(rr/ball.radius,rr/ball.radius);
+          ctx.globalAlpha=alpha;ctx.strokeStyle='#ffb9d8';ctx.shadowColor='#ff8fc4';ctx.shadowBlur=13;ctx.lineWidth=1.8/(rr/ball.radius);
+          // Đệm chân lớn và bốn ngón chân: chỉ vẽ đường viền, không tô đặc.
+          ctx.beginPath();ctx.ellipse(0,ball.radius*.19,ball.radius*.43,ball.radius*.32,-.08,0,Math.PI*2);ctx.stroke();
+          [[-.34,-.25],[-.12,-.43],[.14,-.43],[.36,-.23]].forEach(([px,py],i)=>{ctx.beginPath();ctx.ellipse(px*ball.radius,py*ball.radius,ball.radius*(i===1||i===2?.13:.12),ball.radius*.17,-.18+(i-1.5)*.08,0,Math.PI*2);ctx.stroke();});
+          ctx.restore();
+        });
+      }
+      // Biểu tượng và số tầng Mèo Cào luôn hiển thị trên mục tiêu đã bị đánh dấu.
+      if(ball.kittyScratchMarks){
+        const stacks=Object.values(ball.kittyScratchMarks).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
+        if(stacks>0){ctx.save();ctx.translate(x,y-r-13);ctx.globalAlpha=.92;ctx.strokeStyle='#ffb9d8';ctx.fillStyle='#ffe0ec';ctx.shadowColor='#ff8fc4';ctx.shadowBlur=7;ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(0,0,5.2,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(-3.4,-4.2,1.7,0,Math.PI*2);ctx.arc(0,-5.2,1.7,0,Math.PI*2);ctx.arc(3.4,-4.2,1.7,0,Math.PI*2);ctx.stroke();ctx.font='bold 9px Inter,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`×${stacks}`,8,0);ctx.restore();}
       }
       if(ball.typeKey==='hakumen'&&(ball.hakumenMoonShield||0)>0){
         const pulse=.55+.45*Math.sin(t*.18),fill=ctx.createRadialGradient(x-r*.22,y-r*.32,1,x,y,r*2.15);
@@ -2772,7 +2791,7 @@
 
         this.wardenGuardTimer=0; this.wardenFirstCastTimer=SKILL_CONFIG.warden.firstCastDelay; this.wardenHookCooldown=0; this.wardenHook=null; this.wardenTetherTimer=0; this.wardenDash=null; this.wardenDashLastVx=0; this.wardenSuppressTimer=0; this.wardenShieldLockValue=0; this.wardenAegisLockValue=0;
         this.qiSpeedStacks=0; this.qiSpeedTimer=0; this.qiWallDashTimer=0; this.qiWallDashPending=false; this.qiRing=null; this.qiUltStacks=0; this.qiUltDash=null; this.qiWind=null; this.qiBurnTimer=0; this.qiBurnTick=0;
-        this.kittyForm=kittyFormChoice;this.kittyHasteTimer=0;this.kittyDashTarget=null;this.kittyEnemyCooldowns={};this.kittyScratchMarks={};this.kittyNextClawBonus={};this.kittyPawPrints=[];this.kittyTrail=[];this.kittyPawTimer=0;this.kittySlashTimer=0;this.kittySlashAngle=0;
+        this.kittyForm=kittyFormChoice;this.kittyHasteTimer=0;this.kittyDashTarget=null;this.kittyEnemyCooldowns={};this.kittyScratchMarks={};this.kittyPawPrints=[];this.kittyTrail=[];this.kittyPawTimer=0;this.kittySlashTimer=0;this.kittySlashAngle=0;this.kittyRecoilTimer=0;
 
         this.poseidonWaveCooldown = 0;
         this.poseidonBurstTimer = 0;
@@ -3135,28 +3154,39 @@
         const dt=FIXED_STEP_SECONDS;
         this.kittyHasteTimer=Math.max(0,(this.kittyHasteTimer||0)-dt);
         this.kittySlashTimer=Math.max(0,(this.kittySlashTimer||0)-dt);
+        this.kittyRecoilTimer=Math.max(0,(this.kittyRecoilTimer||0)-dt);
         this.kittyPawTimer=Math.max(0,(this.kittyPawTimer||0)-dt);
         for(const id of Object.keys(this.kittyEnemyCooldowns||{})){
           this.kittyEnemyCooldowns[id]=Math.max(0,this.kittyEnemyCooldowns[id]-dt);
           if(this.kittyEnemyCooldowns[id]<=0)delete this.kittyEnemyCooldowns[id];
         }
         this.kittyPawPrints=(this.kittyPawPrints||[]).filter(p=>{p.life-=dt;return p.life>0;});
+
+        // Dấu chân xuất hiện cả khi đi bộ bình thường lẫn khi đang lao.
+        const movingAngle=Math.atan2(this.vy||0,this.vx||0);
+        if(this.kittyPawTimer<=0&&Math.hypot(this.vx||0,this.vy||0)>.1){
+          this.kittyPawTimer=.13;
+          this.kittyPawPrints.push({x:this.x-Math.cos(movingAngle)*this.radius*.72,y:this.y-Math.sin(movingAngle)*this.radius*.72,angle:movingAngle+Math.PI,life:.62});
+          if(this.kittyPawPrints.length>18)this.kittyPawPrints.shift();
+        }
+
+        // Sau cú va chạm, giữ hướng bật ngược trong chốc lát để Kitty không ép sát liên tục.
+        if(this.kittyRecoilTimer>0){this.kittyDashTarget=null;this.kittyTrail=[];return;}
         if(this.kittyHasteTimer<=0)this.kittyDashTarget=null;
         if(this.kittyDashTarget&&this.kittyDashTarget.hp>0&&!this.kittyDashTarget.isDead){
           const target=this.kittyDashTarget,angle=Math.atan2(target.y-this.y,target.x-this.x);
           this.vx=Math.cos(angle);this.vy=Math.sin(angle);
           this.kittyTrail.push({x:this.x,y:this.y});if(this.kittyTrail.length>7)this.kittyTrail.shift();
-          if(this.kittyPawTimer<=0){this.kittyPawTimer=.13;this.kittyPawPrints.push({x:this.x-Math.cos(angle)*this.radius*.65,y:this.y-Math.sin(angle)*this.radius*.65,angle:angle+Math.PI,life:.58});if(this.kittyPawPrints.length>12)this.kittyPawPrints.shift();}
           return;
         }
         this.kittyTrail=[];
-        const range=this.radius*8;
+        const range=this.radius*7.5; // 3,75 đường kính Ball.
         const target=getOpponents(this).filter(e=>e&&e.hp>0&&!e.isDead&&Math.hypot(e.x-this.x,e.y-this.y)<=range&&(this.kittyEnemyCooldowns[e.id]||0)<=0).sort((a,b)=>Math.hypot(a.x-this.x,a.y-this.y)-Math.hypot(b.x-this.x,b.y-this.y))[0];
         if(!target)return;
         this.kittyEnemyCooldowns[target.id]=1.5;
         this.kittyDashTarget=target;this.kittyHasteTimer=3;this.shield=(this.shield||0)+5;this.shieldTimer=0;
         const angle=Math.atan2(target.y-this.y,target.x-this.x);this.vx=Math.cos(angle);this.vy=Math.sin(angle);
-        this.kittyPawPrints.push({x:this.x,y:this.y,angle:angle+Math.PI,life:.58});
+        this.kittyTrail.push({x:this.x,y:this.y});
         createShockwave(this.x,this.y,this.radius*2.1,'#d6ad86',2.2);
         createParticles(this.x,this.y,'#e6c6a6',9,.9);
         createFloatingText(this.x,this.y-this.radius-12,'🐾 +5 KHIÊN · TĂNG TỐC','#f0d5b8');
@@ -3164,27 +3194,33 @@
 
       resolveKittyClaw(target) {
         if(!target||target.hp<=0||this.kittyHasteTimer<=0||this.kittyDashTarget!==target)return;
-        this.kittyHasteTimer=0;this.kittyDashTarget=null;this.kittySlashTimer=.28;
-        this.kittySlashAngle=Math.atan2(target.y-this.y,target.x-this.x);
-        const key=String(this.id),marked=!!(target.kittyScratchMarks&&target.kittyScratchMarks[key]);
-        const queued=Math.max(0,this.kittyNextClawBonus[key]||0);
-        const damage=3+queued;
-        this.kittyNextClawBonus[key]=0;
+        const hitAngle=Math.atan2(target.y-this.y,target.x-this.x);
+        // Hủy lao, bật ngược hướng vận tốc ngay tại thời điểm va chạm.
+        this.kittyHasteTimer=0;this.kittyDashTarget=null;this.kittyRecoilTimer=.42;
+        this.vx=-Math.cos(hitAngle);this.vy=-Math.sin(hitAngle);
+        this.kittySlashTimer=.32;this.kittySlashAngle=hitAngle;
+
         if(!target.kittyScratchMarks)target.kittyScratchMarks={};
-        if(!marked){target.kittyScratchMarks[key]=true;createFloatingText(target.x,target.y-target.radius-17,'MÈO CÀO · ĐÃ ĐÁNH DẤU','#f1d5b7');}
-        else if(this.kittyForm==='form1'){
-          this.shield=(this.shield||0)+3;this.shieldTimer=0;
-          createFloatingText(this.x,this.y-this.radius-12,'+3 KHIÊN VĨNH VIỄN','#e9c6a4');
-        }else{
-          this.kittyNextClawBonus[key]=queued+3;
-          createFloatingText(this.x,this.y-this.radius-12,'MÈO CÀO KẾ TIẾP +3','#f1d5b7');
+        const key=String(this.id);
+        const oldStacks=Math.max(0,Math.min(999,Number(target.kittyScratchMarks[key])||0));
+        const newStacks=Math.min(999,oldStacks+1);
+        // Dấu Mèo Cào là dữ liệu vĩnh viễn của mục tiêu, không có thời hạn hay cơ chế xóa.
+        target.kittyScratchMarks[key]=newStacks;
+        const damage=this.kittyForm==='form2'?3+(oldStacks*3):3;
+        if(this.kittyForm==='form1'){
+          const shieldGain=3*newStacks;
+          this.shield=(this.shield||0)+shieldGain;this.shieldTimer=0;
+          createFloatingText(this.x,this.y-this.radius-12,`+${shieldGain} KHIÊN VĨNH VIỄN`,'#e9c6a4');
         }
         target.takeDamage(damage,'Kitty • Mèo Cào',false,this);
         target.stunTimer=Math.max(target.stunTimer||0,2);
         target.drownedTimer=0;
-        createShockwave(target.x,target.y,target.radius*2.2,'#e4c19f',3);
-        createParticles(target.x,target.y,'#d9b18b',17,1.25);
-        createFloatingText(target.x,target.y-target.radius-30,`🐾 MÈO CÀO · -${damage} · CHOÁNG 2s`,'#f3d7b8');
+        if(!target.kittyPawBurstEffects)target.kittyPawBurstEffects=[];
+        target.kittyPawBurstEffects.push({startTick:globalTick,duration:34});
+        if(target.kittyPawBurstEffects.length>5)target.kittyPawBurstEffects.shift();
+        createShockwave(target.x,target.y,target.radius*2.2,'#f3a9c9',3);
+        createParticles(target.x,target.y,'#f4b7d1',22,1.25);
+        createFloatingText(target.x,target.y-target.radius-30,`🐾 MÈO CÀO ${newStacks}/999 · -${damage} · CHOÁNG 2s`,'#f3c5d9');
       }
 
       updateWarden(enemy) {
@@ -7004,7 +7040,7 @@
       normal:'Không có nội tại. Ball cơ bản được tạo riêng để thử nghiệm, kiểm tra va chạm và cân bằng thông số.',
       pistoleer:'Mỗi 3 giây bắn 12 viên đạn trong 2 giây, xen kẽ hai hàng súng. Mỗi viên gây 2 sát thương, đặt 1 tầng Xuất Huyết trong 12 giây và cộng dồn làm chậm mục tiêu: 10%, 20%, tối đa 25%. Đủ 12 tầng Xuất Huyết sẽ tiêu thụ toàn bộ tầng để gây 25 sát thương bỏ qua khiên. Mỗi viên trúng đích tích 1 tầng Sĩ Gái; đủ 10 tầng lập tức kích hoạt Ulti: lướt 4 đường kính về phía địch gần nhất, rồi xả 12 nhịp đạn trong 3 giây, mỗi nhịp gây 1,5 sát thương trong vùng 4,85 đường kính và làm chậm bản thân cùng địch 75%. Sau Ulti, chờ 0,75 giây mới bắn loạt tiếp theo.',
       warden:'Khai trận: Warden và đồng minh nhận Bất Tử + Miễn Khống Chế trong 2,25 giây. Sau 3 giây, phóng Xích Linh Hỏa có lưỡi liềm. Móc trúng gây 10 sát thương xuyên khiên, Đàn Áp 1,75 giây (mọi sát thương bỏ qua khiên, không nhận khiên mới) và Choáng 1,25 giây. Sau 1 giây, Warden lao theo xích; khi chạm địch gây 10 sát thương, đặt Án Tử 3,5 giây và đổi chỗ với một đồng minh còn sống. Án Tử không thể xóa/cộng dồn/trượt bởi Độc Chướng; đòn sát thương kế tiếp cộng thêm 25% HP đã mất của mục tiêu. Xích hụt hoặc cú lao bị ngắt sẽ thu hồi và cấp 5 khiên trong 2 giây.',
-      kitty:'HP 110 · Va chạm 0 · Tốc độ 1,15×. Khi kẻ địch vào phạm vi 4 đường kính Ball, Kitty nhận 5 Khiên Vĩnh Viễn, tăng 100% tốc độ trong 3 giây và tự hướng về mục tiêu. Mỗi mục tiêu có hồi chiêu riêng 1,5 giây. Khi lao trúng mục tiêu, Kitty kết thúc tăng tốc, tung Mèo Cào gây 3 sát thương và Choáng 2 giây. Mỗi Kitty chỉ đặt tối đa 1 dấu Mèo Cào lên mỗi kẻ địch; dấu tồn tại đến hết trận và không thể bị xóa. Dạng 1: mỗi lần lao trúng mục tiêu đã có dấu nhận thêm 3 Khiên Vĩnh Viễn. Dạng 2: mỗi lần lao trúng mục tiêu đã có dấu tích thêm 3 sát thương cho đòn Mèo Cào kế tiếp. Hiệu ứng hình ảnh gồm vệt bóng lướt, dấu chân mèo và ba vết cào sắc gọn màu nâu sữa.',
+      kitty:'HP 110 · Va chạm 0 · Tốc độ 1,15×. Khi kẻ địch vào phạm vi 3,75 đường kính Ball, Kitty nhận 5 Khiên Vĩnh Viễn, tăng 100% tốc độ trong 3 giây và tự hướng về mục tiêu. Mỗi mục tiêu có hồi chiêu riêng 1,5 giây. Khi Lao Vào trúng mục tiêu, Kitty kết thúc tăng tốc, gây 3 sát thương và Choáng 2 giây, đồng thời cộng 1 tầng Mèo Cào vĩnh viễn (tối đa 999 tầng trên mỗi mục tiêu). Dạng 1: sau khi cộng tầng, Kitty nhận 3 Khiên Vĩnh Viễn cho mỗi tầng Mèo Cào trên mục tiêu. Dạng 2: gây thêm 3 sát thương cho mỗi tầng Mèo Cào đã có trên mục tiêu trước cú Lao Vào đó. Sau va chạm Kitty bật ngược hướng di chuyển để tách khỏi địch. Dấu chân mèo xuất hiện cả khi đi bình thường; lúc trúng địch có dấu chân viền hồng phóng to rồi tan.',
       qi:'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.',
       warriorvessel:'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.',
       seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 1,5 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
