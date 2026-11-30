@@ -141,6 +141,12 @@
     .skin-check{color:#8debff !important}
     .notebook-page{background:linear-gradient(135deg,#132943,#0a1a30) !important;border:1px solid #31577e !important;color:#eaf5ff !important;box-shadow:inset 0 0 28px rgba(62,156,203,.08),0 10px 35px rgba(0,0,0,.25)}
     .notebook-rule{background:repeating-linear-gradient(90deg,#426b8e 0 5px,transparent 5px 9px)}
+    .notebook-page,.notebook-page p,.notebook-page small,.notebook-page span{color:#e4f2ff !important}
+    .notebook-page h2,.notebook-page b{color:#f4f9ff !important}
+    .notebook-page .text-amber-700,.notebook-page .text-sky-200{color:#9fe4ff !important}
+    .notebook-page .text-\[\#70563a\]{color:#b9d4ed !important}
+    .notebook-page .bg-\[\#fff7e7\]\/50{background:rgba(17,43,72,.82) !important}
+    .notebook-page .border-\[\#c7ad83\]{border-color:#426b8e !important}
     #winner-overlay{background:radial-gradient(circle at 50% 38%,rgba(12,46,76,.95),rgba(2,8,20,.98) 72%) !important;border:1px solid rgba(141,235,255,.65) !important;box-shadow:inset 0 0 55px rgba(65,184,225,.14)}
     .winner-title{color:#a9efff;text-shadow:0 0 12px rgba(141,235,255,.75),0 0 35px rgba(65,184,225,.42)}
     #stats-modal>section{background:linear-gradient(145deg,#102541,#08172d) !important;border-color:#31577e !important;color:#eaf5ff !important}
@@ -189,6 +195,7 @@
           <div>
             <label class="block text-xs font-semibold text-cyan-400 mb-1">TEAM 1 · BALL A (Bên Trái)</label>
             <select id="p1-select" class="w-full bg-slate-950 border border-cyan-500/30 rounded-lg px-3 py-2 text-sm text-cyan-200 focus:outline-none focus:border-cyan-400">
+              <option value="" selected>— Chọn Ball —</option>
               <option value="fire">🔥 Fire Ball</option>
               <option value="ghost">👻 Ghost Ball</option>
               <option value="assassin">🗡️ Assassin Ball</option>
@@ -203,48 +210,6 @@
               <option value="sound">🔊 Sound Ball</option>
               <option value="angel">👼 Angel Ball</option>
               <option value="wukong">🐵 Wukong Ball</option>
-              <option value="demon">👿 Demon Ball</option>
-              <option value="poseidon" selected>🔱 Poseidon Ball</option>
-              <option value="ronin">🌪️ Ronin Ball</option>
-              <option value="hades">👑 Hades Ball</option>
-              <option value="dragon">🐉 Dragon Ball</option>
-              <option value="viper">🐍 Viper Ball</option>
-              <option value="gamber">🎲 Gamber Ball</option>
-              <option value="moonshot">🌙 Moonshot Ball</option>
-              <option value="aegis">🛡️ Aegis Ball</option>
-              <option value="pyke">🗡️ Pyke Ball</option>
-              <option value="bloom">🌹 Bloom Ball</option>
-              <option value="cosmos">🌌 Cosmos Ball</option>
-              <option value="ruby">💎 Ruby Ball</option>
-              <option value="normal">⚪ Normal Ball</option>
-              <option value="pistoleer">🤠 Pistoleer Ball</option>
-              <option value="warriorvessel">⚔️ Warrior Vessel Ball</option>
-              <option value="seraphvessel">✧ Seraph Vessel Ball</option>
-              <option value="nogitsune">🦊 Nogitsune Ball</option>
-              <option value="hakumen">🌙 Hakumen Ball</option>
-              <option value="wrath">🪓 Wrath Ball</option>
-              <option value="warden">⛓️ Warden Ball</option>
-              <option value="qi">🌀 Qi Ball</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-rose-400 mb-1">TEAM 2 · BALL A (Bên Phải)</label>
-            <select id="p2-select" class="w-full bg-slate-950 border border-rose-500/30 rounded-lg px-3 py-2 text-sm text-rose-200 focus:outline-none focus:border-rose-400">
-              <option value="fire">🔥 Fire Ball</option>
-              <option value="ghost">👻 Ghost Ball</option>
-              <option value="assassin">🗡️ Assassin Ball</option>
-              <option value="bear">🐻 Bear Ball</option>
-              <option value="storm">⚡ Storm Ball</option>
-              <option value="wanderer">⚔️ Wanderer Ball</option>
-              <option value="soul">🔮 Soul Ball</option>
-              <option value="marksman">🎯 Marksman Ball</option>
-              <option value="ninja">🥷 Ninja Ball</option>
-              <option value="reaper">💀 Reaper Ball</option>
-              <option value="shen">⛩️ Shen Ball</option>
-              <option value="sound">🔊 Sound Ball</option>
-              <option value="angel">👼 Angel Ball</option>
-              <option value="wukong" selected>🐵 Wukong Ball</option>
               <option value="demon">👿 Demon Ball</option>
               <option value="poseidon">🔱 Poseidon Ball</option>
               <option value="ronin">🌪️ Ronin Ball</option>
@@ -267,9 +232,62 @@
               <option value="wrath">🪓 Wrath Ball</option>
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
+              <option value="kitty">🐈 Kitty Ball</option>
             </select>
           </div>
 
+          <div>
+            <label class="block text-xs font-semibold text-rose-400 mb-1">TEAM 2 · BALL A (Bên Phải)</label>
+            <select id="p2-select" class="w-full bg-slate-950 border border-rose-500/30 rounded-lg px-3 py-2 text-sm text-rose-200 focus:outline-none focus:border-rose-400">
+              <option value="" selected>— Chọn Ball —</option>
+              <option value="fire">🔥 Fire Ball</option>
+              <option value="ghost">👻 Ghost Ball</option>
+              <option value="assassin">🗡️ Assassin Ball</option>
+              <option value="bear">🐻 Bear Ball</option>
+              <option value="storm">⚡ Storm Ball</option>
+              <option value="wanderer">⚔️ Wanderer Ball</option>
+              <option value="soul">🔮 Soul Ball</option>
+              <option value="marksman">🎯 Marksman Ball</option>
+              <option value="ninja">🥷 Ninja Ball</option>
+              <option value="reaper">💀 Reaper Ball</option>
+              <option value="shen">⛩️ Shen Ball</option>
+              <option value="sound">🔊 Sound Ball</option>
+              <option value="angel">👼 Angel Ball</option>
+              <option value="wukong">🐵 Wukong Ball</option>
+              <option value="demon">👿 Demon Ball</option>
+              <option value="poseidon">🔱 Poseidon Ball</option>
+              <option value="ronin">🌪️ Ronin Ball</option>
+              <option value="hades">👑 Hades Ball</option>
+              <option value="dragon">🐉 Dragon Ball</option>
+              <option value="viper">🐍 Viper Ball</option>
+              <option value="gamber">🎲 Gamber Ball</option>
+              <option value="moonshot">🌙 Moonshot Ball</option>
+              <option value="aegis">🛡️ Aegis Ball</option>
+              <option value="pyke">🗡️ Pyke Ball</option>
+              <option value="bloom">🌹 Bloom Ball</option>
+              <option value="cosmos">🌌 Cosmos Ball</option>
+              <option value="ruby">💎 Ruby Ball</option>
+              <option value="normal">⚪ Normal Ball</option>
+              <option value="pistoleer">🤠 Pistoleer Ball</option>
+              <option value="warriorvessel">⚔️ Warrior Vessel Ball</option>
+              <option value="seraphvessel">✧ Seraph Vessel Ball</option>
+              <option value="nogitsune">🦊 Nogitsune Ball</option>
+              <option value="hakumen">🌙 Hakumen Ball</option>
+              <option value="wrath">🪓 Wrath Ball</option>
+              <option value="warden">⛓️ Warden Ball</option>
+              <option value="qi">🌀 Qi Ball</option>
+              <option value="kitty">🐈 Kitty Ball</option>
+            </select>
+          </div>
+
+          <div id="kitty-form-control" class="hidden rounded-lg border border-[#8b6b4e] bg-[#241a15] p-2">
+            <label for="kitty-form-select" class="block text-[10px] font-black tracking-widest text-[#f0d7b8] mb-1">🐾 KITTY · CHỌN DẠNG TRƯỚC TRẬN</label>
+            <select id="kitty-form-select" class="w-full bg-slate-950 border border-amber-500/30 rounded-lg px-3 py-2 text-xs text-amber-100">
+              <option value="form1">Dạng 1 · Mèo Hộ Mệnh — tích Khiên Vĩnh Viễn</option>
+              <option value="form2">Dạng 2 · Mèo Săn Mồi — cường hóa Mèo Cào</option>
+            </select>
+            <p class="text-[10px] text-[#cbb69e] mt-1">Một Kitty duy nhất; dạng được chọn áp dụng khi vào trận.</p>
+          </div>
 
           <!-- Rune picker: nhấn trực tiếp vào ô Ball để chọn Rune cho Ball đó. -->
           <div id="rune-loadout" class="border-t border-amber-500/20 pt-3 space-y-2">
@@ -287,7 +305,7 @@
           <button id="btn-start" class="w-full mt-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-2.5 px-4 rounded-lg font-orbitron tracking-wider text-sm shadow-lg shadow-cyan-500/20 transition-all active:scale-95">
             ▶ BẮT ĐẦU ĐẤU
           </button>
-          <div class="grid grid-cols-[1fr_auto] gap-2 mt-2"><button id="btn-music" class="arena-btn" type="button">♫ NHẠC NỀN: TẮT</button><input id="music-volume" aria-label="Âm lượng nhạc" type="range" min="0" max="0.5" step="0.01" value="0.22" class="w-20 accent-amber-400"></div>
+          <div class="grid grid-cols-[1fr_auto] gap-2 mt-2"><button id="btn-music" class="arena-btn" type="button">♫ NHẠC NỀN: TẮT</button><input id="music-volume" aria-label="Âm lượng nhạc" type="range" min="0" max="1" step="0.01" value="0.62" class="w-20 accent-amber-400"></div><select id="music-track" aria-label="Chọn nhạc lofi piano" class="w-full mt-2 bg-slate-950 border border-sky-500/30 rounded-lg px-3 py-2 text-xs text-sky-100"><option value="0">🎹 Lofi Piano Ver. 1 · Morning Calm</option><option value="1">🌧️ Lofi Piano Ver. 2 · Rainy Window</option><option value="2">🌙 Lofi Piano Ver. 3 · Midnight Drift</option></select>
           <div class="grid grid-cols-2 gap-2 mt-2">
             <button id="btn-pause" class="arena-btn" type="button">Ⅱ TẠM DỪNG</button>
             <button id="btn-library" class="arena-btn" type="button">✦ THƯ VIỆN</button>
@@ -803,6 +821,7 @@
       },
       warden: { name:'Warden Ball', color:'#a51f25', secondaryColor:'#3d1018', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*.9, contactDmg:1, icon:'⛓️' },
       qi: { name:'Qi Ball', color:'#f28c28', secondaryColor:'#78350f', hp:90, maxHp:90, radius:18, speed:BASE_SPEED*1.25, contactDmg:7, icon:'🌀' },
+      kitty: { name:'Kitty Ball', color:'#b98a62', secondaryColor:'#704b35', hp:110, maxHp:110, radius:18, speed:BASE_SPEED*1.15, contactDmg:0, icon:'🐈' },
       warriorvessel: { name:'Warrior Vessel Ball', color:'#6b7280', secondaryColor:'#111827', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'⚔️' },
       seraphvessel: { name:'Seraph Vessel Ball', color:'#f5e6b8', secondaryColor:'#9b7d3b', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'✧' },
       nogitsune: { name:'Nogitsune Ball', color:'#fffdf5', secondaryColor:'#9b382b', hp:99, maxHp:99, radius:18, speed:BASE_SPEED*.99, contactDmg:9, icon:'🦊' },
@@ -1741,6 +1760,7 @@
     let aimCountdown = 5;
     let aimPointer = null;
     let audioCtx = null, musicTimer = null, musicEnabled = false, musicGain = null;
+    let kittyFormChoice = 'form1';
     let animationFrameId = null;
     let globalTick = 0; // Số bước mô phỏng 1/60 giây đã chạy.
 
@@ -1780,10 +1800,11 @@
       wrath:{role:'Đấu Sĩ',desc:'Tích Nộ theo thời gian, va chạm và sát thương; xoay rìu nặng 360° để gây sát thương, giảm hồi phục, tự hồi máu và bước vào Hóa Thần định kỳ.'},
       warden:{role:'Hỗ Trợ',desc:'Bảo hộ đồng minh lúc khai trận, phóng xích lưỡi liềm linh hỏa để Đàn Áp và Choáng, sau đó lao theo xích, hoán đổi vị trí đồng minh và đặt Án Tử.'},
       qi:{role:'Sát Thủ',desc:'Tận dụng va chạm tường để tăng tốc, lướt xuyên mục tiêu và ném Luân Nguyên Tố ngẫu nhiên; tích đủ bốn lần trúng đòn để tung Cuồng Phong.'},
+      kitty:{role:'Sát Thủ',desc:'Kitty đánh hơi mục tiêu trong tầm 4 đường kính Ball, nhận 5 Khiên Vĩnh Viễn và tăng 100% tốc độ trong 3 giây để lao tới. Va chạm tung Mèo Cào gây 3 sát thương và Choáng 2 giây; dấu Mèo Cào tồn tại vĩnh viễn trên từng kẻ địch. Dạng 1 nhận thêm 3 Khiên Vĩnh Viễn ở mỗi lần lao trúng mục tiêu đã có dấu; Dạng 2 tích thêm 3 sát thương cho đòn Mèo Cào kế tiếp.'},
       warriorvessel:{role:'Đấu Sĩ',desc:'Vật chủ chiến binh: thức tỉnh thành Indweller, dùng Death Spear kích hoạt Shared Death và áp đặt Last Funeral.'},
       seraphvessel:{role:'Hỗ Trợ',desc:'Vật chủ thiên sứ: thanh tẩy trạng thái toàn đội, áp đặt Divine Pressure và bắn Divine Nails đẩy đối thủ vào tường.'},
-      hakumen:{role:'Đỡ Đòn',desc:'Nguyệt Thuẫn vĩnh viễn lấp lánh như pha lê, ưu tiên chặn sát thương và bảo vệ Hakumen khỏi khống chế. Triệu hồi Nguyệt Quang rực rỡ, để lại Trăng Non trên kẻ địch.'},
-      nogitsune:{role:'Đỡ Đòn',desc:'Hào quang trắng lấp lánh phủ ánh đỏ gỉ sét. Khi kẻ địch xuống dưới 50% HP, Nogitsune đặt Lá Chắn Linh Hồn bằng HP còn lại và tích Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tung Sát Khí kết liễu; Ngọn Lửa Hồ Ly tự săn mục tiêu, phá Lá Chắn Linh Hồn, gây sát thương và hồi máu.'}
+      hakumen:{role:'Đấu Sĩ',desc:'Nguyệt Thuẫn vĩnh viễn lấp lánh như pha lê, ưu tiên chặn sát thương và bảo vệ Hakumen khỏi khống chế. Triệu hồi Nguyệt Quang rực rỡ, để lại Trăng Non trên kẻ địch.'},
+      nogitsune:{role:'Xạ Thủ',desc:'Hào quang trắng lấp lánh phủ ánh đỏ gỉ sét. Khi kẻ địch xuống dưới 50% HP, Nogitsune đặt Lá Chắn Linh Hồn bằng HP còn lại và tích Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tung Sát Khí kết liễu; Ngọn Lửa Hồ Ly tự săn mục tiêu, phá Lá Chắn Linh Hồn, gây sát thương và hồi máu.'}
     };
     const BALL_SKINS = [
       {id:'brutal',name:'Bạo Liệt',tag:'Thô bạo • Lực • Tàn bạo',desc:'Vòng gai, vệt năng lượng mạnh và những tia va đập dứt khoát.'},
@@ -1805,17 +1826,26 @@
     const p2Select = document.getElementById('p2-select');
     const p3Select = document.getElementById('p3-select');
     const p4Select = document.getElementById('p4-select');
+    const kittyFormSelect=document.getElementById('kitty-form-select');
+    const kittyFormControl=document.getElementById('kitty-form-control');
     const gameModeSelect = document.getElementById('game-mode');
     const teamExtraSelects = document.getElementById('team-extra-selects');
     const allBallOptions = Array.from(p1Select.options).map(o=>({value:o.value,text:o.textContent}));
     [p3Select,p4Select].forEach(sel=>allBallOptions.forEach(o=>{const op=document.createElement('option');op.value=o.value;op.textContent=o.text;sel.appendChild(op);}));
-    p3Select.value='angel'; p4Select.value='sound';
+    p3Select.value=''; p4Select.value='';
     function isDraftModeSelected(){return gameModeSelect.value==='draft3v3'||gameModeSelect.value==='draft6v6';}
+    function updateKittyFormUi(){
+      const selected=[p1Select.value,p2Select.value,...(gameModeSelect.value==='2v2'?[p3Select.value,p4Select.value]:[])].includes('kitty');
+      kittyFormControl.classList.toggle('hidden',!selected||isDraftModeSelected());
+      kittyFormSelect.disabled=!!(matchStarted&&!gameOver);
+      kittyFormSelect.value=kittyFormChoice;
+    }
     function setDraftModeUi(){
       const draft=isDraftModeSelected();
       p1Select.parentElement.classList.toggle('hidden',draft);p2Select.parentElement.classList.toggle('hidden',draft);
       teamExtraSelects.classList.toggle('hidden',draft||gameModeSelect.value!=='2v2');
       document.getElementById('rune-loadout')?.classList.toggle('hidden',draft);
+      updateKittyFormUi();
     }
     setDraftModeUi();
 
@@ -2150,6 +2180,13 @@
     // Dấu ấn thị giác riêng cho từng chiến binh. Không thay đổi thông số chiến đấu.
     function drawBallSignatureVFX(ball) {
       const x = ball.x, y = ball.y, r = ball.radius, t = globalTick;
+      if(ball.typeKey==='kitty'){
+        ctx.save();ctx.globalCompositeOperation='lighter';
+        const trail=ball.kittyTrail||[];for(let i=0;i<trail.length;i++){const q=trail[i],a=(i+1)/(trail.length+2)*.25;ctx.globalAlpha=a;ctx.fillStyle='#d8b18c';ctx.shadowColor='#c18d62';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(q.x,q.y,r*(.42+i*.035),0,Math.PI*2);ctx.fill();}
+        (ball.kittyPawPrints||[]).forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.globalAlpha=Math.min(.42,p.life*.72);ctx.fillStyle='#e4c5a6';ctx.shadowColor='#c99b72';ctx.shadowBlur=5;ctx.beginPath();ctx.ellipse(0,2,3.1,4.1,0,0,Math.PI*2);ctx.fill();for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(-3.2+k*3.2,-3.2-(k===1?1:0),1.5,0,Math.PI*2);ctx.fill();}ctx.restore();});
+        if(ball.kittySlashTimer>0){const q=ball.kittySlashTimer/.28;ctx.translate(x,y);ctx.rotate(ball.kittySlashAngle||0);ctx.lineCap='round';for(let i=-1;i<=1;i++){ctx.globalAlpha=q*.9;ctx.strokeStyle=i===0?'#fff1df':'#d6a77d';ctx.shadowColor='#e9c49e';ctx.shadowBlur=15;ctx.lineWidth=i===0?2.7:1.7;ctx.beginPath();ctx.moveTo(r*.15,-r*(.95+i*.23));ctx.lineTo(r*2.05,r*(.65+i*.25));ctx.stroke();}}
+        ctx.restore();
+      }
       if(ball.typeKey==='hakumen'&&(ball.hakumenMoonShield||0)>0){
         const pulse=.55+.45*Math.sin(t*.18),fill=ctx.createRadialGradient(x-r*.22,y-r*.32,1,x,y,r*2.15);
         ctx.save();ctx.globalCompositeOperation='lighter';fill.addColorStop(0,'rgba(255,255,255,.34)');fill.addColorStop(.32,`rgba(188,231,255,${.24+.14*pulse})`);fill.addColorStop(.72,`rgba(93,157,226,${.15+.12*Math.min(1,ball.hakumenMoonShield/500)})`);fill.addColorStop(1,'rgba(93,157,226,0)');ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r*2.15,0,Math.PI*2);ctx.fill();
@@ -2735,6 +2772,7 @@
 
         this.wardenGuardTimer=0; this.wardenFirstCastTimer=SKILL_CONFIG.warden.firstCastDelay; this.wardenHookCooldown=0; this.wardenHook=null; this.wardenTetherTimer=0; this.wardenDash=null; this.wardenDashLastVx=0; this.wardenSuppressTimer=0; this.wardenShieldLockValue=0; this.wardenAegisLockValue=0;
         this.qiSpeedStacks=0; this.qiSpeedTimer=0; this.qiWallDashTimer=0; this.qiWallDashPending=false; this.qiRing=null; this.qiUltStacks=0; this.qiUltDash=null; this.qiWind=null; this.qiBurnTimer=0; this.qiBurnTick=0;
+        this.kittyForm=kittyFormChoice;this.kittyHasteTimer=0;this.kittyDashTarget=null;this.kittyEnemyCooldowns={};this.kittyScratchMarks={};this.kittyNextClawBonus={};this.kittyPawPrints=[];this.kittyTrail=[];this.kittyPawTimer=0;this.kittySlashTimer=0;this.kittySlashAngle=0;
 
         this.poseidonWaveCooldown = 0;
         this.poseidonBurstTimer = 0;
@@ -2883,6 +2921,7 @@
         if(this.typeKey==='pyke' && this.isHadesUntargetable()){const q=Math.max(0,Math.min(1,this.pykeSeaElapsed/SKILL_CONFIG.pyke.environmentDuration));speed*=1+(SKILL_CONFIG.pyke.speedStartBonus+(SKILL_CONFIG.pyke.speedEndBonus-SKILL_CONFIG.pyke.speedStartBonus)*q);}
         if(this.soundHasteTimer>0)speed*=1+(this.soundHasteStacks||1)*.1;
         if(this.typeKey==='qi'&&this.qiSpeedStacks>0)speed*=1+SKILL_CONFIG.qi.wallSpeedBonus*this.qiSpeedStacks;
+        if(this.typeKey==='kitty'&&this.kittyHasteTimer>0)speed*=2;
         if(this.pistoleerUltSlowTimer>0)speed*=0.25;else if(this.pistoleerSlowTimer>0)speed*=this.pistoleerSlowFactor||1;
         speed *= this.slowFactor;
         if (this.typeKey === 'reaper' && this.reaperSpeedBoostTimer > 0) speed *= SKILL_CONFIG.reaper.speedBoostMult;
@@ -3061,6 +3100,7 @@
           case 'pyke': break;
           case 'warden': this.updateWarden(enemy); break;
           case 'qi': this.updateQi(enemy); break;
+          case 'kitty': this.updateKitty(enemy); break;
         }
         }
         if(this.typeKey==='warden'&&this.wardenDash)return;
@@ -3089,6 +3129,62 @@
             soundWaves.push({ x: this.x, y: this.y, currentRadius: this.radius, owner: this, hitTarget: false, hueOffset: Math.random() * 360 });
           }
         }
+      }
+
+      updateKitty(enemy) {
+        const dt=FIXED_STEP_SECONDS;
+        this.kittyHasteTimer=Math.max(0,(this.kittyHasteTimer||0)-dt);
+        this.kittySlashTimer=Math.max(0,(this.kittySlashTimer||0)-dt);
+        this.kittyPawTimer=Math.max(0,(this.kittyPawTimer||0)-dt);
+        for(const id of Object.keys(this.kittyEnemyCooldowns||{})){
+          this.kittyEnemyCooldowns[id]=Math.max(0,this.kittyEnemyCooldowns[id]-dt);
+          if(this.kittyEnemyCooldowns[id]<=0)delete this.kittyEnemyCooldowns[id];
+        }
+        this.kittyPawPrints=(this.kittyPawPrints||[]).filter(p=>{p.life-=dt;return p.life>0;});
+        if(this.kittyHasteTimer<=0)this.kittyDashTarget=null;
+        if(this.kittyDashTarget&&this.kittyDashTarget.hp>0&&!this.kittyDashTarget.isDead){
+          const target=this.kittyDashTarget,angle=Math.atan2(target.y-this.y,target.x-this.x);
+          this.vx=Math.cos(angle);this.vy=Math.sin(angle);
+          this.kittyTrail.push({x:this.x,y:this.y});if(this.kittyTrail.length>7)this.kittyTrail.shift();
+          if(this.kittyPawTimer<=0){this.kittyPawTimer=.13;this.kittyPawPrints.push({x:this.x-Math.cos(angle)*this.radius*.65,y:this.y-Math.sin(angle)*this.radius*.65,angle:angle+Math.PI,life:.58});if(this.kittyPawPrints.length>12)this.kittyPawPrints.shift();}
+          return;
+        }
+        this.kittyTrail=[];
+        const range=this.radius*8;
+        const target=getOpponents(this).filter(e=>e&&e.hp>0&&!e.isDead&&Math.hypot(e.x-this.x,e.y-this.y)<=range&&(this.kittyEnemyCooldowns[e.id]||0)<=0).sort((a,b)=>Math.hypot(a.x-this.x,a.y-this.y)-Math.hypot(b.x-this.x,b.y-this.y))[0];
+        if(!target)return;
+        this.kittyEnemyCooldowns[target.id]=1.5;
+        this.kittyDashTarget=target;this.kittyHasteTimer=3;this.shield=(this.shield||0)+5;this.shieldTimer=0;
+        const angle=Math.atan2(target.y-this.y,target.x-this.x);this.vx=Math.cos(angle);this.vy=Math.sin(angle);
+        this.kittyPawPrints.push({x:this.x,y:this.y,angle:angle+Math.PI,life:.58});
+        createShockwave(this.x,this.y,this.radius*2.1,'#d6ad86',2.2);
+        createParticles(this.x,this.y,'#e6c6a6',9,.9);
+        createFloatingText(this.x,this.y-this.radius-12,'🐾 +5 KHIÊN · TĂNG TỐC','#f0d5b8');
+      }
+
+      resolveKittyClaw(target) {
+        if(!target||target.hp<=0||this.kittyHasteTimer<=0||this.kittyDashTarget!==target)return;
+        this.kittyHasteTimer=0;this.kittyDashTarget=null;this.kittySlashTimer=.28;
+        this.kittySlashAngle=Math.atan2(target.y-this.y,target.x-this.x);
+        const key=String(this.id),marked=!!(target.kittyScratchMarks&&target.kittyScratchMarks[key]);
+        const queued=Math.max(0,this.kittyNextClawBonus[key]||0);
+        const damage=3+queued;
+        this.kittyNextClawBonus[key]=0;
+        if(!target.kittyScratchMarks)target.kittyScratchMarks={};
+        if(!marked){target.kittyScratchMarks[key]=true;createFloatingText(target.x,target.y-target.radius-17,'MÈO CÀO · ĐÃ ĐÁNH DẤU','#f1d5b7');}
+        else if(this.kittyForm==='form1'){
+          this.shield=(this.shield||0)+3;this.shieldTimer=0;
+          createFloatingText(this.x,this.y-this.radius-12,'+3 KHIÊN VĨNH VIỄN','#e9c6a4');
+        }else{
+          this.kittyNextClawBonus[key]=queued+3;
+          createFloatingText(this.x,this.y-this.radius-12,'MÈO CÀO KẾ TIẾP +3','#f1d5b7');
+        }
+        target.takeDamage(damage,'Kitty • Mèo Cào',false,this);
+        target.stunTimer=Math.max(target.stunTimer||0,2);
+        target.drownedTimer=0;
+        createShockwave(target.x,target.y,target.radius*2.2,'#e4c19f',3);
+        createParticles(target.x,target.y,'#d9b18b',17,1.25);
+        createFloatingText(target.x,target.y-target.radius-30,`🐾 MÈO CÀO · -${damage} · CHOÁNG 2s`,'#f3d7b8');
       }
 
       updateWarden(enemy) {
@@ -4929,6 +5025,7 @@
         if (b2.typeKey === 'aegis') { b2.aegisCollisionWasTouching=false; b2.aegisContactDamageDone=false; }
       }
       if (ballsCollided) {
+        [[b1,b2],[b2,b1]].forEach(([kitty,target])=>{if(kitty.typeKey==='kitty'&&kitty.kittyDashTarget===target&&kitty.kittyHasteTimer>0)kitty.resolveKittyClaw(target);});
         [ [b1,b2], [b2,b1] ].forEach(([warden,other])=>{if(warden.typeKey==='warden'&&warden.wardenDash){if(other===warden.wardenDash.target)warden.finishWardenHook(true,true);else warden.finishWardenHook(true);}});
         if(!b1.wrathContactTouching&&b1.typeKey==='wrath'){b1.wrathRage=Math.min(SKILL_CONFIG.wrath.rageMax,b1.wrathRage+SKILL_CONFIG.wrath.rageOnCollision);}
         if(!b2.wrathContactTouching&&b2.typeKey==='wrath'){b2.wrathRage=Math.min(SKILL_CONFIG.wrath.rageMax,b2.wrathRage+SKILL_CONFIG.wrath.rageOnCollision);}
@@ -6907,6 +7004,7 @@
       normal:'Không có nội tại. Ball cơ bản được tạo riêng để thử nghiệm, kiểm tra va chạm và cân bằng thông số.',
       pistoleer:'Mỗi 3 giây bắn 12 viên đạn trong 2 giây, xen kẽ hai hàng súng. Mỗi viên gây 2 sát thương, đặt 1 tầng Xuất Huyết trong 12 giây và cộng dồn làm chậm mục tiêu: 10%, 20%, tối đa 25%. Đủ 12 tầng Xuất Huyết sẽ tiêu thụ toàn bộ tầng để gây 25 sát thương bỏ qua khiên. Mỗi viên trúng đích tích 1 tầng Sĩ Gái; đủ 10 tầng lập tức kích hoạt Ulti: lướt 4 đường kính về phía địch gần nhất, rồi xả 12 nhịp đạn trong 3 giây, mỗi nhịp gây 1,5 sát thương trong vùng 4,85 đường kính và làm chậm bản thân cùng địch 75%. Sau Ulti, chờ 0,75 giây mới bắn loạt tiếp theo.',
       warden:'Khai trận: Warden và đồng minh nhận Bất Tử + Miễn Khống Chế trong 2,25 giây. Sau 3 giây, phóng Xích Linh Hỏa có lưỡi liềm. Móc trúng gây 10 sát thương xuyên khiên, Đàn Áp 1,75 giây (mọi sát thương bỏ qua khiên, không nhận khiên mới) và Choáng 1,25 giây. Sau 1 giây, Warden lao theo xích; khi chạm địch gây 10 sát thương, đặt Án Tử 3,5 giây và đổi chỗ với một đồng minh còn sống. Án Tử không thể xóa/cộng dồn/trượt bởi Độc Chướng; đòn sát thương kế tiếp cộng thêm 25% HP đã mất của mục tiêu. Xích hụt hoặc cú lao bị ngắt sẽ thu hồi và cấp 5 khiên trong 2 giây.',
+      kitty:'HP 110 · Va chạm 0 · Tốc độ 1,15×. Khi kẻ địch vào phạm vi 4 đường kính Ball, Kitty nhận 5 Khiên Vĩnh Viễn, tăng 100% tốc độ trong 3 giây và tự hướng về mục tiêu. Mỗi mục tiêu có hồi chiêu riêng 1,5 giây. Khi lao trúng mục tiêu, Kitty kết thúc tăng tốc, tung Mèo Cào gây 3 sát thương và Choáng 2 giây. Mỗi Kitty chỉ đặt tối đa 1 dấu Mèo Cào lên mỗi kẻ địch; dấu tồn tại đến hết trận và không thể bị xóa. Dạng 1: mỗi lần lao trúng mục tiêu đã có dấu nhận thêm 3 Khiên Vĩnh Viễn. Dạng 2: mỗi lần lao trúng mục tiêu đã có dấu tích thêm 3 sát thương cho đòn Mèo Cào kế tiếp. Hiệu ứng hình ảnh gồm vệt bóng lướt, dấu chân mèo và ba vết cào sắc gọn màu nâu sữa.',
       qi:'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.',
       warriorvessel:'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.',
       seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 1,5 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
@@ -6946,6 +7044,7 @@
     function launchMatchAfterAim(){
       if(!aimStage)return;aimStage=false;matchStarted=true;matchStartSimulationMs=simulationTimeMs;canvas.classList.remove('aiming');
       [p1,p2].forEach((b,i)=>{const a=aimChosen[i]?aimAngles[i]:Math.random()*Math.PI*2;b.vx=Math.cos(a)*b.baseSpeed;b.vy=Math.sin(a)*b.baseSpeed;});
+      updateKittyFormUi();
       document.getElementById('match-state').textContent='ĐANG GIAO TRANH';logMessage(`Bắt đầu trận đấu: ${p1.name} VS ${p2.name}!`);updateHUD();gameStep();
     }
     canvas.addEventListener('pointerdown',e=>{
@@ -6963,16 +7062,20 @@
         if(musicTimer)return;
         if(!musicGain){musicGain=audioCtx.createGain();musicGain.gain.value=0;musicGain.connect(audioCtx.destination);}
         musicGain.gain.setTargetAtTime(Number(document.getElementById('music-volume').value),audioCtx.currentTime,.08);
-        // Original ambient piano motif, composed for this game; no sampled/copyrighted melody.
-        const chords=[[110,164.81,220],[98,146.83,196],[87.31,130.81,174.61],[98,146.83,196]];
-        const melody=[440,392,329.63,392,493.88,440,392,329.63,392,349.23,293.66,349.23];let step=0;
+        // Ba bản lofi piano nguyên bản, tạo bằng Web Audio; không dùng sample hay giai điệu có bản quyền.
+        const tracks=[
+          {chords:[[130.81,164.81,196,246.94],[110,146.83,174.61,220],[98,130.81,164.81,196],[110,146.83,174.61,220]],melody:[392,440,493.88,440,392,329.63,349.23,392,440,392,349.23,329.63]},
+          {chords:[[110,130.81,164.81,196],[87.31,110,130.81,164.81],[98,123.47,146.83,185],[82.41,110,130.81,164.81]],melody:[329.63,392,440,392,349.23,329.63,293.66,329.63,392,349.23,293.66,261.63]},
+          {chords:[[146.83,174.61,220,261.63],[123.47,155.56,185,233.08],[110,146.83,174.61,220],[130.81,164.81,196,246.94]],melody:[440,523.25,493.88,440,392,440,349.23,392,493.88,440,392,349.23]}
+        ];
+        const track=tracks[Math.max(0,Math.min(2,Number(document.getElementById('music-track').value)||0))];let step=0;
         function piano(freq,when,duration,volume){
           const osc=audioCtx.createOscillator(),harm=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),env=audioCtx.createGain();
-          osc.type='triangle';osc.frequency.setValueAtTime(freq,when);harm.type='sine';harm.frequency.setValueAtTime(freq*2.01,when);filter.type='lowpass';filter.frequency.setValueAtTime(2400,when);filter.frequency.exponentialRampToValueAtTime(650,when+duration);
-          env.gain.setValueAtTime(.0001,when);env.gain.exponentialRampToValueAtTime(volume,when+.012);env.gain.exponentialRampToValueAtTime(.0001,when+duration);
-          osc.connect(filter);harm.connect(filter);filter.connect(env);env.connect(musicGain);osc.start(when);harm.start(when);osc.stop(when+duration+.03);harm.stop(when+duration+.03);
+          osc.type='triangle';osc.frequency.setValueAtTime(freq,when);harm.type='sine';harm.frequency.setValueAtTime(freq*2.01,when);filter.type='lowpass';filter.frequency.setValueAtTime(2800,when);filter.frequency.exponentialRampToValueAtTime(720,when+duration);
+          env.gain.setValueAtTime(.0001,when);env.gain.exponentialRampToValueAtTime(volume,when+.018);env.gain.exponentialRampToValueAtTime(.0001,when+duration);
+          osc.connect(filter);harm.connect(filter);filter.connect(env);env.connect(musicGain);osc.start(when);harm.start(when);osc.stop(when+duration+.04);harm.stop(when+duration+.04);
         }
-        musicTimer=setInterval(()=>{if(!musicEnabled||!audioCtx)return;const now=audioCtx.currentTime;const chord=chords[Math.floor(step/3)%chords.length];chord.forEach((f,i)=>piano(f,now+i*.035,2.8,.014));piano(melody[step%melody.length],now+.12,1.55,.035);piano(melody[(step+3)%melody.length]*2,now+.72,1.0,.008);step++;},1450);
+        musicTimer=setInterval(()=>{if(!musicEnabled||!audioCtx)return;const now=audioCtx.currentTime,chord=track.chords[Math.floor(step/3)%track.chords.length];chord.forEach((f,i)=>piano(f,now+i*.045,3.1,.031));piano(track.melody[step%track.melody.length],now+.14,1.75,.072);piano(track.melody[(step+4)%track.melody.length]*2,now+.78,1.05,.018);step++;},1450);
       }catch(e){console.warn('Audio unavailable',e);}
     }
     function stopAmbientMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(0,audioCtx.currentTime,.06);}
@@ -7054,6 +7157,11 @@
 
     function initGame(skipDraft=false) {
       if(!skipDraft){gameMode=gameModeSelect.value;if(gameMode==='draft3v3'||gameMode==='draft6v6'){if(animationFrameId!==null)cancelAnimationFrame(animationFrameId);animationFrameId=null;gameOver=true;gameEnding=false;matchStarted=false;aimStage=false;gamePaused=false;beginDraft();return;}if(draftRuneInterval){clearInterval(draftRuneInterval);draftRuneInterval=null;}if(draftBreakTimeout){clearTimeout(draftBreakTimeout);draftBreakTimeout=null;}draftState=null;document.getElementById('draft-modal').classList.add('hidden');document.getElementById('draft-modal').classList.remove('flex');document.getElementById('draft-rune-banner').classList.add('hidden');setDraftModeUi();}
+      if(!draftState){
+        const required=gameModeSelect.value==='2v2'?[p1Select,p2Select,p3Select,p4Select]:[p1Select,p2Select];
+        const missing=required.some(sel=>!sel.value);
+        if(missing){gameOver=true;gameEnding=false;matchStarted=false;aimStage=false;document.getElementById('match-state').textContent='HÃY CHỌN ĐỦ BALL TRƯỚC KHI VÀO TRẬN';updateKittyFormUi();drawIdleFrame();return false;}
+      }
       if (animationFrameId!==null) cancelAnimationFrame(animationFrameId);
       animationFrameId=null;
       gameOver = false; gameEnding=false; gameEndTimer=0; defeatedBall=null; matchStarted=false; aimStage=false;
@@ -7106,7 +7214,7 @@
       particles = []; floatingTexts = []; qiProjectiles=[]; gamberCards = []; moonshotShots = []; aegisSlashEffects = []; pykeHooks = []; nogitsuneFoxFires=[];nogitsuneExecutionWaves=[];
       
       battleLog.innerHTML = '';
-      aimAngles=[0,Math.PI];aimChosen=[false,false];aimCountdown=5;aimPointer=null;aimStage=!(isDuoBattleMode()||(draftState&&draftState.phase==='battle'));matchStarted=!aimStage;canvas.classList.toggle('aiming',aimStage);
+      aimAngles=[0,Math.PI];aimChosen=[false,false];aimCountdown=5;aimPointer=null;aimStage=!(isDuoBattleMode()||(draftState&&draftState.phase==='battle'));matchStarted=!aimStage;canvas.classList.toggle('aiming',aimStage);updateKittyFormUi();
       if(aimStage){document.getElementById('match-state').textContent='CHỌN HƯỚNG';updateHUD();drawAimFrame();}
       else{document.getElementById('match-state').textContent=draftState?`DRAFT ${draftState.mode} · ROUND ${draftState.round}/3`:'ĐẤU ĐỘI 2V2';logMessage(`🟢 ${p1.name}${p3?' + '+p3.name:''} VS 🔴 ${p2.name}${p4?' + '+p4.name:''}`);updateHUD();}
       animationFrameId=requestAnimationFrame(gameLoop);
@@ -7150,7 +7258,7 @@
       if (gameOver || gameEnding) return;gameEnding=true;gameEndTimer=1.25;defeatedBall=loser;document.getElementById('match-state').textContent='KẾT LIỄU';
     }
     function finishEndGame(){
-      if(gameOver)return;gameOver=true;gameEnding=false;if(draftState&&draftState.phase==='battle'){finishDraftBout();return;}
+      if(gameOver)return;gameOver=true;gameEnding=false;updateKittyFormUi();if(draftState&&draftState.phase==='battle'){finishDraftBout();return;}
       const winnerTeam=defeatedBall?.team===1?2:1;const winners=getAllBalls().filter(b=>b.team===winnerTeam);
       document.getElementById('match-state').textContent='TRẬN ĐẤU KẾT THÚC';
       winnerText.innerText=(gameMode==='2v2'||gameMode==='6v6')?`🏆 TEAM ${winnerTeam} CHIẾN THẮNG!\n${winners.map(b=>b.name).join('  +  ')}`:`🏆 ${(defeatedBall===p1?p2:p1).name.toUpperCase()} CHIẾN THẮNG!`;
@@ -7495,6 +7603,7 @@
     btnStart.addEventListener('click', () => initGame());
     document.getElementById('btn-music').addEventListener('click',toggleMusic);
     document.getElementById('music-volume').addEventListener('input',e=>{if(musicGain&&musicEnabled&&audioCtx)musicGain.gain.setTargetAtTime(Number(e.target.value),audioCtx.currentTime,.05);});
+    document.getElementById('music-track').addEventListener('change',()=>{if(musicEnabled){stopAmbientMusic();startAmbientMusic();}});
     btnRestart.addEventListener('click', () => initGame());
     btnPause.addEventListener('click', () => {
       if (gameOver) return;
@@ -7512,14 +7621,15 @@
     document.getElementById('library-filters').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;libraryRoleFilter=b.dataset.role;renderBallLibrary();});
     libraryGrid.addEventListener('click',e=>{const b=e.target.closest('[data-ball]');if(!b)return;librarySelectedKey=b.dataset.ball;renderBallLibrary();});
     libraryDetail.addEventListener('click',e=>{
-      const notebook=e.target.closest('[data-notebook]'); if(notebook){const key=notebook.dataset.notebook,cfg=BALL_TYPES[key],meta=BALL_LIBRARY[key]||{role:'Đấu Sĩ'};libraryDetail.innerHTML=`<div class="notebook-page"><div class="text-[10px] tracking-[.25em] text-amber-700 font-bold">SỔ TAY CHIẾN BINH · ${(meta.role||'').toUpperCase()}</div><h2 class="text-2xl font-black text-[#3d2b1b] mt-2 mb-1">${cfg.icon} ${cfg.name}</h2><div class="text-[11px] text-[#806344] mb-4">Hồ sơ nội tại & kỹ năng</div><div class="notebook-rule"></div><p class="text-sm leading-7 text-[#493724] whitespace-pre-line">${BALL_SKILL_DETAILS[key]||meta.desc}</p><div class="notebook-rule mt-5 mb-4"></div><div class="text-[10px] tracking-[.2em] font-bold text-amber-800 mb-2">THÔNG SỐ VẬN HÀNH</div><div class="grid grid-cols-2 gap-2 mb-4"><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.maxHp}</b><small class="block text-[10px]">HP tối đa</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${(cfg.speed/BASE_SPEED).toFixed(2)}×</b><small class="block text-[10px]">Tốc độ</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.contactDmg}</b><small class="block text-[10px]">Sát thương va chạm</small></div><div class="rounded border border-[#c7ad83] bg-[#fff7e7]/50 p-2"><b class="text-lg">${cfg.radius}</b><small class="block text-[10px]">Bán kính</small></div></div><div class="text-[10px] tracking-[.2em] font-bold text-amber-800 mb-2">THAM SỐ KỸ NĂNG</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${Object.entries(SKILL_CONFIG[key]||{}).map(([name,value])=>`<div class="flex justify-between gap-3 border-b border-[#c7ad83]/70 py-1 text-[11px]"><span class="text-[#70563a]">${name.replace(/([A-Z])/g,' $1')}</span><b class="text-[#3d2b1b]">${value}</b></div>`).join('')||'<div class="text-xs">Không có tham số cấu hình riêng.</div>'}</div><div class="notebook-rule mt-5"></div><button class="arena-btn mt-4" data-back-notebook="${key}">← QUAY LẠI HỒ SƠ</button></div>`;return;}
+      const notebook=e.target.closest('[data-notebook]'); if(notebook){const key=notebook.dataset.notebook,cfg=BALL_TYPES[key],meta=BALL_LIBRARY[key]||{role:'Đấu Sĩ'};libraryDetail.innerHTML=`<div class="notebook-page"><div class="text-[10px] tracking-[.25em] text-sky-200 font-bold">SỔ TAY CHIẾN BINH · ${(meta.role||'').toUpperCase()}</div><h2 class="text-2xl font-black text-[#f4f9ff] mt-2 mb-1">${cfg.icon} ${cfg.name}</h2><div class="text-[11px] text-[#b9d4ed] mb-4">Hồ sơ nội tại & kỹ năng</div><div class="notebook-rule"></div><p class="text-sm leading-7 text-[#e4f2ff] whitespace-pre-line">${BALL_SKILL_DETAILS[key]||meta.desc}</p><div class="notebook-rule mt-5 mb-4"></div><div class="text-[10px] tracking-[.2em] font-bold text-sky-200 mb-2">THÔNG SỐ VẬN HÀNH</div><div class="grid grid-cols-2 gap-2 mb-4"><div class="rounded border border-[#426b8e] bg-[#102b49]/80 p-2"><b class="text-lg">${cfg.maxHp}</b><small class="block text-[10px]">HP tối đa</small></div><div class="rounded border border-[#426b8e] bg-[#102b49]/80 p-2"><b class="text-lg">${(cfg.speed/BASE_SPEED).toFixed(2)}×</b><small class="block text-[10px]">Tốc độ</small></div><div class="rounded border border-[#426b8e] bg-[#102b49]/80 p-2"><b class="text-lg">${cfg.contactDmg}</b><small class="block text-[10px]">Sát thương va chạm</small></div><div class="rounded border border-[#426b8e] bg-[#102b49]/80 p-2"><b class="text-lg">${cfg.radius}</b><small class="block text-[10px]">Bán kính</small></div></div><div class="text-[10px] tracking-[.2em] font-bold text-sky-200 mb-2">THAM SỐ KỸ NĂNG</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${Object.entries(SKILL_CONFIG[key]||{}).map(([name,value])=>`<div class="flex justify-between gap-3 border-b border-[#c7ad83]/70 py-1 text-[11px]"><span class="text-[#b9d4ed]">${name.replace(/([A-Z])/g,' $1')}</span><b class="text-[#f4f9ff]">${value}</b></div>`).join('')||'<div class="text-xs">Không có tham số cấu hình riêng.</div>'}</div><div class="notebook-rule mt-5"></div><button class="arena-btn mt-4" data-back-notebook="${key}">← QUAY LẠI HỒ SƠ</button></div>`;return;}
       const back=e.target.closest('[data-back-notebook]');if(back){renderLibraryDetail(back.dataset.backNotebook);return;}
-      const pick=e.target.closest('[data-pick]'); if(pick){const key=librarySelectedKey,select=pick.dataset.pick==='p1'?p1Select:p2Select;select.value=key;renderSelectedBallInfo(key);initGame();closeBallLibrary();}
+      const pick=e.target.closest('[data-pick]'); if(pick){const key=librarySelectedKey,select=pick.dataset.pick==='p1'?p1Select:p2Select;select.value=key;renderSelectedBallInfo(key);renderRuneUi();updateKittyFormUi();closeBallLibrary();}
     });
-    p1Select.addEventListener('change',()=>{renderSelectedBallInfo(p1Select.value);renderRuneUi();});
-    p2Select.addEventListener('change',()=>{renderSelectedBallInfo(p2Select.value);renderRuneUi();});
-    p3Select.addEventListener('change',renderRuneUi);
-    p4Select.addEventListener('change',renderRuneUi);
+    p1Select.addEventListener('change',()=>{renderSelectedBallInfo(p1Select.value);renderRuneUi();updateKittyFormUi();});
+    p2Select.addEventListener('change',()=>{renderSelectedBallInfo(p2Select.value);renderRuneUi();updateKittyFormUi();});
+    p3Select.addEventListener('change',()=>{renderRuneUi();updateKittyFormUi();});
+    p4Select.addEventListener('change',()=>{renderRuneUi();updateKittyFormUi();});
+    kittyFormSelect.addEventListener('change',()=>{if(!matchStarted||gameOver)kittyFormChoice=kittyFormSelect.value;});
     gameModeSelect.addEventListener('change',renderRuneUi);
     document.getElementById('rune-ball-cards').addEventListener('click',e=>{
       const card=e.target.closest('[data-rune-slot]');if(card)openRunePicker(card.dataset.runeSlot);
@@ -7531,6 +7641,7 @@
     document.getElementById('rune-picker-close').addEventListener('click',()=>document.getElementById('rune-options').classList.add('hidden'));
 
     renderSelectedBallInfo(p1Select.value);
+    updateKittyFormUi();
     renderRuneUi();
     matchStarted=false;
     drawIdleFrame();
