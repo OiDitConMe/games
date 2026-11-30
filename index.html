@@ -221,6 +221,7 @@
               <option value="warriorvessel">⚔️ Warrior Vessel Ball</option>
               <option value="seraphvessel">✧ Seraph Vessel Ball</option>
               <option value="nogitsune">🦊 Nogitsune Ball</option>
+              <option value="hakumen">🌙 Hakumen Ball</option>
               <option value="wrath">🪓 Wrath Ball</option>
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
@@ -262,6 +263,7 @@
               <option value="warriorvessel">⚔️ Warrior Vessel Ball</option>
               <option value="seraphvessel">✧ Seraph Vessel Ball</option>
               <option value="nogitsune">🦊 Nogitsune Ball</option>
+              <option value="hakumen">🌙 Hakumen Ball</option>
               <option value="wrath">🪓 Wrath Ball</option>
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
@@ -459,12 +461,14 @@
       burst: {
         execute: { group:'burst', index:1, name:'Execute', desc:'Khi một đòn đánh khiến HP mục tiêu xuống dưới 16%, gây 9999 sát thương kết liễu đặc biệt.' },
         firstStrike: { group:'burst', index:2, name:'First Strike', desc:'Đòn sát thương đầu tiên gây thêm 55% sát thương và làm chậm 99% trong 0,25 giây.' },
-        openingSpeed: { group:'burst', index:3, name:'Opening Speed', desc:'Tăng 85% tốc độ di chuyển lúc bắt đầu, giảm tuyến tính trong 5 giây.' }
+        openingSpeed: { group:'burst', index:3, name:'Opening Speed', desc:'Tăng 85% tốc độ di chuyển lúc bắt đầu, giảm tuyến tính trong 5 giây.' },
+        celestialBurst: { group:'burst', index:4, name:'Celestial Burst', desc:'Đầu trận tiêu hao 10 HP; đòn đánh đầu tiên gây thêm 15 sát thương; toàn trận gây thêm 10% sát thương.' }
       },
       sustain: {
         lifesteal: { group:'sustain', index:1, name:'Lifesteal', desc:'Hồi 20% lượng HP thực tế đã trừ khỏi mục tiêu; hồi dư chuyển thành khiên vĩnh viễn ×150%.' },
         erosion: { group:'sustain', index:2, name:'Erosion', desc:'Mỗi lần gây sát thương giảm 1 HP tối đa của mục tiêu, tối đa 40 HP mỗi mục tiêu.' },
-        growth: { group:'sustain', index:3, name:'Growth', desc:'Mỗi 3 giây, đòn đánh kế tiếp tăng 30% tốc độ trong 1 giây, +2 HP tối đa vĩnh viễn và hồi 2 HP.' }
+        growth: { group:'sustain', index:3, name:'Growth', desc:'Mỗi 3 giây, đòn đánh kế tiếp tăng 30% tốc độ trong 1 giây, +2 HP tối đa vĩnh viễn và hồi 2 HP.' },
+        everlasting: { group:'sustain', index:4, name:'Everlasting', desc:'Hiệu quả hồi máu bản thân tăng 2% cho mỗi giây trận đấu đã trôi qua.' }
       },
       support: {
         aura: { group:'support', index:1, name:'Aura', desc:'Bán kính 4 đường kính Ball; hồi 1 HP/giây cho đồng minh. Mỗi 5 giây chặn một đòn chủ động nhắm đồng minh và nhận 20 khiên trong 1 giây.' },
@@ -474,7 +478,8 @@
       defense: {
         deathPrevention: { group:'defense', index:1, name:'Death Prevention', desc:'Mỗi 6 giây, nếu sắp bị hạ gục, giữ lại 1 HP.' },
         ccResistance: { group:'defense', index:2, name:'CC Resistance', desc:'Khi bị khống chế cứng và không thể di chuyển, giảm 100% sát thương; đổi lại khống chế cứng kéo dài thêm 50%.' },
-        openingSacrifice: { group:'defense', index:3, name:'Opening Sacrifice', desc:'Mất 20 HP lúc bắt đầu (không thấp hơn 1 HP), đổi lấy bất tử 6,5 giây.' }
+        openingSacrifice: { group:'defense', index:3, name:'Opening Sacrifice', desc:'Mất 20 HP lúc bắt đầu (không thấp hơn 1 HP), đổi lấy bất tử 6,5 giây.' },
+        moonAegis: { group:'defense', index:4, name:'Moon Aegis', desc:'Giảm 35% sát thương gây ra và giảm 35% sát thương nhận vào; sát thương gây ra tối thiểu 1.' }
       }
     };
     const RUNE_LOOKUP = Object.values(RUNE_CONFIG).reduce((all,group)=>Object.assign(all,group),{});
@@ -800,7 +805,8 @@
       qi: { name:'Qi Ball', color:'#f28c28', secondaryColor:'#78350f', hp:90, maxHp:90, radius:18, speed:BASE_SPEED*1.25, contactDmg:7, icon:'🌀' },
       warriorvessel: { name:'Warrior Vessel Ball', color:'#6b7280', secondaryColor:'#111827', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'⚔️' },
       seraphvessel: { name:'Seraph Vessel Ball', color:'#f5e6b8', secondaryColor:'#9b7d3b', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'✧' },
-      nogitsune: { name:'Nogitsune Ball', color:'#fffdf5', secondaryColor:'#9b382b', hp:99, maxHp:99, radius:18, speed:BASE_SPEED*.99, contactDmg:9, icon:'🦊' }
+      nogitsune: { name:'Nogitsune Ball', color:'#fffdf5', secondaryColor:'#9b382b', hp:99, maxHp:99, radius:18, speed:BASE_SPEED*.99, contactDmg:9, icon:'🦊' },
+      hakumen: { name:'Hakumen Ball', color:'#eaf5ff', secondaryColor:'#789bc8', hp:100, maxHp:100, radius:18, speed:BASE_SPEED*1.2, contactDmg:2, icon:'🌙' }
     };
 
     // ===== CẤU HÌNH NỘI TẠI =====
@@ -1086,7 +1092,8 @@
       qi: { wallSpeedBonus:.25, speedBonusDuration:2.25, maxSpeedStacks:2, dashDelay:.35, dashDiam:4, dashHitDiam:1, dashDamage:7, slowDuration:.5, slowFactor:.25, ringRadiusDiam:.6, ringDistanceDiam:4, ringDamage:14, burnDamage:1, burnDuration:5, ultStacks:4, ultDashUnits:4, ultDashDamage:7, ultShield:100, ultShieldDuration:3, windWidthDiam:3.25, windLengthDiam:4.5, windSpeedMult:1.75, wallStun:2, wallDamage:18 },
       warriorvessel: { awakening:12, awakenedMaxHp:120, collision:10, speedMult:1.35, spearWindup:2.25, spearRangeDiam:4.75, spearDamage:25, spearHeal:12, sharedDeathDuration:7, humanSpeedPerHit:.02, humanSpeedDuration:5, maxHumanSpeedStacks:15, selfDeathChancePerDamage:.0025, funeralMaxHpLoss:20, funeralDamage:20 },
       seraphvessel: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, forcedDuration:4, silenceDuration:2, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:1.5, fearDuration:6, environmentFailChance:.5, failHeal:15 },
-      nogitsune: { charmThreshold:.5, foxCycle:2.5, foxCount:3, foxArmDelay:1.25, foxSpeedMult:1.5, foxDamage:2, foxHeal:1, cycleReductionPerDamage:.02, minFoxCycle:.35, executionWaveDamage:5, executionWaveRadius:220, executionWaveDuration:.78 }
+      nogitsune: { charmThreshold:.5, foxCycle:2.5, foxCount:3, foxArmDelay:1.25, foxSpeedMult:1.5, foxDamage:2, foxHeal:1, cycleReductionPerDamage:.02, minFoxCycle:.35, executionWaveDamage:5, executionWaveRadius:220, executionWaveDuration:.78 },
+      hakumen: { moonShieldMax:500, passiveShieldPerSecond:1, hpSacrifice:3, hpSacrificeInterval:3, moonStrikeInterval:4.75, moonStrikeConsumeRatio:.5, moonStrikeBaseDamage:5, moonStrikeShieldDamageRatio:1.5, moonStrikeRadiusDiameters:5, moonStrikeRestoreBase:5, moonlitDuration:5.5, moonlitHealShare:.75 }
     };
 
 
@@ -1153,6 +1160,10 @@
     function applyRuneOpening(ball){
       const rune=getRune(ball.side);
       if(!rune)return;
+      if(rune.name==='Celestial Burst'){
+        ball.hp=Math.max(1,ball.hp-10);ball.runeCelestialFirstReady=true;
+        createFloatingText(ball.x,ball.y-ball.radius-18,'CELESTIAL BURST · −10 HP','#ffb6a4');
+      }
       if(rune.name==='Opening Sacrifice'){
         ball.hp=Math.max(1,ball.hp-20);
         ball.runeOpeningInvuln=6.5;
@@ -1194,6 +1205,11 @@
       if(!attacker||!target||attacker.team===target.team)return amount;
       const rune=getRune(attacker.side);
       let result=amount;
+      if(rune?.name==='Celestial Burst'){
+        result*=1.10;
+        if(attacker.runeCelestialFirstReady){attacker.runeCelestialFirstReady=false;result+=15;createFloatingText(target.x,target.y-target.radius-15,'CELESTIAL BURST · +15','#ffb6a4');}
+      }
+      if(rune?.name==='Moon Aegis')result=Math.max(1,result*.65);
       if(rune?.name==='First Strike'&&attacker.runeFirstStrikeReady){
         attacker.runeFirstStrikeReady=false;
         result*=1.55;
@@ -1213,6 +1229,7 @@
     function runeDamageIncoming(target,attacker,amount,source){
       if(!target)return amount;
       if((target.runeOpeningInvuln||0)>0)return 0;
+      if(getRune(target.side)?.name==='Moon Aegis')amount=Math.max(1,amount*.65);
       if(target.runeUnyieldingActive){
         const allies=runeAllies(target);
         const share=amount*.5;
@@ -1765,6 +1782,7 @@
       qi:{role:'Sát Thủ',desc:'Tận dụng va chạm tường để tăng tốc, lướt xuyên mục tiêu và ném Luân Nguyên Tố ngẫu nhiên; tích đủ bốn lần trúng đòn để tung Cuồng Phong.'},
       warriorvessel:{role:'Đấu Sĩ',desc:'Vật chủ chiến binh: thức tỉnh thành Indweller, dùng Death Spear kích hoạt Shared Death và áp đặt Last Funeral.'},
       seraphvessel:{role:'Hỗ Trợ',desc:'Vật chủ thiên sứ: thanh tẩy trạng thái toàn đội, áp đặt Divine Pressure và bắn Divine Nails đẩy đối thủ vào tường.'},
+      hakumen:{role:'Đỡ Đòn',desc:'Nguyệt Thuẫn vĩnh viễn lấp lánh như pha lê, ưu tiên chặn sát thương và bảo vệ Hakumen khỏi khống chế. Triệu hồi Nguyệt Quang rực rỡ, để lại Trăng Non trên kẻ địch.'},
       nogitsune:{role:'Đỡ Đòn',desc:'Hào quang trắng lấp lánh phủ ánh đỏ gỉ sét. Khi kẻ địch xuống dưới 50% HP, Nogitsune đặt Lá Chắn Linh Hồn bằng HP còn lại và tích Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tung Sát Khí kết liễu; Ngọn Lửa Hồ Ly tự săn mục tiêu, phá Lá Chắn Linh Hồn, gây sát thương và hồi máu.'}
     };
     const BALL_SKINS = [
@@ -2132,6 +2150,12 @@
     // Dấu ấn thị giác riêng cho từng chiến binh. Không thay đổi thông số chiến đấu.
     function drawBallSignatureVFX(ball) {
       const x = ball.x, y = ball.y, r = ball.radius, t = globalTick;
+      if(ball.typeKey==='hakumen'&&(ball.hakumenMoonShield||0)>0){
+        const pulse=.55+.45*Math.sin(t*.18),fill=ctx.createRadialGradient(x-r*.22,y-r*.32,1,x,y,r*2.15);
+        ctx.save();ctx.globalCompositeOperation='lighter';fill.addColorStop(0,'rgba(255,255,255,.34)');fill.addColorStop(.32,`rgba(188,231,255,${.24+.14*pulse})`);fill.addColorStop(.72,`rgba(93,157,226,${.15+.12*Math.min(1,ball.hakumenMoonShield/500)})`);fill.addColorStop(1,'rgba(93,157,226,0)');ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r*2.15,0,Math.PI*2);ctx.fill();
+        for(let i=0;i<20;i++){const a=t*.018+i*Math.PI*2/20,rr=r+4+((i*7+t*.11)%(r*.72+10));drawSpark(ctx,x+Math.cos(a)*rr,y+Math.sin(a)*rr,1.2+(i%3)*.55,i%3===0?'#ffffff':(i%3===1?'#c5efff':'#83baff'),.62+.3*pulse);}
+        ctx.strokeStyle=`rgba(230,249,255,${.68+.2*pulse})`;ctx.shadowColor='#a8e4ff';ctx.shadowBlur=18;ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(x,y,r+4+Math.sin(t*.12)*1.4,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x,y,r+8,t*.025,t*.025+Math.PI*1.5);ctx.stroke();ctx.restore();
+      }
       if((ball.typeKey==='warriorvessel'||ball.typeKey==='seraphvessel')&&ball.vesselAwakened){
         ctx.save();ctx.globalCompositeOperation='source-over';const pulse=.5+.5*Math.sin(t*.085),outer=r*(2.05+.12*Math.sin(t*.07));
         const haze=ctx.createRadialGradient(x,y,r*.55,x,y,outer);haze.addColorStop(0,ball.typeKey==='warriorvessel'?'rgba(104,24,34,.30)':'rgba(117,83,42,.18)');haze.addColorStop(.48,ball.typeKey==='warriorvessel'?'rgba(48,13,22,.22)':'rgba(122,95,55,.13)');haze.addColorStop(1,'rgba(20,10,16,0)');ctx.fillStyle=haze;ctx.beginPath();ctx.arc(x,y,outer,0,Math.PI*2);ctx.fill();
@@ -2789,11 +2813,40 @@
             color: '#7f1d1d', secondaryColor: '#1c1917', icon: '🐺'
           };
         } else this.hadesCerberus = null;
+
+        // Hakumen / Rune: capture HP gains so delayed conversion and healing scaling stay consistent.
+        this.hakumenMoonShield=0;this.hakumenMoonPassiveTimer=0;this.hakumenSacrificeTimer=0;
+        this.hakumenMoonStrikeTimer=SKILL_CONFIG.hakumen.moonStrikeInterval;this.hakumenPendingConversions=[];
+        this.hakumenMoonVisual=null;this.hakumenMoonVisualTimer=0;this.hakumenMoonlitOwner=null;this.hakumenMoonlitTimer=0;
+        this._hpValue=this.hp;
+        Object.defineProperty(this,'hp',{configurable:true,enumerable:true,get(){return this._hpValue;},set(value){
+          const old=Number(this._hpValue)||0,next=Number(value)||0;
+          if(next>old){
+            let gain=next-old;
+            if(getRune(this.side)?.name==='Everlasting')gain*=1+Math.max(0,simulationTimeMs/1000)*.02;
+            const actual=Math.max(0,Math.min(this.maxHp-old,gain));this._hpValue=old+actual;
+            if(this.typeKey==='hakumen'&&actual>0)this.hakumenPendingConversions.push({type:'healing',amount:actual,remaining:.25});
+            if(this.hakumenMoonlitOwner&&this.hakumenMoonlitTimer>0&&actual>0&&this.hakumenMoonlitOwner.hp>0){
+              this.hakumenMoonlitOwner.hakumenPendingConversions.push({type:'moonlitShare',amount:actual*SKILL_CONFIG.hakumen.moonlitHealShare,remaining:.25});
+            }
+            return;
+          }
+          this._hpValue=next;
+        }});
+        if(this.typeKey==='hakumen'){
+          this._shieldValue=this.shield;
+          Object.defineProperty(this,'shield',{configurable:true,enumerable:true,get(){return this._shieldValue;},set(value){
+            const old=Number(this._shieldValue)||0,next=Number(value)||0;
+            if(next>old&&this.shieldTimer<=0)this.hakumenPendingConversions.push({type:'permanentShield',amount:next-old,remaining:.25});
+            this._shieldValue=next;
+          }});
+        }
       }
 
       isHadesUntargetable() { return this.typeKey==='pyke' && this.pykeInDeepSea && activeEnvironment.type!=='cosmos'; }
 
       isImmuneToDebuffs() {
+        if(this.typeKey==='hakumen'&&(this.hakumenMoonShield||0)>0)return true;
         if((this.typeKey==='warriorvessel'&&this.vesselSpearWindup>0)||(this.typeKey==='seraphvessel'&&this.seraphPurgeTimer>0))return true;
         if(this.typeKey==='wrath'&&this.wrathGodFormActive>0)return true;
         if(this.wardenGuardTimer>0)return true;
@@ -4280,6 +4333,7 @@
       }
 
       applySlow(duration, factor = 0.7, attacker=null, ignoreStormMark=false) {
+        if(this.typeKey==='hakumen'&&(this.hakumenMoonShield||0)>0)return;
         if(this.typeKey==='pyke' && this.isHadesUntargetable())return;
         if(this.typeKey==='cosmos'||this.cosmosSilenceTimer>0)return;
         attacker=attacker||getNearestEnemy(this);
@@ -4295,6 +4349,7 @@
       }
 
       applyStun(duration, attacker=null) {
+        if(this.typeKey==='hakumen'&&(this.hakumenMoonShield||0)>0)return;
         if(this.typeKey==='pyke' && this.isHadesUntargetable())return;
         if(this.typeKey==='cosmos'||this.cosmosSilenceTimer>0)return;
         attacker=attacker||getNearestEnemy(this);
@@ -4393,6 +4448,10 @@
           remainingDmg-=absorbed;enemy.nogitsuneDamageDealt=(enemy.nogitsuneDamageDealt||0)+absorbed;
           if(this.nogitsuneSoulShield<=0){this.nogitsuneSoulShield=0;this.nogitsuneSoulShieldOwner=null;createShockwave(this.x,this.y,54,'#d45a3d',3);createParticles(this.x,this.y,'#ff9a55',18,1.25);createFloatingText(this.x,this.y-this.radius-18,'LÁ CHẮN LINH HỒN TAN VỠ','#ff9b67');if(addNogitsuneCharm(enemy,this,'Soul Shield')){updateHUD();return;}}
           if(remainingDmg<=0){updateHUD();return;}
+        }
+        if((this.hakumenMoonShield||0)>0&&!bypassShield&&!(this.wardenSuppressTimer>0)){
+          const absorbed=Math.min(this.hakumenMoonShield,remainingDmg);this.hakumenMoonShield=Math.max(0,this.hakumenMoonShield-absorbed);remainingDmg-=absorbed;
+          if(absorbed>0){createParticles(this.x,this.y,'#c8efff',5,.75);if(this.hakumenMoonShield<=0){createShockwave(this.x,this.y,this.radius*2,'#c8efff',2.5);createFloatingText(this.x,this.y-this.radius-12,'NGUYỆT THUẪN VỠ','#d9f5ff');}}
         }
         if (this.shield > 0 && !bypassShield && !(this.wardenSuppressTimer>0)) {
           const absorbed = Math.min(this.shield, remainingDmg);
@@ -6694,6 +6753,7 @@
         return;
       }
       let shieldText = (ball.shield > 0 || ball.aegisBarrier>0) ? ` (🛡️${Math.round((ball.shield||0)+(ball.aegisBarrier||0))})` : '';
+      if(ball.typeKey==='hakumen'&&(ball.hakumenMoonShield||0)>0)shieldText+=` (🌙${Math.round(ball.hakumenMoonShield)})`;
       if (ball.typeKey === 'demon') shieldText = ` (🛡️${Math.round(ball.shield)} | Phản: +${Math.round(ball.shield * 6)}%)`;
       
       document.getElementById(`${prefix}-name`).innerText = `${ball.icon} ${ball.name}`;
@@ -6706,6 +6766,7 @@
       const badges = document.getElementById(`${prefix}-badges`);
       badges.innerHTML = '';
 
+      if(ball.typeKey==='hakumen'&&(ball.hakumenMoonShield||0)>0)badges.innerHTML+=`<span class="bg-sky-950 text-sky-100 border border-sky-300/80 px-1 rounded">🌙 Nguyệt Thuẫn ${Math.floor(ball.hakumenMoonShield)}/500 · Miễn khống chế</span>`;
       if (ball.drownedTimer > 0) badges.innerHTML += `<span class="bg-sky-950 text-cyan-300 border border-cyan-400 px-1 rounded animate-pulse">🌊 Đuối Nước</span>`;
       if(ball.stormEyeStacks?.length)badges.innerHTML+=`<span class="bg-sky-950 text-sky-200 border border-sky-400/70 px-1 rounded">⚡ Mắt Bão ${ball.stormEyeStacks.length}</span>`;
       if (ball.oceanicMarks > 0) badges.innerHTML += `<span class="bg-blue-950 text-blue-300 border border-blue-400 px-1 rounded">🔱 Ấn: ${ball.oceanicMarks}/4</span>`;
@@ -6849,6 +6910,7 @@
       qi:'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.',
       warriorvessel:'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.',
       seraphvessel:'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 1,5 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).',
+      hakumen:'HP 100, sát thương va chạm 2, tốc độ 1,2×. Mỗi giây nhận 1 Nguyệt Thuẫn; mỗi 3 giây có thể hiến 3 HP (không thể tự hiến nếu HP còn 20 trở xuống) để nhận 3 Nguyệt Thuẫn. Hồi HP và khiên vĩnh viễn nhận được chuyển thành Nguyệt Thuẫn sau 0,25 giây; Nguyệt Thuẫn vĩnh viễn tối đa 500 và hấp thụ trước khiên thường. Khi có Nguyệt Thuẫn, Hakumen miễn khống chế và bất động. Mỗi 4,75 giây tiêu hao 50% Nguyệt Thuẫn để giáng Nguyệt Quang trong bán kính 5 đường kính Ball, gây 5 + 150% lượng khiên tiêu hao; hồi 5 Nguyệt Thuẫn cộng sát thương thực tế gây ra. Kẻ địch trúng chiêu nhận Trăng Non 5,5 giây; 75% HP hồi phục của chúng được chia thành Nguyệt Thuẫn cho Hakumen sau 0,25 giây.',
       nogitsune:'HP 99, sát thương va chạm 9, tốc độ 0,99×. Mỗi khi kẻ địch xuống dưới 50% HP, Nogitsune nhận 1 tầng Mị Hoặc theo tên Ball và đặt Lá Chắn Linh Hồn vĩnh viễn bằng HP hiện tại của mục tiêu. Lá Chắn Linh Hồn chỉ chặn sát thương từ chính Nogitsune; sát thương của Nogitsune ưu tiên phá lớp chắn này. Khi lớp chắn vỡ, nhận thêm 1 tầng Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tiêu hao chúng để tung Sát Khí: kết liễu chắc chắn mục tiêu, bỏ qua bất tử/miễn sát thương nhưng vẫn cho phép nội tại hồi sinh; sóng Sát Khí gây 5 sát thương lên các địch khác trúng phải. Mỗi 2,5 giây triệu hồi 3 Ngọn Lửa Hồ Ly, quay quanh Nogitsune 1 giây rồi bay tới mục tiêu có Lá Chắn Linh Hồn thấp nhất (nếu chưa có thì chọn địch ít HP nhất), tốc độ 1,5×, mỗi ngọn gây 2 sát thương và hồi Nogitsune 2 HP khi trúng. Mỗi 1 HP sát thương Nogitsune gây ra giảm chu kỳ kế tiếp 0,015 giây, tối thiểu 0,35 giây.',
       pyke:'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
     };
@@ -7213,6 +7275,74 @@
       }
     }
 
+    function grantHakumenMoonShield(owner,amount,reason=''){
+      if(!owner||owner.typeKey!=='hakumen'||!(amount>0))return 0;
+      const cfg=SKILL_CONFIG.hakumen,old=owner.hakumenMoonShield||0,gained=Math.min(amount,Math.max(0,cfg.moonShieldMax-old));
+      owner.hakumenMoonShield=old+gained;
+      if(gained>0){createParticles(owner.x,owner.y,'#c9efff',7,.8);createFloatingText(owner.x,owner.y-owner.radius-17,`+${gained.toFixed(1)} NGUYỆT THUẪN`,'#c9efff');}
+      return gained;
+    }
+    function updateHakumenMechanics(){
+      const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.hakumen;
+      for(const ball of getAllBalls()){
+        if(!ball)continue;
+        if(ball.hakumenMoonlitTimer>0){ball.hakumenMoonlitTimer=Math.max(0,ball.hakumenMoonlitTimer-dt);if(ball.hakumenMoonlitTimer<=0)ball.hakumenMoonlitOwner=null;}
+        if(ball.typeKey!=='hakumen'||ball.hp<=0||ball.isDead)continue;
+        for(let i=ball.hakumenPendingConversions.length-1;i>=0;i--){
+          const item=ball.hakumenPendingConversions[i];item.remaining-=dt;if(item.remaining>0)continue;ball.hakumenPendingConversions.splice(i,1);
+          if(item.type==='healing'){
+            // The recovered HP is converted after 0.25s rather than remaining as HP.
+            const removable=Math.min(item.amount,Math.max(0,ball.hp-1));if(removable>0)ball.hp=Math.max(1,ball.hp-removable);
+            grantHakumenMoonShield(ball,item.amount,'HP hồi phục');
+          }else if(item.type==='permanentShield'){
+            const removable=Math.min(item.amount,Math.max(0,ball.shield));if(removable>0)ball.shield=Math.max(0,ball.shield-removable);
+            grantHakumenMoonShield(ball,item.amount,'Khiên vĩnh viễn');
+          }else if(item.type==='moonlitShare')grantHakumenMoonShield(ball,item.amount,'Trăng Non');
+        }
+        ball.hakumenMoonPassiveTimer+=dt;
+        if(ball.hakumenMoonPassiveTimer>=1){ball.hakumenMoonPassiveTimer-=1;grantHakumenMoonShield(ball,cfg.passiveShieldPerSecond,'Nội tại');}
+        ball.hakumenSacrificeTimer+=dt;
+        if(ball.hakumenSacrificeTimer>=cfg.hpSacrificeInterval){ball.hakumenSacrificeTimer-=cfg.hpSacrificeInterval;if(ball.hp>20&&ball.hakumenMoonShield<cfg.moonShieldMax){ball.hp=Math.max(20,ball.hp-cfg.hpSacrifice);grantHakumenMoonShield(ball,cfg.hpSacrifice,'Hiến HP');createFloatingText(ball.x,ball.y+ball.radius+12,'−3 HP · +3 NGUYỆT THUẪN','#b9e8ff');}}
+        ball.hakumenMoonStrikeTimer-=dt;
+        if(ball.hakumenMoonStrikeTimer<=0){
+          ball.hakumenMoonStrikeTimer+=cfg.moonStrikeInterval;
+          const consumed=(ball.hakumenMoonShield||0)*cfg.moonStrikeConsumeRatio;ball.hakumenMoonShield=Math.max(0,(ball.hakumenMoonShield||0)-consumed);
+          const radius=ball.radius*2*cfg.moonStrikeRadiusDiameters,damage=cfg.moonStrikeBaseDamage+consumed*cfg.moonStrikeShieldDamageRatio;
+          let totalDamage=0,hitCount=0;
+          for(const enemy of getOpponents(ball)){
+            if(!enemy||enemy.hp<=0||enemy.isDead||Math.hypot(enemy.x-ball.x,enemy.y-ball.y)>radius+enemy.radius)continue;
+            const before=enemy.hp+(enemy.shield||0)+(enemy.hakumenMoonShield||0)+(enemy.aegisBarrier||0);
+            enemy.takeDamage(damage,'Hakumen • Nguyệt Quang',false,ball);
+            const after=enemy.hp+(enemy.shield||0)+(enemy.hakumenMoonShield||0)+(enemy.aegisBarrier||0);
+            totalDamage+=Math.max(0,before-after);hitCount++;
+            enemy.hakumenMoonlitOwner=ball;enemy.hakumenMoonlitTimer=cfg.moonlitDuration;
+            createParticles(enemy.x,enemy.y,'#d9f3ff',18,1.2);createFloatingText(enemy.x,enemy.y-enemy.radius-16,'TRĂNG NON · 5,5s','#c9efff');
+          }
+          grantHakumenMoonShield(ball,cfg.moonStrikeRestoreBase+totalDamage,'Nguyệt Quang');
+          ball.hakumenMoonVisual={x:ball.x,y:ball.y,radius,timer:.95,max:.95,consumed,damage,hitCount};
+          createShockwave(ball.x,ball.y,radius,'#b9e8ff',4);createParticles(ball.x,ball.y,'#e7f8ff',42,2.0);
+          logMessage(`🌙 HAKUMEN · NGUYỆT QUANG: tiêu hao ${consumed.toFixed(1)} Nguyệt Thuẫn, gây ${totalDamage.toFixed(1)} sát thương thực tế; hồi ${ (cfg.moonStrikeRestoreBase+totalDamage).toFixed(1)} Nguyệt Thuẫn.`,'hakumen');
+        }
+        // A Moon Shield protects against both hard CC and forced displacement.
+        if((ball.hakumenMoonShield||0)>0){
+          for(const key of ['stunTimer','slowTimer','drownedTimer','qiWindPushTimer','seraphForcedTimer','seraphFearTimer','seraphWallStunPending','aegisFearedTimer','wardenSuppressTimer','cosmosSilenceTimer','pistoleerSlowTimer','pistoleerUltSlowTimer','shenAllySlowTimer'])if(typeof ball[key]==='number')ball[key]=0;
+          ball.slowFactor=1;ball.pistoleerSlowFactor=1;ball.seraphForcedOwner=null;ball.seraphForcedVx=0;ball.seraphForcedVy=0;ball.qiWindPushOwner=null;ball.qiWindPushed=false;
+        }
+        if(ball.hakumenMoonVisual){
+          const v=ball.hakumenMoonVisual;v.timer-=dt;
+          if(v.timer<=0)ball.hakumenMoonVisual=null;
+          else{
+            const progress=1-v.timer/v.max,fade=1-progress;ctx.save();ctx.globalCompositeOperation='lighter';
+            const beam=ctx.createLinearGradient(v.x,v.y-270,v.x,v.y+v.radius);beam.addColorStop(0,'rgba(126,190,255,0)');beam.addColorStop(.25,`rgba(160,211,255,${.24*fade})`);beam.addColorStop(.58,`rgba(232,248,255,${.72*fade})`);beam.addColorStop(.84,`rgba(255,255,255,${.48*fade})`);beam.addColorStop(1,'rgba(151,211,255,0)');
+            ctx.fillStyle=beam;ctx.shadowColor='#b8e8ff';ctx.shadowBlur=38;ctx.beginPath();ctx.moveTo(v.x-15*fade,v.y-270);ctx.lineTo(v.x+15*fade,v.y-270);ctx.lineTo(v.x+v.radius*.72,v.y+v.radius);ctx.lineTo(v.x-v.radius*.72,v.y+v.radius);ctx.closePath();ctx.fill();
+            for(let i=0;i<12;i++){const a=globalTick*.035+i*Math.PI/6,rr=v.radius*(.35+.65*progress);drawSpark(ctx,v.x+Math.cos(a)*rr,v.y+Math.sin(a)*rr,2+Math.sin(globalTick*.2+i),i%2?'#ffffff':'#9bdcff',.92*fade);}
+            ctx.strokeStyle=`rgba(207,239,255,${.9*fade})`;ctx.lineWidth=2.4;ctx.shadowBlur=20;ctx.beginPath();ctx.arc(v.x,v.y,v.radius*(.2+progress*.8),0,Math.PI*2);ctx.stroke();
+            ctx.strokeStyle=`rgba(255,255,255,${.6*fade})`;ctx.lineWidth=1;ctx.setLineDash([5,7]);ctx.lineDashOffset=-globalTick*.7;ctx.beginPath();ctx.arc(v.x,v.y,v.radius*(.35+progress*.65),globalTick*.02,globalTick*.02+Math.PI*1.75);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+          }
+        }
+      }
+    }
+
     // Một bước mô phỏng: giữ nguyên thứ tự cập nhật kỹ năng, vật lý và VFX.
     // Tối ưu ở đây chỉ thay nền lưới tĩnh bằng ảnh cache, không bỏ qua hiệu ứng.
     function gameStep() {
@@ -7322,6 +7452,7 @@
       updateAndDrawAegisEntities();
       updateAndDrawQiProjectiles();
       updateAndDrawNogitsuneMechanics();
+      updateHakumenMechanics();
 
       getAllBalls().forEach(ball=>{drawTeamAura(ball);ball.draw();});
       drawWarriorVesselForeground();
