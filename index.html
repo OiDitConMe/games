@@ -187,6 +187,7 @@
             <label class="block text-xs font-semibold text-amber-300 mb-1">CHẾ ĐỘ ĐẤU</label>
             <select id="game-mode" class="w-full bg-slate-950 border border-amber-500/30 rounded-lg px-3 py-2 text-sm text-amber-100">
               <option value="1v1" selected>⚔️ Đấu đơn · 1v1</option>
+              <option value="test1v1">🧪 Thử Nghiệm · 1v1</option>
               <option value="2v2">🟢🔴 Đấu đội · 2v2</option>
               <option value="draft3v3">🎴 Draft PvE · 3v3 (1v1)</option>
               <option value="draft6v6">🎴 Draft PvE · 6v6 (3 cặp 2v2)</option>
@@ -233,6 +234,8 @@
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
               <option value="kitty">🐈 Kitty Ball</option>
+              <option value="plague">☣️ Plague Doctor</option>
+              <option value="snowy">❄️ Snowy Ball</option>
               <option value="leviathan">🌊 Leviathan Ball</option>
             </select>
           </div>
@@ -278,6 +281,8 @@
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
               <option value="kitty">🐈 Kitty Ball</option>
+              <option value="plague">☣️ Plague Doctor</option>
+              <option value="snowy">❄️ Snowy Ball</option>
               <option value="leviathan">🌊 Leviathan Ball</option>
             </select>
           </div>
@@ -303,6 +308,13 @@
           <div id="team-extra-selects" class="hidden space-y-3 border-t border-emerald-500/20 pt-3">
             <div><label class="block text-xs font-semibold text-emerald-300 mb-1">TEAM 1 · BALL B</label><select id="p3-select" class="w-full bg-slate-950 border border-emerald-500/30 rounded-lg px-3 py-2 text-sm text-emerald-100"></select></div>
             <div><label class="block text-xs font-semibold text-rose-300 mb-1">TEAM 2 · BALL B</label><select id="p4-select" class="w-full bg-slate-950 border border-rose-500/30 rounded-lg px-3 py-2 text-sm text-rose-100"></select></div>
+          </div>
+          <div id="test-mode-panel" class="hidden border-t border-emerald-400/30 pt-3 space-y-3">
+            <div class="text-[10px] font-black tracking-widest text-emerald-200">🧪 TESTING MODE · TÙY CHỈNH ĐỘC LẬP</div>
+            <div id="test-base-controls" class="space-y-3"></div>
+            <div id="test-skill-controls" class="space-y-3"></div>
+            <button id="test-reset-all" type="button" class="arena-btn w-full">↺ RESET ALL · KHÔI PHỤC MỌI CẤU HÌNH</button>
+            <p class="text-[9px] text-slate-400 leading-relaxed">Thông số chỉnh sửa được áp dụng từ đầu trận kế tiếp. Override chỉ có hiệu lực trong Thử Nghiệm; khi rời chế độ, thông số gốc được khôi phục. Kỹ năng cùng loại Ball được chia sẻ giữa hai bên.</p>
           </div>
           <button id="btn-start" class="w-full mt-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-2.5 px-4 rounded-lg font-orbitron tracking-wider text-sm shadow-lg shadow-cyan-500/20 transition-all active:scale-95">
             ▶ BẮT ĐẦU ĐẤU
@@ -349,7 +361,9 @@
             <span id="p1-hp-text" class="text-xs font-mono font-bold text-slate-300">100/100</span>
           </div>
           <div id="p1-hp-container" class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800 relative">
-            <div id="p1-hp-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-150 w-full absolute inset-0"></div>
+            <div id="p1-hp-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-150 absolute left-0 top-0" style="width:100%"></div>
+            <div id="p1-shield-bar" class="h-full bg-white absolute top-0 transition-all duration-150" style="left:100%;width:0%;opacity:.98"></div>
+            <div id="p1-shield-overflow" class="h-full bg-white absolute right-0 top-0 transition-all duration-150" style="width:0%;opacity:.98"></div>
           </div>
           <div id="p1-badges" class="flex flex-wrap gap-1 mt-1 min-h-[16px] text-[10px]"></div>
         </div>
@@ -363,14 +377,16 @@
             <span id="p2-name" class="text-xs font-bold font-orbitron text-rose-400 truncate">P2</span>
           </div>
           <div id="p2-hp-container" class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800 relative">
-            <div id="p2-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-150 w-full absolute inset-0"></div>
+            <div id="p2-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-150 absolute left-0 top-0" style="width:100%"></div>
+            <div id="p2-shield-bar" class="h-full bg-white absolute top-0 transition-all duration-150" style="left:100%;width:0%;opacity:.98"></div>
+            <div id="p2-shield-overflow" class="h-full bg-white absolute right-0 top-0 transition-all duration-150" style="width:0%;opacity:.98"></div>
           </div>
           <div id="p2-badges" class="flex flex-wrap gap-1 mt-1 justify-end min-h-[16px] text-[10px]"></div>
         </div>
       </div>
 
       <div class="w-[440px] max-w-full flex items-center justify-between mb-2 px-1">
-        <span class="text-[10px] tracking-[.2em] text-[#b8a58d]">ARENA • TEAM BATTLE</span>
+        <span class="text-[10px] tracking-[.2em] text-[#b8a58d]">ARENA • TEAM BATTLE <b class="ml-2 text-cyan-200 tracking-normal">TIME <span id="match-timer" class="font-mono text-sm text-white tabular-nums">00:00</span></b></span>
         <span id="match-state" class="text-[10px] text-[#d8c5a9]">SẴN SÀNG</span>
       </div>
       <!-- Canvas -->
@@ -835,6 +851,8 @@
       seraphvessel: { name:'Seraph Vessel Ball', color:'#f5e6b8', secondaryColor:'#9b7d3b', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'✧' },
       nogitsune: { name:'Nogitsune Ball', color:'#fffdf5', secondaryColor:'#9b382b', hp:99, maxHp:99, radius:18, speed:BASE_SPEED*.99, contactDmg:9, icon:'🦊' },
       hakumen: { name:'Hakumen Ball', color:'#eaf5ff', secondaryColor:'#789bc8', hp:100, maxHp:100, radius:18, speed:BASE_SPEED*1.2, contactDmg:2, icon:'🌙' },
+      snowy: { name:'Snowy Ball', color:'#dff7ff', secondaryColor:'#8bd5f2', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*1.15, contactDmg:4, icon:'❄️' },
+      plague: { name:'Plague Doctor', color:'#090e0b', secondaryColor:'#22c55e', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*.85, contactDmg:3, icon:'☣️' },
       leviathan: { name:'Leviathan Ball', color:'#063b58', secondaryColor:'#021b2a', hp:110, maxHp:110, radius:18, speed:BASE_SPEED*0.8, contactDmg:6, icon:'🌊' }
     };
 
@@ -1123,6 +1141,8 @@
       warriorvessel: { awakening:12, awakenedMaxHp:120, collision:10, speedMult:1.35, spearWindup:2.25, spearRangeDiam:4.75, spearDamage:25, spearHeal:12, sharedDeathDuration:7, humanSpeedPerHit:.02, humanSpeedDuration:5, maxHumanSpeedStacks:15, selfDeathChancePerDamage:.0025, funeralMaxHpLoss:20, funeralDamage:20 },
       seraphvessel: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, forcedDuration:4, silenceDuration:2, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:1.5, fearDuration:6, environmentFailChance:.5, failHeal:15 },
       nogitsune: { charmThreshold:.5, foxCycle:2.5, foxCount:3, foxArmDelay:1.25, foxSpeedMult:1.5, foxDamage:2, foxHeal:1, cycleReductionPerDamage:.02, minFoxCycle:.35, executionWaveDamage:5, executionWaveRadius:220, executionWaveDuration:.78 },
+      snowy: { throwInterval:1.5, snowballDamage:4, frostbiteDuration:10, maxFrostbiteStacks:5, slowPerStack:.2, damageReductionPerStack:.1, freezeBreakDelay:3, freezeBreakDamage:10 },
+      plague: { throwInterval:2, baseDamage:4, shieldDamageRatio:.20, plagueDuration:12, maxPlagueStacks:20, missingHpDamagePerStack:.0025, expiryFollowupChance:.35, expiryFollowupDelay:1, projectileSpeed:480 },
       hakumen: { moonShieldMax:500, passiveShieldPerSecond:3, hpSacrifice:3, hpSacrificeInterval:3, moonStrikeInterval:4.5, moonStrikeConsumeRatio:.5, moonStrikeBaseDamage:5, moonStrikeShieldDamageRatio:3.25, moonStrikeRadiusDiameters:6.15, moonStrikeRestoreBase:5, moonlitDuration:5.5, moonlitHealShare:1 }
     };
 
@@ -1377,7 +1397,7 @@
     }
     function clearVesselStatuses(ball){
       for(const k of ['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','seraphBleedTimer','seraphFearTimer','seraphForcedTimer','seraphWallStunPending','aegisFearedTimer','aegisHealBlockTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'])if(typeof ball[k]==='number')ball[k]=0;
-      ball.slowFactor=1;ball.pistoleerSlowFactor=1;ball.seraphForcedOwner=null;ball.seraphForcedVx=0;ball.seraphForcedVy=0;ball.seraphBleedOwner=null;ball.qiBurnOwner=null;ball.qiWindPushOwner=null;ball.qiWindPushed=false;ball.burnOwner=null;ball.viperPoisonOwner=null;ball.cosmosOverloaded=false;ball.wardenDeathMark=null;ball.wardenExecutionMark=null;
+      ball.frostbiteStacks=[];ball.slowFactor=1;ball.pistoleerSlowFactor=1;ball.seraphForcedOwner=null;ball.seraphForcedVx=0;ball.seraphForcedVy=0;ball.seraphBleedOwner=null;ball.qiBurnOwner=null;ball.qiWindPushOwner=null;ball.qiWindPushed=false;ball.burnOwner=null;ball.viperPoisonOwner=null;ball.cosmosOverloaded=false;ball.wardenDeathMark=null;ball.wardenExecutionMark=null;
     }
     function applyWarriorLastFuneral(owner,victim){
       if(!owner||owner.typeKey!=='warriorvessel'||!victim||victim.warriorFuneralTriggered)return;
@@ -1599,7 +1619,7 @@
           b.seraphNailTimer-=dt;if(b.seraphNailTimer<=0&&b.seraphPurgeTimer<=0){const nailCfg=SKILL_CONFIG.seraphvessel;b.seraphNailTimer=nailCfg.nailInterval;const target=getNearestEnemy(b);if(target){const base=Math.atan2(target.y-b.y,target.x-b.x),speed=BASE_SPEED*nailCfg.nailSpeedMult;for(let i=0;i<nailCfg.nailCount;i++){const deg=(i-(nailCfg.nailCount-1)/2)*nailCfg.nailSpreadDeg;const a=base+deg*Math.PI/180;seraphNailProjectiles.push({owner:b,x:b.x,y:b.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:3,hit:false});}}}
         }
       }
-      for(let i=seraphNailProjectiles.length-1;i>=0;i--){const p=seraphNailProjectiles[i],o=p.owner;p.life-=dt;p.x+=p.vx;p.y+=p.vy;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#fff1b8';ctx.shadowBlur=12;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-2);ctx.lineTo(-11,0);ctx.lineTo(-7,2);ctx.closePath();ctx.fill();ctx.restore();const target=getOpponents(o).find(e=>Math.hypot(e.x-p.x,e.y-p.y)<=e.radius+o.radius*SKILL_CONFIG.seraphvessel.nailWidthDiam);if(target&&!p.hit){p.hit=true;target.takeDamage(SKILL_CONFIG.seraphvessel.nailDamage,'Seraph Vessel • Divine Nails',false,o);const a=Math.atan2(p.vy,p.vx),sp=target.baseSpeed*SKILL_CONFIG.seraphvessel.forcedSpeedMult;target.seraphForcedTimer=SKILL_CONFIG.seraphvessel.forcedDuration;target.seraphForcedVx=Math.cos(a)*sp;target.seraphForcedVy=Math.sin(a)*sp;target.seraphForcedOwner=o;target.seraphFearTimer=Math.max(target.seraphFearTimer||0,SKILL_CONFIG.seraphvessel.fearDuration);target.cosmosSilenceTimer=Math.max(target.cosmosSilenceTimer||0,SKILL_CONFIG.seraphvessel.silenceDuration);createFloatingText(target.x,target.y-target.radius-30,`NỘI TẠI BỊ PHONG ẤN · ${SKILL_CONFIG.seraphvessel.silenceDuration}s`,'#c4b5fd');createParticles(target.x,target.y,'#c4b5fd',10,.85);for(const ally of getAllBalls().filter(a=>a.team===o.team&&a.hp>0&&!a.isDead)){if(ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone){const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+5*wrathHealingScale(ally));const healed=ally.hp-before;if(healed>0){createFloatingText(ally.x,ally.y-ally.radius-14,`+${healed.toFixed(0)} HP · DIVINE NAIL`,'#fff1b8');createParticles(ally.x,ally.y,'#fff1b8',6,.75);}}}createParticles(target.x,target.y,'#fff1b8',8,1.0);createParticles(target.x,target.y,'#77706a',5,.65);}if(p.life<=0||p.hit||p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)seraphNailProjectiles.splice(i,1);}
+      for(let i=seraphNailProjectiles.length-1;i>=0;i--){const p=seraphNailProjectiles[i],o=p.owner;p.life-=dt;p.x+=p.vx;p.y+=p.vy;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.shadowColor='#fff1b8';ctx.shadowBlur=12;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-2);ctx.lineTo(-11,0);ctx.lineTo(-7,2);ctx.closePath();ctx.fill();ctx.restore();const target=getOpponents(o).find(e=>Math.hypot(e.x-p.x,e.y-p.y)<=e.radius+o.radius*SKILL_CONFIG.seraphvessel.nailWidthDiam);if(target&&!p.hit){p.hit=true;target.takeDamage(SKILL_CONFIG.seraphvessel.nailDamage,'Seraph Vessel • Divine Nails',false,o);const a=Math.atan2(p.vy,p.vx),sp=target.baseSpeed*SKILL_CONFIG.seraphvessel.forcedSpeedMult;target.seraphForcedTimer=1e9;target.seraphForcedVx=Math.cos(a)*sp;target.seraphForcedVy=Math.sin(a)*sp;target.seraphForcedOwner=o;target.seraphFearTimer=Math.max(target.seraphFearTimer||0,SKILL_CONFIG.seraphvessel.fearDuration);target.cosmosSilenceTimer=Math.max(target.cosmosSilenceTimer||0,SKILL_CONFIG.seraphvessel.silenceDuration);createFloatingText(target.x,target.y-target.radius-30,`NỘI TẠI BỊ PHONG ẤN · ${SKILL_CONFIG.seraphvessel.silenceDuration}s`,'#c4b5fd');createParticles(target.x,target.y,'#c4b5fd',10,.85);for(const ally of getAllBalls().filter(a=>a.team===o.team&&a.hp>0&&!a.isDead)){if(ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone){const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+5*wrathHealingScale(ally));const healed=ally.hp-before;if(healed>0){createFloatingText(ally.x,ally.y-ally.radius-14,`+${healed.toFixed(0)} HP · DIVINE NAIL`,'#fff1b8');createParticles(ally.x,ally.y,'#fff1b8',6,.75);}}}createParticles(target.x,target.y,'#fff1b8',8,1.0);createParticles(target.x,target.y,'#77706a',5,.65);}if(p.life<=0||p.hit||p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)seraphNailProjectiles.splice(i,1);}
       for(let i=sharedDeathLinks.length-1;i>=0;i--){const l=sharedDeathLinks[i];if(!l.after){l.timer=Math.max(0,l.timer-dt);if(l.timer<=0){l.owner.vesselSharedDeathActive=false;if(l.pendingTargets.length){l.after=true;l.tick=0;l.pendingTargets.forEach(t=>{t.sharedDeathLocked=true;t.sharedDeathGravestone=true;createFloatingText(t.x,t.y-t.radius-22,'🪦 LAST FUNERAL','#e5e7eb');});}else{l.target.sharedDeathLocked=false;sharedDeathLinks.splice(i,1);}}}else{l.tick-=dt;if(l.tick<=0){l.tick=.1;for(const t of [...l.pendingTargets]){if(t.hp>0&&!t.isDead){createShockwave(t.x,t.y,t.radius*1.65,'#8b2933',2);createParticles(t.x,t.y,'#8b2933',3,.45);t.takeDamage(1,'Shared Death • Last Funeral',true,l.owner);}else{createParticles(t.x,t.y,'#171316',18,1.15);createParticles(t.x,t.y,'#7d2933',8,.8);createFloatingText(t.x,t.y-t.radius-16,'🪦 DISSOLVED','#9a6b70');if(!l.funeralApplied){applyWarriorLastFuneral(l.owner,t);l.funeralApplied=true;}l.pendingTargets.splice(l.pendingTargets.indexOf(t),1);}}if(!l.pendingTargets.length)sharedDeathLinks.splice(i,1);}}}
     }
 
@@ -1805,8 +1825,9 @@
             const front=wave.progress,halfShark=wave.sharkLength*.5;
             if(along>=front-halfShark-enemy.radius&&along<=front+halfShark+enemy.radius&&side<=wave.laneWidth*.5+enemy.radius){
               wave.hitIds.add(enemy.id);
-              const hpDiff=Math.abs(owner.hp-enemy.hp);
-              const extra=Math.max(1,hpDiff*(owner.hp>enemy.hp?1:(owner.hp<enemy.hp?.5:1)));
+              const ownerHpPct=owner.maxHp>0?owner.hp/owner.maxHp*100:0,enemyHpPct=enemy.maxHp>0?enemy.hp/enemy.maxHp*100:0;
+              const hpPctGap=Math.abs(ownerHpPct-enemyHpPct);
+              const extra=Math.max(1,hpPctGap*(ownerHpPct>enemyHpPct?1:(ownerHpPct<enemyHpPct?.5:1)));
               const damage=SKILL_CONFIG.leviathan.sharkDamage+extra;
               enemy.takeDamage(damage,'Leviathan • Sóng Cá Mập',false,owner);
               if(owner.hp>0&&!owner.isDead){
@@ -1872,6 +1893,8 @@
     function isDuoBattleMode(){return gameMode==='2v2'||gameMode==='6v6';}
     function setArenaSize(){const w=isDuoBattleMode()?616:440,h=isDuoBattleMode()?484:440;canvas.width=w;canvas.height=h;rebuildArenaBackground();canvas.style.width=`min(${w}px, calc(100vw - 24px))`;const hud=document.getElementById('p1-hp-container')?.parentElement?.parentElement?.parentElement;const state=document.getElementById('match-state')?.parentElement;if(hud)hud.style.width=`min(${w}px, calc(100vw - 24px))`;if(state)state.style.width=`min(${w}px, calc(100vw - 24px))`;const extra=document.getElementById('team-hud-extra');if(extra)extra.style.width=`min(${w}px, calc(100vw - 24px))`; }
     let qiProjectiles=[];
+    let plagueProjectiles=[];
+    let plagueDelayedShots=[];
     let leviathanSharkWaves=[];
     let fireTrails = [];
     let assassinShurikens = [];
@@ -1978,6 +2001,8 @@
       seraphvessel:{role:'Hỗ Trợ',desc:'Vật chủ thiên sứ: thanh tẩy trạng thái toàn đội, áp đặt Divine Pressure và bắn Divine Nails đẩy đối thủ vào tường.'},
       hakumen:{role:'Đấu Sĩ',desc:'Nguyệt Thuẫn vĩnh viễn lấp lánh như pha lê, ưu tiên chặn sát thương và bảo vệ Hakumen khỏi khống chế. Triệu hồi Nguyệt Quang rực rỡ, để lại Trăng Non trên kẻ địch.'},
       nogitsune:{role:'Xạ Thủ',desc:'Hào quang trắng lấp lánh phủ ánh đỏ gỉ sét. Khi kẻ địch xuống dưới 50% HP, Nogitsune đặt Lá Chắn Linh Hồn bằng HP còn lại và tích Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tung Sát Khí kết liễu; Ngọn Lửa Hồ Ly tự săn mục tiêu, phá Lá Chắn Linh Hồn, gây sát thương và hồi máu.'},
+      snowy:{role:'Hỗ Trợ',desc:'Ném cầu tuyết vào kẻ địch gây nhiều sát thương nhất. Frostbite cộng dồn làm chậm và giảm sát thương; đủ 5 tầng sẽ đóng băng mục tiêu cho đến khi bị phá vỡ.'},
+      plague:{role:'Xạ Thủ',desc:'Phóng đạn dịch bệnh tự truy đuổi mục tiêu, gây sát thương dựa trên tổng khiên hiện tại. Plague cộng dồn tối đa 20 tầng, bào mòn HP đã mất mỗi giây và khi tự hết hạn sẽ kích hoạt đạn truy kích.'},
       leviathan:{role:'Đỡ Đòn',desc:'Mỗi lần thật sự nhận sát thương tạo Lạnh Giá để chặn đòn kế tiếp; khi Lạnh Giá bị tiêu hao, tích Phẫn Nộ. Tiêu hao Phẫn Nộ để cướp tốc độ toàn bộ địch và phóng Sóng Cá Mập xuyên chiến trường.'}
     };
     const BALL_SKINS = [
@@ -2004,6 +2029,33 @@
     const kittyFormControl=document.getElementById('kitty-form-control');
     const gameModeSelect = document.getElementById('game-mode');
     const teamExtraSelects = document.getElementById('team-extra-selects');
+    const testModePanel=document.getElementById('test-mode-panel');
+    const testBaseControls=document.getElementById('test-base-controls');
+    const testSkillControls=document.getElementById('test-skill-controls');
+    const testSkillOverridesByType={};
+    const testBaseOverridesBySide={1:{},2:{}};
+    let testOriginalSkillConfig=null;
+    const testFieldLabels={throwInterval:'Khoảng cách giữa hai lần bắn (giây)',baseDamage:'Sát thương cơ bản',shieldDamageRatio:'Tỷ lệ sát thương theo khiên',plagueDuration:'Thời gian Plague (giây)',maxPlagueStacks:'Số tầng Plague tối đa',missingHpDamagePerStack:'Hệ số sát thương theo HP đã mất',expiryFollowupChance:'Tỷ lệ bắn bồi khi hết hạn',expiryFollowupDelay:'Độ trễ đạn bồi (giây)',projectileSpeed:'Tốc độ đạn (px/giây)'};
+    function isTestMode(){return gameModeSelect.value==='test1v1';}
+    function restoreTestSkillConfig(){if(testOriginalSkillConfig){for(const key of Object.keys(SKILL_CONFIG)){if(testOriginalSkillConfig[key])Object.assign(SKILL_CONFIG[key],testOriginalSkillConfig[key]);}testOriginalSkillConfig=null;}}
+    function applyTestSkillConfig(){
+      restoreTestSkillConfig();
+      if(!isTestMode())return;
+      testOriginalSkillConfig=JSON.parse(JSON.stringify(SKILL_CONFIG));
+      for(const [type,values] of Object.entries(testSkillOverridesByType)){if(SKILL_CONFIG[type])for(const [field,value] of Object.entries(values)){if(typeof SKILL_CONFIG[type][field]==='number'&&Number.isFinite(Number(value)))SKILL_CONFIG[type][field]=Number(value);}}
+    }
+    function testBaseDefault(side){const key=side===1?p1Select.value:p2Select.value,cfg=BALL_TYPES[key];return cfg?{maxHp:cfg.maxHp,contactDmg:cfg.contactDmg,speedMult:cfg.speed/BASE_SPEED}:{};}
+    function renderTestPanel(){
+      if(!testModePanel)return;const active=isTestMode();testModePanel.classList.toggle('hidden',!active);if(!active)return;
+      const sides=[{side:1,key:p1Select.value,label:'TEAM 1 · BÊN TRÁI'},{side:2,key:p2Select.value,label:'TEAM 2 · BÊN PHẢI'}];
+      testBaseControls.innerHTML=sides.map(({side,key,label})=>{const cfg=BALL_TYPES[key];if(!cfg)return `<div class="rounded-lg border border-slate-700 p-2 text-xs">${label}: Chưa chọn Ball</div>`;const ov=testBaseOverridesBySide[side];const vals={...testBaseDefault(side),...ov};return `<section class="rounded-lg border border-slate-700 bg-slate-950/50 p-2"><div class="flex items-center justify-between mb-2"><b class="text-[10px] text-${side===1?'cyan':'rose'}-200">${label} · ${cfg.name}</b><button type="button" class="arena-btn" data-test-base-reset="${side}">RESET</button></div><div class="grid grid-cols-3 gap-2">${[['maxHp','HP tối đa',1,9999],['contactDmg','Va chạm',0,999],['speedMult','Tốc độ × BASE_SPEED',0.1,5]].map(([field,label,min,max])=>`<label class="text-[9px] text-slate-400">${label}<input class="arena-input mt-1" type="number" step="${field==='speedMult'?'0.05':'1'}" min="${min}" max="${max}" data-test-base-side="${side}" data-test-base-field="${field}" value="${Number(vals[field]).toFixed(field==='speedMult'?2:0)}"></label>`).join('')}</div></section>`;}).join('');
+      const selected=[...new Set(sides.map(x=>x.key).filter(Boolean))];
+      testSkillControls.innerHTML=selected.map(key=>{const cfg=(testOriginalSkillConfig&&isTestMode()?testOriginalSkillConfig[key]:SKILL_CONFIG[key]);if(!cfg||!Object.keys(cfg).length)return '';const vals=testSkillOverridesByType[key]||{};return `<section class="rounded-lg border border-emerald-700/50 bg-slate-950/50 p-2"><div class="flex items-center justify-between mb-2"><b class="text-[10px] text-emerald-200">⚙️ ${BALL_TYPES[key].name} · THAM SỐ KỸ NĂNG</b><button type="button" class="arena-btn" data-test-skill-reset="${key}">RESET BALL</button></div><div class="grid grid-cols-2 gap-2">${Object.entries(cfg).filter(([,v])=>typeof v==='number'&&Number.isFinite(v)).map(([field,value])=>`<label class="text-[9px] text-slate-400">${testFieldLabels[field]||field.replace(/([A-Z])/g,' $1')}<input class="arena-input mt-1" type="number" step="${Number.isInteger(value)?1:'any'}" data-test-skill-type="${key}" data-test-skill-field="${field}" value="${Number(vals[field]??value)}"></label>`).join('')}</div></section>`;}).join('')||'<div class="text-[10px] text-slate-400">Ball này chưa có tham số số trong SKILL_CONFIG.</div>';
+    }
+    function resetTestAll(){for(const key of Object.keys(testSkillOverridesByType))delete testSkillOverridesByType[key];testBaseOverridesBySide[1]={};testBaseOverridesBySide[2]={};restoreTestSkillConfig();renderTestPanel();}
+    testModePanel.addEventListener('input',e=>{const el=e.target;if(el.dataset.testBaseSide){const side=Number(el.dataset.testBaseSide),field=el.dataset.testBaseField;testBaseOverridesBySide[side][field]=Number(el.value);}if(el.dataset.testSkillType){const type=el.dataset.testSkillType,field=el.dataset.testSkillField;(testSkillOverridesByType[type]??={})[field]=Number(el.value);}});
+    testModePanel.addEventListener('click',e=>{const base=e.target.closest('[data-test-base-reset]');if(base){testBaseOverridesBySide[Number(base.dataset.testBaseReset)]={};renderTestPanel();return;}const skill=e.target.closest('[data-test-skill-reset]');if(skill){delete testSkillOverridesByType[skill.dataset.testSkillReset];renderTestPanel();}});
+    document.getElementById('test-reset-all').addEventListener('click',resetTestAll);
     const allBallOptions = Array.from(p1Select.options).map(o=>({value:o.value,text:o.textContent}));
     [p3Select,p4Select].forEach(sel=>allBallOptions.forEach(o=>{const op=document.createElement('option');op.value=o.value;op.textContent=o.text;sel.appendChild(op);}));
     p3Select.value=''; p4Select.value='';
@@ -2022,8 +2074,9 @@
       updateKittyFormUi();
     }
     setDraftModeUi();
+    renderTestPanel();
 
-    gameModeSelect.addEventListener('change',()=>{if(animationFrameId!==null)cancelAnimationFrame(animationFrameId);animationFrameId=null;if(draftRuneInterval){clearInterval(draftRuneInterval);draftRuneInterval=null;}if(draftBreakTimeout){clearTimeout(draftBreakTimeout);draftBreakTimeout=null;}draftState=null;document.getElementById('draft-modal').classList.add('hidden');document.getElementById('draft-modal').classList.remove('flex');document.getElementById('draft-rune-banner').classList.add('hidden');gameOver=true;gameEnding=false;aimStage=false;matchStarted=false;gameMode=gameModeSelect.value==='draft6v6'?'2v2':gameModeSelect.value==='draft3v3'?'1v1':gameModeSelect.value;setDraftModeUi();setArenaSize();winnerOverlay.classList.add('hidden');document.getElementById('match-state').textContent='SẴN SÀNG';drawIdleFrame();});
+    gameModeSelect.addEventListener('change',()=>{restoreTestSkillConfig();if(animationFrameId!==null)cancelAnimationFrame(animationFrameId);animationFrameId=null;if(draftRuneInterval){clearInterval(draftRuneInterval);draftRuneInterval=null;}if(draftBreakTimeout){clearTimeout(draftBreakTimeout);draftBreakTimeout=null;}draftState=null;document.getElementById('draft-modal').classList.add('hidden');document.getElementById('draft-modal').classList.remove('flex');document.getElementById('draft-rune-banner').classList.add('hidden');gameOver=true;gameEnding=false;aimStage=false;matchStarted=false;gameMode=gameModeSelect.value==='draft6v6'?'2v2':gameModeSelect.value==='draft3v3'?'1v1':gameModeSelect.value;setDraftModeUi();renderTestPanel();setArenaSize();winnerOverlay.classList.add('hidden');document.getElementById('match-state').textContent='SẴN SÀNG';drawIdleFrame();});
     const btnStart = document.getElementById('btn-start');
     const btnRestart = document.getElementById('btn-restart');
     const winnerOverlay = document.getElementById('winner-overlay');
@@ -2354,6 +2407,7 @@
     // Dấu ấn thị giác riêng cho từng chiến binh. Không thay đổi thông số chiến đấu.
     function drawBallSignatureVFX(ball) {
       const x = ball.x, y = ball.y, r = ball.radius, t = globalTick;
+      if(ball.typeKey==='plague'&&(ball.plagueStacks||[]).length){ctx.save();ctx.globalAlpha=.8;ctx.strokeStyle='#4ade80';ctx.shadowColor='#22c55e';ctx.shadowBlur=12;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.radius+5+Math.sin(globalTick*.12)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#bbf7d0';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText('☣ '+ball.plagueStacks.length,ball.x,ball.y-ball.radius-13);ctx.restore();}
       if(ball.typeKey==='leviathan'){
         ctx.save();ctx.globalCompositeOperation='lighter';
         const pulse=.55+.45*Math.sin(t*.095),outer=r*(2.0+.13*Math.sin(t*.065));
@@ -2800,6 +2854,7 @@
       if ((target.burnStacks || 0) > 0 || (target.burnTimer || 0) > 0) {
         removed++; target.burnStacks = 0; target.burnTimer = 0; target.burnTickTimer = 0;
       }
+      if(target.frostbiteStacks?.length){removed++;target.frostbiteStacks=[];}
       if ((target.slowTimer || 0) > 0 || (target.slowFactor || 1) < 1) {
         removed++; target.slowTimer = 0; target.slowFactor = 1;
       }
@@ -2827,6 +2882,7 @@
       if (!target) return;
       const choices=[];
       if ((target.burnStacks||0)>0 || (target.burnTimer||0)>0) choices.push('burn');
+      if(target.frostbiteStacks?.length)choices.push('frostbite');
       if ((target.slowTimer||0)>0) choices.push('slow');
       if ((target.stunTimer||0)>0) choices.push('stun');
       if ((target.viperPoisonStacks||0)>0 || (target.viperPoisonTimer||0)>0) choices.push('poison');
@@ -2836,6 +2892,7 @@
       if (!choices.length) return;
       const status=choices[Math.floor(Math.random()*choices.length)];
       if(status==='burn'){target.burnStacks=0;target.burnTimer=0;target.burnTickTimer=0;}
+      if(status==='frostbite')target.frostbiteStacks=[];
       if(status==='slow'){target.slowTimer=0;target.slowFactor=1;}
       if(status==='stun') target.stunTimer=0;
       if(status==='poison'){target.viperPoisonStacks=0;target.viperPoisonTimer=0;target.viperPoisonTickTimer=0;}
@@ -2952,6 +3009,8 @@
         this.rubyAuraTimer = 3; this.rubyAllyAverageTimer = 0; this.rubyRescuePulseTimer = 1; this.rubyDamageImmuneTimer = 0; this.rubyFirstDeathUsed = false; this.rubyShattered = false; this.rubyAuraPulse = 0;
         this.pistoleerCycleTimer=3; this.pistoleerBurstShotsLeft=0; this.pistoleerBurstShotTimer=0; this.pistoleerSigar=0; this.pistoleerUltTimer=0; this.pistoleerUltTickTimer=0; this.pistoleerUltSlowTimer=0; this.pistoleerSlowTimer=0; this.pistoleerSlowStacks=0; this.pistoleerBleedStacks=0; this.pistoleerBleedTimer=0; this.pistoleerFacingAngle=this.team===1?0:Math.PI;
         this.vesselAwakeningTimer=12;this.vesselAwakened=false;this.vesselSpeedStacks=[];this.vesselSpearTimer=2.5;this.vesselSpearWindup=0;this.vesselSpearReady=false;this.vesselSpearAttackTimer=0;this.vesselSpearHitIds=new Set();this.vesselSharedDeathActive=false;
+        this.snowyShotTimer=SKILL_CONFIG.snowy.throwInterval;this.snowDamageTotals={};this.frostbiteStacks=[];this.snowFreezeUntil=0;this.snowFreezeStarted=0;this.snowFreezeOwner=null;
+        this.plagueShotTimer=SKILL_CONFIG.plague.throwInterval;this.plagueStacks=[];this.plagueTickTimer=1;
         this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=SKILL_CONFIG.seraphvessel.nailInterval;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphWallStunPending=0;
         this.nogitsuneCharmStacks={};this.nogitsuneFoxCycleTimer=SKILL_CONFIG.nogitsune.foxCycle;this.nogitsuneDamageDealt=0;this.nogitsuneThresholdSeen={};
         this.vesselAwakeningCharging=false;this.vesselAwakeningSavedVx=0;this.vesselAwakeningSavedVy=0;this.vesselHitFlash=0;this.vesselSpearHealApplied=false;
@@ -3138,6 +3197,8 @@
         if(this.typeKey==='kitty'&&this.kittyHasteTimer>0)speed*=2;
         if(this.pistoleerUltSlowTimer>0)speed*=0.25;else if(this.pistoleerSlowTimer>0)speed*=this.pistoleerSlowFactor||1;
         speed *= this.slowFactor;
+        if(this.frostbiteStacks?.length)speed*=Math.max(.05,1-this.frostbiteStacks.length*SKILL_CONFIG.snowy.slowPerStack);
+        if(this.snowFreezeUntil>simulationTimeMs)return 0;
         if (this.typeKey === 'reaper' && this.reaperSpeedBoostTimer > 0) speed *= SKILL_CONFIG.reaper.speedBoostMult;
         if (this.typeKey === 'wukong' && this.wukongSweepTimer > 0) speed *= SKILL_CONFIG.wukong.sweepSpeedBonus;
         if (this.typeKey === 'ronin') speed *= this.roninSpeedMult;
@@ -3169,8 +3230,7 @@
         if(this.seraphBleedTimer>0){this.seraphBleedTimer=Math.max(0,this.seraphBleedTimer-FIXED_STEP_SECONDS);this.seraphBleedTick=(this.seraphBleedTick||0)+FIXED_STEP_SECONDS;if(this.seraphBleedTick>=1){this.seraphBleedTick-=1;this.takeDamage(1,'Seraph Vessel • Xuất Huyết',true,this.seraphBleedOwner||null);}if(this.seraphBleedTimer<=0){this.seraphBleedTick=0;this.seraphBleedOwner=null;}}
         if(this.seraphFearTimer>0)this.seraphFearTimer=Math.max(0,this.seraphFearTimer-FIXED_STEP_SECONDS);
         if(this.vesselHitFlash>0)this.vesselHitFlash=Math.max(0,this.vesselHitFlash-FIXED_STEP_SECONDS);
-        // Divine Nail's forced movement duration must elapse even while the target is stunned.
-        if(this.seraphForcedTimer>0){this.seraphForcedTimer=Math.max(0,this.seraphForcedTimer-FIXED_STEP_SECONDS);if(this.seraphForcedTimer<=0){this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphForcedOwner=null;}}
+        // Divine Nail's forced movement persists until the target reaches an arena wall.
         if(this.pistoleerSlowTimer>0){this.pistoleerSlowTimer=Math.max(0,this.pistoleerSlowTimer-FIXED_STEP_SECONDS);if(this.pistoleerSlowTimer<=0){this.pistoleerSlowStacks=0;this.pistoleerSlowFactor=1;}}
         if(this.typeKey==='cosmos'){this.stunTimer=0;this.drownedTimer=0;this.slowTimer=0;this.slowFactor=1;}
         if(this.cosmosOverloaded){if(this.typeKey==='warden'&&this.wardenDash)this.finishWardenHook(true);return;}
@@ -3273,6 +3333,8 @@
             updateHUD();
           }
         }
+
+        if(this.snowFreezeUntil>simulationTimeMs){this.vx=0;this.vy=0;return;}
 
         if (this.bladeDashAnim && !aegisFeared) {
           this.bladeDashAnim.progress += FIXED_STEP_SECONDS;
@@ -4200,7 +4262,7 @@
         if (this.dragonCleanseTimer >= cfg.cleanseInterval) {
           this.dragonCleanseTimer -= cfg.cleanseInterval;
           // Long Khi: cleanse every hostile status/mark, then grant an unremovable seal and brief immunity.
-          this.burnStacks = 0; this.burnTimer = 0; this.slowTimer = 0; this.slowFactor = 1; removeOneBloomStack(this);
+          this.burnStacks = 0; this.burnTimer = 0; this.slowTimer = 0; this.slowFactor = 1; this.frostbiteStacks=[]; removeOneBloomStack(this);
           this.stunTimer = 0; this.drownedTimer = 0; this.oceanicMarks = 0; this.blessingMarks = 0;
           this.grantDragonSeal();
           this.dragonInvulnerableTimer = cfg.invulnerableDuration;
@@ -4721,13 +4783,16 @@
           if(shared){this.hp=1;if(this.team===shared.teamB){this.sharedDeathPendingDeath=true;this.sharedDeathLocked=true;this.sharedDeathGravestone=true;if(!shared.pendingTargets.includes(this))shared.pendingTargets.push(this);}createFloatingText(this.x,this.y-this.radius-18,'🪦 DEATH DENIED','#a75b62');updateHUD();return;}
           const lost=Math.max(0,this.hp);this.hp=0;this.shield=0;this.aegisBarrier=0;this.pykeGrayHp=0;this.pykeGrayLayers=[];if(attacker&&lost>0&&frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(attacker.id,(ledger.get(attacker.id)||0)+lost);}endGame(this);updateHUD();return;
         }
+        let snowFreezeBreakBonus=0,snowFreezeHealOwner=null;
+        if(this.snowFreezeUntil>simulationTimeMs){bypassShield=true;snowFreezeHealOwner=this.snowFreezeOwner; if(simulationTimeMs-this.snowFreezeStarted>=SKILL_CONFIG.snowy.freezeBreakDelay*1000){this.snowFreezeUntil=0;snowFreezeBreakBonus=SKILL_CONFIG.snowy.freezeBreakDamage;createParticles(this.x,this.y,'#dffaff',42,2);createParticles(this.x,this.y,'#ffffff',28,1.5);createShockwave(this.x,this.y,90,'#c8f4ff',5);createFloatingText(this.x,this.y-this.radius-24,'❄ TINH THỂ TAN VỠ · +10','#e8fbff');}}
+        amount+=snowFreezeBreakBonus;
         if(this.typeKey==='ruby'&&this.rubyDamageImmuneTimer>0)return;
         if((isDuoBattleMode() && this.shenAllyImmortalTimer>0) || this.wardenGuardTimer>0 || this.bloomImmuneTimer>0 || (this.typeKey==='pyke' && this.isHadesUntargetable())) return;
         const enemy = attacker||getNearestEnemy(this);
         const attackerHadPoison = !!(enemy && (enemy.viperPoisonStacks || 0) > 0);
         amount=runeDamageIncoming(this,enemy,amount,source);
         if(amount<=0){updateHUD();return;}
-        if(enemy)amount=runeDamageOutgoing(enemy,this,amount,source);
+        if(enemy){amount=runeDamageOutgoing(enemy,this,amount,source);if(enemy.frostbiteStacks?.length)amount*=Math.max(.05,1-enemy.frostbiteStacks.length*SKILL_CONFIG.snowy.damageReductionPerStack);}
         if(enemy&&amount>0&&getRune(enemy.side)?.name==='Arcane Breach'){
           const hasShield=(this.shield||0)>0||(this.hakumenMoonShield||0)>0||(this.aegisBarrier||0)>0||(this.nogitsuneSoulShield||0)>0||(this.pykeGrayHp||0)>0||(this.bloomReviveShield||0)>0||(this.dragonTempShield||0)>0||(this.dragonPermanentShield||0)>0||(this.roninTempShield||0)>0||(this.roninPermanentShield||0)>0;
           if(hasShield){const chance=Math.max(.25,Math.min(1,enemy.runeMagicPierceChance||.25));if(Math.random()<chance){bypassShield=true;enemy.runeMagicPierceChance=.25;createFloatingText(enemy.x,enemy.y-enemy.radius-18,'ARCANE BREACH · XUYÊN KHIÊN','#d8b4fe');}else enemy.runeMagicPierceChance=Math.min(1,chance+.25);}
@@ -4861,6 +4926,7 @@
           this.hp = Math.max(0, this.hp - remainingDmg);
           actualHpLoss = oldHp - this.hp;
         }
+        if(snowFreezeHealOwner&&(shieldDamageCredited+actualHpLoss)>0){const frozenDamage=shieldDamageCredited+actualHpLoss;const healSnowy=Math.min(snowFreezeHealOwner.maxHp-snowFreezeHealOwner.hp,frozenDamage);if(healSnowy>0){snowFreezeHealOwner.hp+=healSnowy;createFloatingText(snowFreezeHealOwner.x,snowFreezeHealOwner.y-snowFreezeHealOwner.radius-14,`+${healSnowy.toFixed(1)} HP · TUYẾT HỒI PHỤC`,'#bff7ff');}for(const ally of getAllBalls().filter(b=>b.team===snowFreezeHealOwner.team&&b!==snowFreezeHealOwner&&b.hp>0&&!b.isDead)){const h=Math.min(ally.maxHp-ally.hp,frozenDamage*.5);if(h>0)ally.hp+=h;}}
         const pykeGrayAdded=this.typeKey==='pyke'?Math.max(0,(this.pykeGrayHp||0)-(this._pykeGrayBefore||0)):0;
         // Chỉ tạo Lạnh Giá khi đòn đánh thật sự tiêu hao lá chắn hoặc HP.
         // Khiên hấp thụ toàn bộ vẫn được tính là đã nhận sát thương.
@@ -4868,7 +4934,7 @@
           this.leviathanColdTimer=SKILL_CONFIG.leviathan.coldDuration;
           createParticles(this.x,this.y,'#5bc5df',7,.55);
         }
-        if(enemy&&enemy.team!==this.team){const dealtForCredit=shieldDamageCredited+actualHpLoss+pykeGrayAdded;if(dealtForCredit>0){recordRuneDamage(enemy,dealtForCredit);triggerMagicFirstEcho(enemy,dealtForCredit,source);}if(actualHpLoss>0){runeAfterDamage(enemy,this,actualHpLoss,source);if(frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(enemy.id,(ledger.get(enemy.id)||0)+actualHpLoss);}}}
+        if(enemy&&enemy.team!==this.team){const dealtForCredit=shieldDamageCredited+actualHpLoss+pykeGrayAdded;for(const snowy of getAllBalls().filter(b=>b.typeKey==='snowy'&&b.team!==enemy.team)){snowy.snowDamageTotals[this.id]=(snowy.snowDamageTotals[this.id]||0)+shieldDamageCredited+actualHpLoss;} if(dealtForCredit>0){recordRuneDamage(enemy,dealtForCredit);triggerMagicFirstEcho(enemy,dealtForCredit,source);}if(actualHpLoss>0){runeAfterDamage(enemy,this,actualHpLoss,source);if(frameDamageLedger){let ledger=frameDamageLedger.get(this.id);if(!ledger){ledger=new Map();frameDamageLedger.set(this.id,ledger);}ledger.set(enemy.id,(ledger.get(enemy.id)||0)+actualHpLoss);}}}
         const activeSharedDeath=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(this.team===l.teamA||this.team===l.teamB));
         if(this.hp<=0&&activeSharedDeath&&!this.dragonAbsoluteExecuted&&!this.nogitsuneExecutionActive){
           this.hp=1;
@@ -5834,6 +5900,55 @@
         if(p.life<=0||p.hit||p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)qiProjectiles.splice(i,1);
       }
     }
+
+    let snowyProjectiles=[];
+    function updateAndDrawSnowyMechanics(){
+      const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.snowy;
+      for(const owner of getAllBalls()){
+        if(owner.typeKey!=='snowy'||owner.hp<=0||owner.isDead)continue;
+        owner.snowyShotTimer-=dt;
+        if(owner.snowyShotTimer<=0){owner.snowyShotTimer+=cfg.throwInterval;const enemies=getOpponents(owner).filter(e=>!(e.snowFreezeUntil>simulationTimeMs));const target=enemies.sort((a,b)=>(owner.snowDamageTotals[b.id]||0)-(owner.snowDamageTotals[a.id]||0))[0];if(target)snowyProjectiles.push({owner,target,x:owner.x,y:owner.y,life:5,trail:[]});}
+      }
+      for(const target of getAllBalls()){
+        if(target.frostbiteStacks?.length){for(const st of target.frostbiteStacks)st.timer-=dt;target.frostbiteStacks=target.frostbiteStacks.filter(st=>st.timer>0);}
+        if(target.snowFreezeUntil>simulationTimeMs){target.vx=0;target.vy=0;ctx.save();ctx.translate(target.x,target.y);ctx.globalCompositeOperation='lighter';const pulse=.75+.25*Math.sin(globalTick*.18);ctx.shadowColor='#a8efff';ctx.shadowBlur=24;ctx.strokeStyle=`rgba(224,251,255,${pulse})`;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+globalTick*.003;const x=Math.cos(a)*(target.radius+7),y=Math.sin(a)*(target.radius+7);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.stroke();for(let k=0;k<8;k++){const a=k*Math.PI/4+globalTick*.012;ctx.fillStyle='rgba(228,252,255,.72)';ctx.beginPath();ctx.arc(Math.cos(a)*(target.radius+3),Math.sin(a)*(target.radius+3),2.2,0,Math.PI*2);ctx.fill();}const g=ctx.createRadialGradient(-5,-7,2,0,0,target.radius*1.3);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(179,239,255,.7)');g.addColorStop(1,'rgba(72,158,207,.45)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,target.radius+2,0,Math.PI*2);ctx.fill();ctx.restore();}
+        if(target.frostbiteStacks?.length){for(let k=0;k<Math.min(12,target.frostbiteStacks.length*3);k++){const a=(globalTick*.025+k*2.4)%6.28,rr=target.radius+7+(k*13+globalTick*.9)%18;const x=target.x+Math.cos(a)*rr,y=target.y+Math.sin(a)*rr+(globalTick*.8+k*7)%12;ctx.fillStyle='rgba(220,248,255,.8)';ctx.beginPath();ctx.arc(x,y,1.5+(k%2),0,Math.PI*2);ctx.fill();}ctx.fillStyle='#dffaff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(`❄ ${target.frostbiteStacks.length}/5`,target.x,target.y-target.radius-15);}
+      }
+      for(let i=snowyProjectiles.length-1;i>=0;i--){const p=snowyProjectiles[i],o=p.owner,t=p.target;p.life-=dt;if(!o||o.hp<=0||o.isDead||!t||t.hp<=0||t.isDead||p.life<=0){snowyProjectiles.splice(i,1);continue;}const a=Math.atan2(t.y-p.y,t.x-p.x),sp=360/60;p.x+=Math.cos(a)*sp;p.y+=Math.sin(a)*sp;p.trail.push({x:p.x,y:p.y});if(p.trail.length>9)p.trail.shift();ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<p.trail.length;k++){const q=p.trail[k];ctx.globalAlpha=(k+1)/p.trail.length*.3;ctx.fillStyle='#c9f5ff';ctx.beginPath();ctx.arc(q.x,q.y,2+k*.22,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowColor='#dffaff';ctx.shadowBlur=12;ctx.fillStyle='#eafaff';ctx.strokeStyle='#9ddcf2';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();if(Math.hypot(t.x-p.x,t.y-p.y)<=t.radius+7){const wasFrozen=t.snowFreezeUntil>simulationTimeMs;t.takeDamage(cfg.snowballDamage,'Snowy • Snowball',true,o);if(!wasFrozen&&t.hp>0&&!t.isDead&&t.snowFreezeUntil<=simulationTimeMs){t.frostbiteStacks=t.frostbiteStacks||[];if(t.frostbiteStacks.length<cfg.maxFrostbiteStacks){t.frostbiteStacks.push({timer:cfg.frostbiteDuration});if(t.frostbiteStacks.length>=cfg.maxFrostbiteStacks){t.frostbiteStacks=[];t.snowFreezeStarted=simulationTimeMs;t.snowFreezeUntil=Number.MAX_SAFE_INTEGER;t.snowFreezeOwner=o;createShockwave(t.x,t.y,90,'#dffaff',5);createParticles(t.x,t.y,'#dffaff',38,1.8);createFloatingText(t.x,t.y-t.radius-25,'❄ ĐÓNG BĂNG · FROST CRYSTAL','#e8fbff');}}}snowyProjectiles.splice(i,1);}}
+    }
+
+    function plagueTotalShield(target){
+      // Các lớp này tồn tại độc lập; không cộng thêm lớp nào đã gộp trong shield.
+      return Math.max(0,(target.shield||0)+(target.hakumenMoonShield||0)+(target.aegisBarrier||0)+(target.nogitsuneSoulShield||0));
+    }
+    function launchPlagueProjectile(owner,target,{allowPlague=true,canTriggerExpiry=true}={}){
+      if(!owner||owner.hp<=0||owner.isDead||!target||target.hp<=0||target.isDead)return;
+      plagueProjectiles.push({owner,target,x:owner.x,y:owner.y,vx:0,vy:0,life:5,allowPlague,canTriggerExpiry,trail:[]});
+    }
+    function updateAndDrawPlagueMechanics(){
+      const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.plague;
+      for(const owner of getAllBalls()){
+        if(owner.typeKey!=='plague'||owner.hp<=0||owner.isDead)continue;
+        owner.plagueShotTimer-=dt;
+        if(owner.plagueShotTimer<=0){owner.plagueShotTimer+=Math.max(.05,cfg.throwInterval);const target=getNearestEnemy(owner);if(target)launchPlagueProjectile(owner,target);}
+      }
+      for(const target of getAllBalls()){
+        if(!target.plagueStacks?.length||target.hp<=0||target.isDead)continue;
+        let stacks=target.plagueStacks;
+        for(const stack of stacks)stack.timer-=dt;
+        target.plagueTickTimer=(target.plagueTickTimer??1)-dt;
+        if(target.plagueTickTimer<=0){target.plagueTickTimer+=1;const missing=Math.max(0,target.maxHp-target.hp),damage=missing*cfg.missingHpDamagePerStack*stacks.length;const source=stacks.find(st=>st.owner&&st.owner.hp>0&&!st.owner.isDead)?.owner;if(damage>0)target.takeDamage(damage,'Plague • Dịch Hạch',false,source);}
+        const expired=stacks.filter(st=>st.timer<=0);target.plagueStacks=stacks.filter(st=>st.timer>0);
+        for(const st of expired){const owner=st.owner;if(!st.canTriggerExpiry||!owner||owner.hp<=0||owner.isDead||target.hp<=0||target.isDead)continue;launchPlagueProjectile(owner,target,{allowPlague:true,canTriggerExpiry:false});if(Math.random()<cfg.expiryFollowupChance)plagueDelayedShots.push({owner,target,timer:cfg.expiryFollowupDelay});}
+      }
+      for(let i=plagueDelayedShots.length-1;i>=0;i--){const q=plagueDelayedShots[i];q.timer-=dt;if(q.timer<=0){if(q.owner?.hp>0&&!q.owner.isDead&&q.target?.hp>0&&!q.target.isDead)launchPlagueProjectile(q.owner,q.target,{allowPlague:true,canTriggerExpiry:false});plagueDelayedShots.splice(i,1);}}
+      for(let i=plagueProjectiles.length-1;i>=0;i--){const p=plagueProjectiles[i],o=p.owner,t=p.target;p.life-=dt;if(!o||o.hp<=0||o.isDead||!t||t.hp<=0||t.isDead||p.life<=0){plagueProjectiles.splice(i,1);continue;}
+        const desired=Math.atan2(t.y-p.y,t.x-p.x),speed=cfg.projectileSpeed,dx=Math.cos(desired),dy=Math.sin(desired);p.vx=dx*speed/60;p.vy=dy*speed/60;p.x+=p.vx;p.y+=p.vy;p.trail.push({x:p.x,y:p.y});if(p.trail.length>8)p.trail.shift();
+        ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<p.trail.length;k++){const q=p.trail[k];ctx.globalAlpha=(k+1)/p.trail.length*.25;ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(q.x,q.y,2+(k/p.trail.length)*2,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.translate(p.x,p.y);ctx.rotate(desired);ctx.shadowColor='#4ade80';ctx.shadowBlur=13;ctx.fillStyle='#15803d';ctx.strokeStyle='#86efac';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(8,0);ctx.quadraticCurveTo(4,-5,-2,-3);ctx.quadraticCurveTo(-7,0,-2,4);ctx.quadraticCurveTo(4,6,8,0);ctx.fill();ctx.stroke();ctx.restore();
+        if(Math.hypot(t.x-p.x,t.y-p.y)<=t.radius+7){const damage=cfg.baseDamage+plagueTotalShield(t)*cfg.shieldDamageRatio;t.takeDamage(damage,'Plague Doctor • Đạn Dịch Bệnh',false,o);if(p.allowPlague&&t.hp>0&&!t.isDead&&t.plagueStacks.length<cfg.maxPlagueStacks){if(t.plagueStacks.length===0)t.plagueTickTimer=1;t.plagueStacks.push({owner:o,timer:cfg.plagueDuration,canTriggerExpiry:p.canTriggerExpiry});}createParticles(t.x,t.y,'#4ade80',9,.8);createFloatingText(t.x,t.y-t.radius-20,`☣️ −${damage.toFixed(1)}`,'#86efac');plagueProjectiles.splice(i,1);}
+      }
+    }
+
 
     function updateAndDrawEntities() {
       const now = simulationTimeMs;
@@ -7132,6 +7247,7 @@
         if(name) name.innerText='—';
         if(hpText) hpText.innerText='0/0';
         if(hpBar) hpBar.style.width='0%';
+        const emptyShield=document.getElementById(`${prefix}-shield-bar`);if(emptyShield)emptyShield.style.width='0%';const emptyOverflow=document.getElementById(`${prefix}-shield-overflow`);if(emptyOverflow)emptyOverflow.style.width='0%';
         if(badges) badges.innerHTML='';
         return;
       }
@@ -7143,7 +7259,13 @@
       const pykeGray=ball.typeKey==='pyke' && ball.pykeGrayHp>0?` (◈${ball.pykeGrayHp.toFixed(1)})`:'';
       {
         document.getElementById(`${prefix}-hp-text`).innerText = `${Math.ceil(Math.max(0,ball.hp))}/${ball.maxHp}${ball.hp<=0?' · ĐÃ GỤC':''}${shieldText}${pykeGray}`;
-        document.getElementById(`${prefix}-hp-bar`).style.width = `${Math.max(0, ball.maxHp > 0 ? (ball.hp / ball.maxHp) * 100 : 0)}%`;
+        const hpPct=Math.max(0,ball.maxHp>0?ball.hp/ball.maxHp*100:0);
+        const shieldValue=Math.max(0,(ball.shield||0)+(ball.aegisBarrier||0)+(ball.hakumenMoonShield||0)+(ball.nogitsuneSoulShield||0)+(ball.pykeGrayHp||0)+(ball.bloomReviveShield||0)+(ball.dragonTempShield||0)+(ball.dragonPermanentShield||0)+(ball.roninTempShield||0)+(ball.roninPermanentShield||0));
+        const shieldPct=shieldValue/Math.max(1,ball.maxHp)*100,normalPct=Math.min(shieldPct,100-hpPct),overflowPct=Math.min(hpPct,Math.max(0,shieldPct-normalPct));
+        document.getElementById(`${prefix}-hp-bar`).style.width=`${hpPct}%`;
+        const shieldBar=document.getElementById(`${prefix}-shield-bar`),overflowBar=document.getElementById(`${prefix}-shield-overflow`);
+        if(shieldBar){shieldBar.style.left=`${hpPct}%`;shieldBar.style.width=`${normalPct}%`;}
+        if(overflowBar)overflowBar.style.width=`${overflowPct}%`;
       }
 
       const badges = document.getElementById(`${prefix}-badges`);
@@ -7318,7 +7440,7 @@
       ctx.fillStyle='#030712';ctx.fillRect(0,0,canvas.width,canvas.height);
       const g=ctx.createRadialGradient(canvas.width/2,canvas.height/2,20,canvas.width/2,canvas.height/2,canvas.width*.72);g.addColorStop(0,'rgba(30,41,59,.42)');g.addColorStop(1,'rgba(2,6,23,0)');ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.strokeStyle='rgba(51,65,85,.45)';ctx.lineWidth=1;for(let x=0;x<canvas.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}for(let y=0;y<canvas.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
-      ctx.textAlign='center';ctx.fillStyle='#e8d4b5';ctx.font='900 18px Orbitron, sans-serif';ctx.shadowColor='#c69b5b';ctx.shadowBlur=18;ctx.fillText('BALL BATTLE ARENA',canvas.width/2,canvas.height/2-12);ctx.shadowBlur=0;ctx.fillStyle='#94a3b8';ctx.font='12px sans-serif';ctx.fillText(gameModeSelect.value==='2v2'?'CHỌN 4 BALL · BẮT ĐẦU ĐẤU ĐỘI 2V2':gameModeSelect.value==='draft3v3'?'DRAFT 3V3 · MỖI ĐỘI 3 BALL':gameModeSelect.value==='draft6v6'?'DRAFT 6V6 · 3 CẶP 2V2':'CHỌN BALL · NHẤN BẮT ĐẦU ĐẤU',canvas.width/2,canvas.height/2+18);
+      ctx.textAlign='center';ctx.fillStyle='#e8d4b5';ctx.font='900 18px Orbitron, sans-serif';ctx.shadowColor='#c69b5b';ctx.shadowBlur=18;ctx.fillText('BALL BATTLE ARENA',canvas.width/2,canvas.height/2-12);ctx.shadowBlur=0;ctx.fillStyle='#94a3b8';ctx.font='12px sans-serif';ctx.fillText(gameModeSelect.value==='2v2'?'CHỌN 4 BALL · BẮT ĐẦU ĐẤU ĐỘI 2V2':gameModeSelect.value==='draft3v3'?'DRAFT 3V3 · MỖI ĐỘI 3 BALL':gameModeSelect.value==='draft6v6'?'DRAFT 6V6 · 3 CẶP 2V2':gameModeSelect.value==='test1v1'?'TESTING MODE · TÙY CHỈNH CHỈ SỐ VÀ KỸ NĂNG':'CHỌN BALL · NHẤN BẮT ĐẦU ĐẤU',canvas.width/2,canvas.height/2+18);
     }
 
     function drawAimFrame(){
@@ -7444,10 +7566,12 @@
 
     function initGame(skipDraft=false) {
       leviathanSharkWaves=[];
+      plagueProjectiles=[];plagueDelayedShots=[];snowyProjectiles=[];
       if(!skipDraft){gameMode=gameModeSelect.value;if(gameMode==='draft3v3'||gameMode==='draft6v6'){if(animationFrameId!==null)cancelAnimationFrame(animationFrameId);animationFrameId=null;gameOver=true;gameEnding=false;matchStarted=false;aimStage=false;gamePaused=false;beginDraft();return;}if(draftRuneInterval){clearInterval(draftRuneInterval);draftRuneInterval=null;}if(draftBreakTimeout){clearTimeout(draftBreakTimeout);draftBreakTimeout=null;}draftState=null;document.getElementById('draft-modal').classList.add('hidden');document.getElementById('draft-modal').classList.remove('flex');document.getElementById('draft-rune-banner').classList.add('hidden');setDraftModeUi();}
       if(!draftState){
         const required=gameModeSelect.value==='2v2'?[p1Select,p2Select,p3Select,p4Select]:[p1Select,p2Select];
         const missing=required.some(sel=>!sel.value);
+        applyTestSkillConfig();
         if(missing){gameOver=true;gameEnding=false;matchStarted=false;aimStage=false;document.getElementById('match-state').textContent='HÃY CHỌN ĐỦ BALL TRƯỚC KHI VÀO TRẬN';updateKittyFormUi();drawIdleFrame();return false;}
       }
       if (animationFrameId!==null) cancelAnimationFrame(animationFrameId);
@@ -7483,6 +7607,7 @@
         p4 = gameMode==='2v2'?new Ball('p4',p4Select.value,canvas.width-92,canvas.height*.68,'p2b'):null;
       }
       const startBalls=getAllBalls();
+      if(gameMode==='test1v1'){for(const b of startBalls){const side=b.team===1?1:2,ov=testBaseOverridesBySide[side]||{};if(Number.isFinite(Number(ov.maxHp))&&Number(ov.maxHp)>0){b.maxHp=Number(ov.maxHp);b.hp=b.maxHp;}if(Number.isFinite(Number(ov.contactDmg)))b.contactDmg=Math.max(0,Number(ov.contactDmg));if(Number.isFinite(Number(ov.speedMult)))b.baseSpeed=BASE_SPEED*Math.max(.05,Number(ov.speedMult));}}
       startBalls.forEach((b)=>{
         let a;if(isDuoBattleMode()){a=b.team===1?(-Math.PI/2+Math.random()*Math.PI):(Math.PI/2+Math.random()*Math.PI);}else a=Math.random()*Math.PI*2;
         b.vx=Math.cos(a)*b.baseSpeed;b.vy=Math.sin(a)*b.baseSpeed;
@@ -7492,7 +7617,7 @@
       });
 
       bloomRoses=[];bloomSpawnTimer=0;cosmosNebula=null;cosmosEnvironmentPrevious=null;cosmosPreviousOceanTimer=0;cosmosOverloadOwner=null;cosmosDeferredEnvironment=null;
-      pistoleerShots=[];pistoleerUltEffects=[];seraphNailProjectiles=[];sharedDeathLinks=[];
+      pistoleerShots=[];pistoleerUltEffects=[];seraphNailProjectiles=[];plagueProjectiles=[];plagueDelayedShots=[];snowyProjectiles=[];sharedDeathLinks=[];
       fireTrails = []; assassinShurikens = []; lightningBolts = [];
       soulOrbs = []; activeSoulBeams = []; marksmanTraps = []; marksmanBullets = [];
       ninjaProjectiles = []; reaperIllusions = []; reaperSlashes = []; soundWaves = [];
@@ -7551,6 +7676,7 @@
       document.getElementById('match-state').textContent='TRẬN ĐẤU KẾT THÚC';
       winnerText.innerText=(gameMode==='2v2'||gameMode==='6v6')?`🏆 TEAM ${winnerTeam} CHIẾN THẮNG!\n${winners.map(b=>b.name).join('  +  ')}`:`🏆 ${(defeatedBall===p1?p2:p1).name.toUpperCase()} CHIẾN THẮNG!`;
       matchDurationSeconds=Math.max(0,(simulationTimeMs-matchStartSimulationMs)/1000);
+      const timerEl=document.getElementById('match-timer');if(timerEl){const mm=Math.floor(matchDurationSeconds/60),ss=Math.floor(matchDurationSeconds%60);timerEl.textContent=`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;}
       const statsEl=document.getElementById('match-stats');
       if(statsEl){
         const rows=Object.values(matchStats).sort((a,b)=>b.damage-a.damage);
@@ -7747,6 +7873,8 @@
       beginFrameStats();
       globalTick++;
       simulationTimeMs += FIXED_STEP_MS;
+      matchDurationSeconds=Math.max(0,(simulationTimeMs-matchStartSimulationMs)/1000);
+      const liveTimerEl=document.getElementById('match-timer');if(liveTimerEl){const mm=Math.floor(matchDurationSeconds/60),ss=Math.floor(matchDurationSeconds%60);liveTimerEl.textContent=`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;}
       updateEnvironmentState();
       updateRuneMechanics();
       getAllBalls().forEach(ball=>{
@@ -7844,6 +7972,8 @@
         updateAndDrawLeviathanWaves();
       }
 
+      updateAndDrawSnowyMechanics();
+      updateAndDrawPlagueMechanics();
       updateCosmosSkills();
       updateVesselMechanics();
       updateStormMechanics();
@@ -7922,10 +8052,10 @@
     libraryDetail.addEventListener('click',e=>{
       const notebook=e.target.closest('[data-notebook]'); if(notebook){const key=notebook.dataset.notebook,cfg=BALL_TYPES[key],meta=BALL_LIBRARY[key]||{role:'Đấu Sĩ'};libraryDetail.innerHTML=`<div class="notebook-page"><div class="text-[10px] tracking-[.25em] text-sky-200 font-bold">SỔ TAY CHIẾN BINH · ${(meta.role||'').toUpperCase()}</div><h2 class="text-2xl font-black text-[#f4f9ff] mt-2 mb-1">${cfg.icon} ${cfg.name}</h2><div class="text-[11px] text-[#b9d4ed] mb-4">Hồ sơ nội tại & kỹ năng</div><div class="notebook-rule"></div><p class="text-sm leading-7 text-[#e4f2ff] whitespace-pre-line">${BALL_SKILL_DETAILS[key]||meta.desc}</p><div class="notebook-rule mt-5 mb-4"></div><div class="text-[10px] tracking-[.2em] font-bold text-sky-200 mb-2">THÔNG SỐ VẬN HÀNH</div><div class="grid grid-cols-2 gap-2 mb-4"><div class="rounded border border-[#426b8e] bg-[#102b49]/80 p-2"><b class="text-lg">${cfg.maxHp}</b><small class="block text-[10px]">HP tối đa</small></div><div class="rounded border border-[#426b8e] bg-[#102b49]/80 p-2"><b class="text-lg">${(cfg.speed/BASE_SPEED).toFixed(2)}×</b><small class="block text-[10px]">Tốc độ</small></div><div class="rounded border border-[#426b8e] bg-[#102b49]/80 p-2"><b class="text-lg">${cfg.contactDmg}</b><small class="block text-[10px]">Sát thương va chạm</small></div><div class="rounded border border-[#426b8e] bg-[#102b49]/80 p-2"><b class="text-lg">${cfg.radius}</b><small class="block text-[10px]">Bán kính</small></div></div><div class="text-[10px] tracking-[.2em] font-bold text-sky-200 mb-2">THAM SỐ KỸ NĂNG</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${Object.entries(SKILL_CONFIG[key]||{}).map(([name,value])=>`<div class="flex justify-between gap-3 border-b border-[#c7ad83]/70 py-1 text-[11px]"><span class="text-[#b9d4ed]">${name.replace(/([A-Z])/g,' $1')}</span><b class="text-[#f4f9ff]">${value}</b></div>`).join('')||'<div class="text-xs">Không có tham số cấu hình riêng.</div>'}</div><div class="notebook-rule mt-5"></div><button class="arena-btn mt-4" data-back-notebook="${key}">← QUAY LẠI HỒ SƠ</button></div>`;return;}
       const back=e.target.closest('[data-back-notebook]');if(back){renderLibraryDetail(back.dataset.backNotebook);return;}
-      const pick=e.target.closest('[data-pick]'); if(pick){const key=librarySelectedKey,select=pick.dataset.pick==='p1'?p1Select:p2Select;select.value=key;renderSelectedBallInfo(key);renderRuneUi();updateKittyFormUi();closeBallLibrary();}
+      const pick=e.target.closest('[data-pick]'); if(pick){const key=librarySelectedKey,select=pick.dataset.pick==='p1'?p1Select:p2Select;select.value=key;testBaseOverridesBySide[pick.dataset.pick==='p1'?1:2]={};renderSelectedBallInfo(key);renderRuneUi();updateKittyFormUi();renderTestPanel();closeBallLibrary();}
     });
-    p1Select.addEventListener('change',()=>{renderSelectedBallInfo(p1Select.value);renderRuneUi();updateKittyFormUi();});
-    p2Select.addEventListener('change',()=>{renderSelectedBallInfo(p2Select.value);renderRuneUi();updateKittyFormUi();});
+    p1Select.addEventListener('change',()=>{testBaseOverridesBySide[1]={};renderSelectedBallInfo(p1Select.value);renderRuneUi();updateKittyFormUi();renderTestPanel();});
+    p2Select.addEventListener('change',()=>{testBaseOverridesBySide[2]={};renderSelectedBallInfo(p2Select.value);renderRuneUi();updateKittyFormUi();renderTestPanel();});
     p3Select.addEventListener('change',()=>{renderRuneUi();updateKittyFormUi();});
     p4Select.addEventListener('change',()=>{renderRuneUi();updateKittyFormUi();});
     kittyFormSelect.addEventListener('change',()=>{if(!matchStarted||gameOver)kittyFormChoice=kittyFormSelect.value;});
