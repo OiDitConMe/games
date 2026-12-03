@@ -238,6 +238,7 @@
               <option value="snowy">❄️ Snowy Ball</option>
               <option value="leviathan">🌊 Leviathan Ball</option>
               <option value="raven">🪶 Raven Ball</option>
+              <option value="marionette">🧿 Marionette Ball</option>
             </select>
           </div>
 
@@ -286,6 +287,7 @@
               <option value="snowy">❄️ Snowy Ball</option>
               <option value="leviathan">🌊 Leviathan Ball</option>
               <option value="raven">🪶 Raven Ball</option>
+              <option value="marionette">🧿 Marionette Ball</option>
             </select>
           </div>
 
@@ -856,7 +858,8 @@
       snowy: { name:'Snowy Ball', color:'#dff7ff', secondaryColor:'#8bd5f2', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*1.15, contactDmg:4, icon:'❄️' },
       plague: { name:'Plague Doctor Ball', color:'#090e0b', secondaryColor:'#22c55e', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*.85, contactDmg:3, icon:'☣️' },
       leviathan: { name:'Leviathan Ball', color:'#063b58', secondaryColor:'#021b2a', hp:110, maxHp:110, radius:18, speed:BASE_SPEED*0.8, contactDmg:6, icon:'🌊' },
-      raven: { name:'Raven Ball', color:'#17191d', secondaryColor:'#9ca3af', hp:100, maxHp:100, radius:18, speed:BASE_SPEED*.95, contactDmg:5, icon:'🪶' }
+      raven: { name:'Raven Ball', color:'#17191d', secondaryColor:'#9ca3af', hp:100, maxHp:100, radius:18, speed:BASE_SPEED*.95, contactDmg:5, icon:'🪶' },
+      marionette: { name:'Marionette Ball', color:'#1769aa', secondaryColor:'#8ab9d8', hp:110, maxHp:110, radius:18, speed:BASE_SPEED, contactDmg:5, icon:'🧿' }
     };
 
     // ===== CẤU HÌNH NỘI TẠI =====
@@ -1146,6 +1149,7 @@
       nogitsune: { charmThreshold:.5, foxCycle:2.5, foxCount:3, foxArmDelay:1.25, foxSpeedMult:1.5, foxDamage:2, foxHeal:1, cycleReductionPerDamage:.02, minFoxCycle:.35, executionWaveDamage:5, executionWaveRadius:220, executionWaveDuration:.78 },
       snowy: { throwInterval:1.5, snowballDamage:4, frostbiteDuration:10, maxFrostbiteStacks:5, slowPerStack:.2, damageReductionPerStack:.1, freezeBreakDelay:3, freezeBreakDamage:10 },
       raven: { knifeInterval:3, knifeSpeed:500, knifeDamage:3, knifeSlowDuration:1.5, knifeSlowFactor:.7, woundDuration:4, maxWoundStacks:4, graveRadiusDiameters:2, graveHeal:20, reviveHp:40, deathHeal:10, selfHeal:10, selfHealInterval:3, allyDrain:5, allyDrainInterval:1 },
+      marionette: { shieldInterval:3, shieldAmount:6, watchInterval:6, watchRadiusDiameters:6, pullSpeedMult:2.35, gearInterval:2, gearDamage:5, gearRadiusDiameters:3.25, gearHaste:1, gearHasteMult:1.3, puppetDamageReduction:.15, puppetMinHp:10 },
       plague: { throwInterval:2, baseDamage:4, shieldDamageRatio:.20, plagueDuration:12, maxPlagueStacks:20, missingHpDamagePerStack:.0025, expiryFollowupChance:.35, expiryFollowupDelay:1, projectileSpeed:480 },
       hakumen: { moonShieldMax:500, passiveShieldPerSecond:3, hpSacrifice:3, hpSacrificeInterval:3, moonStrikeInterval:4.5, moonStrikeConsumeRatio:.5, moonStrikeBaseDamage:5, moonStrikeShieldDamageRatio:3.25, moonStrikeRadiusDiameters:6.15, moonStrikeRestoreBase:5, moonlitDuration:5.5, moonlitHealShare:1 }
     };
@@ -2012,7 +2016,8 @@
       snowy:{role:'Hỗ Trợ',desc:'Ném cầu tuyết vào kẻ địch gây nhiều sát thương nhất. Frostbite cộng dồn làm chậm và giảm sát thương; đủ 5 tầng sẽ đóng băng mục tiêu cho đến khi bị phá vỡ.'},
       plague:{role:'Xạ Thủ',desc:'Phóng đạn dịch bệnh tự truy đuổi mục tiêu, gây sát thương dựa trên tổng khiên hiện tại. Plague cộng dồn tối đa 20 tầng, bào mòn HP đã mất mỗi giây và khi tự hết hạn sẽ kích hoạt đạn truy kích.'},
       leviathan:{role:'Đỡ Đòn',desc:'Mỗi lần thật sự nhận sát thương tạo Lạnh Giá để chặn đòn kế tiếp; khi Lạnh Giá bị tiêu hao, tích Phẫn Nộ. Tiêu hao Phẫn Nộ để cướp tốc độ toàn bộ địch và phóng Sóng Cá Mập xuyên chiến trường.'},
-      raven:{role:'Hỗ Trợ',desc:'Để lại Nấm Mồ vĩnh viễn khi đồng minh gục ngã; Raven có thể chạm mộ để hồi sinh đồng minh. Nấm Mồ thanh tẩy ngẫu nhiên trạng thái và phong ấn nội tại kẻ địch. Raven phóng chuỗi dao bạc xuyên thấu, gây Vết Sâu và làm chậm.'}
+      raven:{role:'Hỗ Trợ',desc:'Để lại Nấm Mồ vĩnh viễn khi đồng minh gục ngã; Raven có thể chạm mộ để hồi sinh đồng minh. Nấm Mồ thanh tẩy ngẫu nhiên trạng thái và phong ấn nội tại kẻ địch. Raven phóng chuỗi dao bạc xuyên thấu, gây Vết Sâu và làm chậm.'},
+      marionette:{role:'Hỗ Trợ',desc:'Liên kết một đồng minh thành Con Rối Vô Tri: bảo vệ khỏi tử vong, khống chế và làm chậm; cấp khiên, kéo đồng minh khỏi đòn nhắm tới và kích hoạt bánh răng gây sát thương.'}
     };
     const BALL_SKINS = [
       {id:'brutal',name:'Bạo Liệt',tag:'Thô bạo • Lực • Tàn bạo',desc:'Vòng gai, vệt năng lượng mạnh và những tia va đập dứt khoát.'},
@@ -3021,6 +3026,7 @@
         this.vesselAwakeningTimer=12;this.vesselAwakened=false;this.vesselSpeedStacks=[];this.vesselSpearTimer=2.5;this.vesselSpearWindup=0;this.vesselSpearReady=false;this.vesselSpearAttackTimer=0;this.vesselSpearHitIds=new Set();this.vesselSharedDeathActive=false;
         this.snowyShotTimer=SKILL_CONFIG.snowy.throwInterval;this.snowDamageTotals={};this.frostbiteStacks=[];this.snowFreezeUntil=0;this.snowFreezeStarted=0;this.snowFreezeOwner=null;
         this.ravenKnifeTimer=SKILL_CONFIG.raven.knifeInterval;this.ravenComboStep=0;this.ravenSelfHealTimer=SKILL_CONFIG.raven.selfHealInterval;this.ravenAllyDrainTimer=SKILL_CONFIG.raven.allyDrainInterval;this.ravenWoundStacks=[];this.ravenPassiveDisabledTimer=0;
+        this.marionettePuppet=null;this.marionettePreferredPuppet=null;this.marionetteShieldTimer=SKILL_CONFIG.marionette.shieldInterval;this.marionetteWatchTimer=SKILL_CONFIG.marionette.watchInterval;this.marionetteWatchActive=false;this.marionetteGearTimer=SKILL_CONFIG.marionette.gearInterval;this.marionetteGearAnim=0;this.marionetteGearHasteTimer=0;this.marionettePullTimer=0;this.marionetteLinkedBy=null;
         this.plagueShotTimer=SKILL_CONFIG.plague.throwInterval;this.plagueStacks=[];this.plagueTickTimer=1;
         this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=SKILL_CONFIG.seraphvessel.nailInterval;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphWallStunPending=0;
         this.nogitsuneCharmStacks={};this.nogitsuneFoxCycleTimer=SKILL_CONFIG.nogitsune.foxCycle;this.nogitsuneDamageDealt=0;this.nogitsuneThresholdSeen={};
@@ -3168,6 +3174,7 @@
       isHadesUntargetable() { return this.typeKey==='pyke' && this.pykeInDeepSea && activeEnvironment.type!=='cosmos'; }
 
       isImmuneToDebuffs() {
+        if(isMarionettePuppetProtected(this))return true;
         if(this.typeKey==='hakumen'&&(this.hakumenMoonShield||0)>0)return true;
         if((this.typeKey==='warriorvessel'&&this.vesselSpearWindup>0)||(this.typeKey==='seraphvessel'&&this.seraphPurgeTimer>0))return true;
         if(this.typeKey==='wrath'&&this.wrathGodFormActive>0)return true;
@@ -3190,6 +3197,7 @@
         if (this.typeKey === 'moonshot' && this.moonshotGun === 3 && this.moonshotControlGuardTimer > 0) { /* khẩu 4 không thể bị khống chế */ }
         else if (this.drownedTimer > 0 || this.stunTimer > 0 || this.cosmosOverloaded) return 0;
         let speed = this.baseSpeed;
+        if(this.marionettePullTimer>0&&isMarionettePuppetProtected(this))speed=BASE_SPEED*SKILL_CONFIG.marionette.pullSpeedMult;
         if(this.typeKey==='warriorvessel'&&this.vesselAwakened)speed*=1.35;
         if(this.seraphForcedTimer>0)speed=this.baseSpeed*SKILL_CONFIG.seraphvessel.forcedSpeedMult;
         if((this.typeKey==='warriorvessel'||this.typeKey==='seraphvessel')&&!this.vesselAwakened&&this.vesselSpeedStacks?.length)speed*=1+Math.min(15,this.vesselSpeedStacks.length)*.02;
@@ -3213,6 +3221,7 @@
         if (this.typeKey === 'reaper' && this.reaperSpeedBoostTimer > 0) speed *= SKILL_CONFIG.reaper.speedBoostMult;
         if (this.typeKey === 'wukong' && this.wukongSweepTimer > 0) speed *= SKILL_CONFIG.wukong.sweepSpeedBonus;
         if (this.typeKey === 'ronin') speed *= this.roninSpeedMult;
+        if(this.marionetteGearHasteTimer>0)speed*=SKILL_CONFIG.marionette.gearHasteMult;
         if(this.leviathanStolenSlowTimer>0)speed*=SKILL_CONFIG.leviathan.enemySlowFactor;
         if(this.typeKey==='leviathan'&&this.leviathanSpeedBonusTimer>0)speed+=this.leviathanSpeedBonus||0;
         const opposing = getNearestEnemy(this);
@@ -3222,6 +3231,10 @@
 
       update(enemy) {
         if(this.hp<=0 || this.isDead) return;
+        this.marionetteGearHasteTimer=Math.max(0,(this.marionetteGearHasteTimer||0)-FIXED_STEP_SECONDS);
+        this.marionetteGearAnim=Math.max(0,(this.marionetteGearAnim||0)-FIXED_STEP_SECONDS);
+        if(isMarionettePuppetProtected(this)){this.stunTimer=0;this.drownedTimer=0;this.slowTimer=0;this.slowFactor=1;this.frostbiteStacks=[];this.snowFreezeUntil=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.aegisFearedTimer=0;this.wardenSuppressTimer=0;this.pistoleerSlowTimer=0;this.pistoleerUltSlowTimer=0;this.pistoleerSlowStacks=0;this.pistoleerSlowFactor=1;this.leviathanStolenSlowTimer=0;}
+        if(this.marionettePullTimer>0&&isMarionettePuppetProtected(this)){const owner=this.marionetteLinkedBy,dx=owner.x-this.x,dy=owner.y-this.y,d=Math.hypot(dx,dy)||1;if(d<=this.radius*2.2)this.marionettePullTimer=0;else{this.marionettePullTimer=Math.max(0,this.marionettePullTimer-FIXED_STEP_SECONDS);this.vx=dx/d*SKILL_CONFIG.marionette.pullSpeedMult*BASE_SPEED;this.vy=dy/d*SKILL_CONFIG.marionette.pullSpeedMult*BASE_SPEED;}}
         if(this.ravenPassiveDisabledTimer>0){this.ravenPassiveDisabledTimer=Math.max(0,this.ravenPassiveDisabledTimer-FIXED_STEP_SECONDS);enemy=null;}
         if(this.typeKey==='raven'&&this.hp< this.maxHp*.25&&this.aegisHealBlockTimer>0)this.aegisHealBlockTimer=0;
         if(this.leviathanStolenSlowTimer>0)this.leviathanStolenSlowTimer=Math.max(0,this.leviathanStolenSlowTimer-FIXED_STEP_SECONDS);
@@ -3404,6 +3417,7 @@
 
         if ((!aegisFeared || this.seraphForcedTimer>0) && !this.isGhosting && this.stunTimer <= 0 && this.seraphPurgeTimer<=0) {
           if(this.seraphForcedTimer>0){this.vx=this.seraphForcedVx;this.vy=this.seraphForcedVy;}
+          if(this.marionettePullTimer>0&&isMarionettePuppetProtected(this)){const owner=this.marionetteLinkedBy,dx=owner.x-this.x,dy=owner.y-this.y,d=Math.hypot(dx,dy)||1;this.vx=dx/d*BASE_SPEED*SKILL_CONFIG.marionette.pullSpeedMult;this.vy=dy/d*BASE_SPEED*SKILL_CONFIG.marionette.pullSpeedMult;}
           const currentMag = Math.hypot(this.vx, this.vy);
           const targetSpd = this.currentSpeed;
           if (currentMag > 0) {
@@ -4791,6 +4805,10 @@
       }
 
       takeDamage(amount, source, bypassShield = false, attacker=null) {
+        const marionetteOwner=this.marionetteLinkedBy;
+        const marionetteProtected=!!(marionetteOwner&&marionetteOwner.hp>0&&!marionetteOwner.isDead&&!this.isHadesUntargetable());
+        if(marionetteProtected&&this.dragonAbsoluteExecuted){this.dragonAbsoluteExecuted=false;this.hp=Math.max(SKILL_CONFIG.marionette.puppetMinHp,this.hp);createFloatingText(this.x,this.y-this.radius-18,'CON RỐI VÔ TRI · KHÔNG THỂ GỤC','#9bdcff');updateHUD();return;}
+        if(marionetteProtected)amount*=1-SKILL_CONFIG.marionette.puppetDamageReduction;
         if(this.dragonAbsoluteExecuted){
           const shared=sharedDeathLinks.find(l=>!l.after&&l.timer>0&&(this.team===l.teamA||this.team===l.teamB));
           if(shared){this.hp=1;if(this.team===shared.teamB){this.sharedDeathPendingDeath=true;this.sharedDeathLocked=true;this.sharedDeathGravestone=true;if(!shared.pendingTargets.includes(this))shared.pendingTargets.push(this);}createFloatingText(this.x,this.y-this.radius-18,'🪦 DEATH DENIED','#a75b62');updateHUD();return;}
@@ -4802,6 +4820,7 @@
         if(this.typeKey==='ruby'&&this.rubyDamageImmuneTimer>0)return;
         if((isDuoBattleMode() && this.shenAllyImmortalTimer>0) || this.wardenGuardTimer>0 || this.bloomImmuneTimer>0 || (this.typeKey==='pyke' && this.isHadesUntargetable())) return;
         const enemy = attacker||getNearestEnemy(this);
+        if(marionetteProtected&&enemy&&enemy.team!==this.team&&marionetteOwner.marionetteWatchActive){const watchRadius=this.radius*2*SKILL_CONFIG.marionette.watchRadiusDiameters;if(Math.hypot(this.x-marionetteOwner.x,this.y-marionetteOwner.y)<=watchRadius&&Math.hypot(enemy.x-this.x,enemy.y-this.y)<=watchRadius+enemy.radius){marionetteOwner.marionetteWatchActive=false;marionetteOwner.marionetteWatchTimer=SKILL_CONFIG.marionette.watchInterval;this.marionettePullTimer=3;createShockwave(this.x,this.y,watchRadius,'rgba(205,225,242,.75)',2);createFloatingText(marionetteOwner.x,marionetteOwner.y-marionetteOwner.radius-22,'⛓ KÉO CON RỐI!','#8fc9f4');logMessage(`🧿 Marionette kéo ${this.name} khỏi đòn tấn công!`,'marionette');}}
         const attackerHadPoison = !!(enemy && (enemy.viperPoisonStacks || 0) > 0);
         amount=runeDamageIncoming(this,enemy,amount,source);
         if(amount<=0){updateHUD();return;}
@@ -4935,7 +4954,7 @@
           if(gray>0){createParticles(this.x,this.y,'#58d8c9',Math.min(18,5+Math.ceil(gray)),1.0);createFloatingText(this.x,this.y-this.radius-13,`+${gray.toFixed(1)} HP XÁM`,'#8fffee');}
         } else if (remainingDmg > 0) {
           const oldHp = this.hp;
-          this.hp = Math.max(0, this.hp - remainingDmg);
+          this.hp = Math.max(marionetteProtected?SKILL_CONFIG.marionette.puppetMinHp:0, this.hp - remainingDmg);
           actualHpLoss = oldHp - this.hp;
         }
         if(snowFreezeHealOwner&&(shieldDamageCredited+actualHpLoss)>0){const frozenDamage=shieldDamageCredited+actualHpLoss;const healSnowy=Math.min(snowFreezeHealOwner.maxHp-snowFreezeHealOwner.hp,frozenDamage);if(healSnowy>0){snowFreezeHealOwner.hp+=healSnowy;createFloatingText(snowFreezeHealOwner.x,snowFreezeHealOwner.y-snowFreezeHealOwner.radius-14,`+${healSnowy.toFixed(1)} HP · TUYẾT HỒI PHỤC`,'#bff7ff');}for(const ally of getAllBalls().filter(b=>b.team===snowFreezeHealOwner.team&&b!==snowFreezeHealOwner&&b.hp>0&&!b.isDead)){const h=Math.min(ally.maxHp-ally.hp,frozenDamage*.5);if(h>0)ally.hp+=h;}}
@@ -4988,6 +5007,7 @@
           if(guardian){guardian.angelTeamReviveUsed=true;this.hp=5;this.angelTeamRevived=true;this.angelHealingTakenMultiplier=1.3;createShockwave(this.x,this.y,105,'#fef08a',5);createParticles(this.x,this.y,'#fff7c2',32,1.8);createFloatingText(this.x,this.y-this.radius-22,'✦ HỒI SINH ĐỒNG MINH · 5 HP','#fff1a8');logMessage(`👼 Angel cứu ${this.name} một lần: hồi sinh với 5 HP!`,'angel');updateHUD();return;}
         }
         if (this.hp <= 0 && !this.sharedDeathGravestone && !this.dragonAbsoluteExecuted && this.typeKey === 'ruby' && !this.rubyFirstDeathUsed) { rubyFirstDeath(this); if(!gameOver)endGame(this); updateHUD(); return; }
+        if(marionetteProtected&&this.hp<SKILL_CONFIG.marionette.puppetMinHp){this.hp=SKILL_CONFIG.marionette.puppetMinHp;updateHUD();return;}
         if (this.hp <= 0 && !this.sharedDeathGravestone && this.typeKey === 'demon' && !this.dragonAbsoluteExecuted && this.demonReviveCount < SKILL_CONFIG.demon.maxRevives) {
           this.demonReviveCount++;
           this.maxHp = Math.max(1, this.maxHp);
@@ -5941,6 +5961,132 @@
       if(status==='burn'){target.burnStacks=0;target.burnTimer=0;target.burnTickTimer=0;}else if(status==='frostbite')target.frostbiteStacks=[];else if(status==='slow'){target.slowTimer=0;target.slowFactor=1;}else if(status==='stun')target.stunTimer=0;else if(status==='poison'){target.viperPoisonStacks=0;target.viperPoisonTimer=0;target.viperPoisonTickTimer=0;}else if(status==='seraphBleed'){target.seraphBleedTimer=0;target.seraphBleedTick=0;}else if(status==='pistoleerBleed'){target.pistoleerBleedTimer=0;target.pistoleerBleedStacks=0;}else if(status==='fear')target.seraphFearTimer=0;else if(status==='healBlock')target.aegisHealBlockTimer=0;else if(status==='drowned')target.drownedTimer=0;else if(status==='silence')target.cosmosSilenceTimer=0;else if(status==='ravenWound')target.ravenWoundStacks=[];
       createParticles(target.x,target.y,'#d1d5db',12,.9);createFloatingText(target.x,target.y-target.radius-18,'🪶 MỘ ẢNH · THANH TẨY','#e5e7eb');
     }
+
+    function isMarionettePuppetProtected(puppet){
+      const owner=puppet?.marionetteLinkedBy;
+      return !!(owner&&owner.typeKey==='marionette'&&owner.hp>0&&!owner.isDead&&!puppet.isDead&&puppet.hp>0&&!puppet.isHadesUntargetable());
+    }
+    function clearMarionetteLink(owner){
+      const puppet=owner?.marionettePuppet;
+      if(puppet&&puppet.marionetteLinkedBy===owner)puppet.marionetteLinkedBy=null;
+      if(owner){owner.marionettePreferredPuppet=puppet||owner.marionettePreferredPuppet;owner.marionettePuppet=null;owner.marionetteWatchActive=false;owner.marionettePullTimer=0;}
+    }
+    function linkMarionettePuppet(owner,puppet){
+      if(!owner||!puppet||puppet===owner||puppet.team!==owner.team||puppet.hp<=0||puppet.isDead||puppet.isHadesUntargetable())return false;
+      if(puppet.marionetteLinkedBy&&puppet.marionetteLinkedBy!==owner)return false;
+      owner.marionettePuppet=puppet;owner.marionettePreferredPuppet=puppet;puppet.marionetteLinkedBy=owner;
+      owner.marionetteShieldTimer=SKILL_CONFIG.marionette.shieldInterval;
+      owner.marionetteWatchTimer=SKILL_CONFIG.marionette.watchInterval;
+      owner.marionetteWatchActive=false;
+      owner.marionetteGearTimer=SKILL_CONFIG.marionette.gearInterval;
+      createParticles(owner.x,owner.y,'#60a5fa',16,1.1);
+      createParticles(puppet.x,puppet.y,'#93c5fd',16,1.1);
+      createFloatingText(puppet.x,puppet.y-puppet.radius-20,'🧿 CON RỐI VÔ TRI','#9bdcff');
+      logMessage(`🧿 Marionette liên kết với ${puppet.name}.`,'marionette');
+      updateHUD();
+      return true;
+    }
+    function initializeMarionetteLinks(balls=getAllBalls()){
+      for(const owner of balls.filter(b=>b?.typeKey==='marionette'&&b.hp>0&&!b.isDead)){
+        const ally=balls.filter(b=>b&&b!==owner&&b.team===owner.team&&b.hp>0&&!b.isDead&&!b.isHadesUntargetable()&&!b.marionetteLinkedBy).sort((a,b)=>Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y))[0];
+        if(ally)linkMarionettePuppet(owner,ally);
+      }
+    }
+    function drawMarionetteGear(ball,alpha=1){
+      if(!ball)return;
+      const radius=ball.radius*2*SKILL_CONFIG.marionette.gearRadiusDiameters;
+      ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(globalTick*.075);
+      ctx.globalAlpha=alpha;ctx.strokeStyle='#9aa8b5';ctx.fillStyle='rgba(83,101,119,.18)';ctx.lineWidth=2;ctx.shadowColor='#a9c5dc';ctx.shadowBlur=10;
+      ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.rotate(-globalTick*.15);
+      for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.save();ctx.rotate(a);ctx.fillStyle='#8c9aa8';ctx.strokeStyle='#d1d9e0';ctx.lineWidth=1;ctx.fillRect(radius-3,-2.5,7,5);ctx.strokeRect(radius-3,-2.5,7,5);ctx.restore();}
+      ctx.beginPath();ctx.arc(0,0,radius*.68,0,Math.PI*2);ctx.strokeStyle='rgba(194,211,226,.75)';ctx.lineWidth=1.4;ctx.stroke();
+      ctx.restore();
+    }
+    function updateAndDrawMarionetteMechanics(){
+      const cfg=SKILL_CONFIG.marionette,dt=FIXED_STEP_SECONDS;
+      const owners=getAllBalls().filter(b=>b?.typeKey==='marionette');
+      for(const owner of owners){
+        if(owner.hp<=0||owner.isDead){clearMarionetteLink(owner);continue;}
+        let puppet=owner.marionettePuppet;
+        if(puppet&&(puppet.hp<=0||puppet.isDead||puppet.isHadesUntargetable()||puppet.marionetteLinkedBy!==owner)){
+          if(puppet.marionetteLinkedBy===owner)puppet.marionetteLinkedBy=null;
+          owner.marionettePreferredPuppet=puppet;owner.marionettePuppet=null;owner.marionetteWatchActive=false;owner.marionettePullTimer=0;
+          puppet=null;
+        }
+        if(!puppet){
+          const preferred=owner.marionettePreferredPuppet;
+          if(preferred&&preferred.hp>0&&!preferred.isDead&&!preferred.isHadesUntargetable()&&preferred.team===owner.team&&!preferred.marionetteLinkedBy)linkMarionettePuppet(owner,preferred);
+          else{
+            const ally=getAllBalls().filter(b=>b&&b!==owner&&b.team===owner.team&&b.hp>0&&!b.isDead&&!b.isHadesUntargetable()&&!b.marionetteLinkedBy).sort((a,b)=>Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y))[0];
+            if(ally)linkMarionettePuppet(owner,ally);
+          }
+          puppet=owner.marionettePuppet;
+        }
+        if(!puppet)continue;
+        // Con Rối Vô Tri: các hiệu ứng khống chế và làm chậm bị xóa ngay trong nhịp mô phỏng.
+        puppet.stunTimer=0;puppet.drownedTimer=0;puppet.slowTimer=0;puppet.slowFactor=1;puppet.frostbiteStacks=[];
+        if(puppet.hp<cfg.puppetMinHp)puppet.hp=cfg.puppetMinHp;
+        // Lá chắn định kỳ.
+        owner.marionetteShieldTimer-=dt;
+        if(owner.marionetteShieldTimer<=0){
+          owner.marionetteShieldTimer+=cfg.shieldInterval;
+          puppet.shield=(puppet.shield||0)+cfg.shieldAmount;
+          puppet.shieldTimer=Math.max(puppet.shieldTimer||0,cfg.shieldInterval+0.25);
+          createShockwave(puppet.x,puppet.y,puppet.radius*2.2,'#72b7ee',2.2);
+          createFloatingText(puppet.x,puppet.y-puppet.radius-16,'+6 KHIÊN · CON RỐI','#a8d8ff');
+          updateHUD();
+        }
+        // Vùng quan sát xuất hiện sau mỗi 6 giây; khi bị kích hoạt, vùng đóng lại đủ 6 giây.
+        if(!owner.marionetteWatchActive){
+          owner.marionetteWatchTimer-=dt;
+          if(owner.marionetteWatchTimer<=0){owner.marionetteWatchActive=true;owner.marionetteWatchTimer=0;}
+        }
+        // Bánh răng kích hoạt đồng thời quanh Marionette và Con Rối.
+        owner.marionetteGearTimer-=dt;
+        if(owner.marionetteGearTimer<=0){
+          owner.marionetteGearTimer+=cfg.gearInterval;
+          owner.marionetteGearAnim=.82;puppet.marionetteGearAnim=.82;
+          owner.marionetteGearHasteTimer=cfg.gearHaste;puppet.marionetteGearHasteTimer=cfg.gearHaste;
+          const victims=new Set();
+          for(const center of [owner,puppet]){
+            for(const enemy of getAllBalls().filter(b=>b&&b.team!==owner.team&&b.hp>0&&!b.isDead)){
+              const range=center.radius*2*cfg.gearRadiusDiameters;
+              if(Math.hypot(enemy.x-center.x,enemy.y-center.y)<=range+enemy.radius)victims.add(enemy);
+            }
+          }
+          for(const enemy of victims){enemy.takeDamage(cfg.gearDamage,'Marionette • Bánh Răng',false,owner);createParticles(enemy.x,enemy.y,'#9fb3c4',8,.85);}
+          createShockwave(owner.x,owner.y,owner.radius*2*cfg.gearRadiusDiameters,'#8fa7bb',2.2);
+          createShockwave(puppet.x,puppet.y,puppet.radius*2*cfg.gearRadiusDiameters,'#8fa7bb',2.2);
+          createFloatingText(owner.x,owner.y-owner.radius-20,'⚙ BÁNH RĂNG · +30% TỐC','#c5d8e8');
+        }
+        // Hào quang xanh lam quanh Marionette.
+        ctx.save();const aura=ctx.createRadialGradient(owner.x,owner.y,owner.radius*.6,owner.x,owner.y,owner.radius*2.3);
+        aura.addColorStop(0,'rgba(37,112,184,.20)');aura.addColorStop(.65,'rgba(38,129,205,.12)');aura.addColorStop(1,'rgba(38,129,205,0)');
+        ctx.fillStyle=aura;ctx.beginPath();ctx.arc(owner.x,owner.y,owner.radius*2.3,0,Math.PI*2);ctx.fill();
+        ctx.translate(owner.x,owner.y);ctx.rotate(-globalTick*.035);ctx.strokeStyle='rgba(132,190,229,.78)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,owner.radius+7,0,Math.PI*2);ctx.stroke();
+        for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.save();ctx.rotate(a);ctx.fillStyle='#9aa8b5';ctx.strokeStyle='#dbe5ed';ctx.lineWidth=.8;ctx.fillRect(owner.radius+4,-2.4,5,4.8);ctx.strokeRect(owner.radius+4,-2.4,5,4.8);ctx.restore();}
+        ctx.restore();
+        // Dây xích xanh lam đậm, có độ chùng và thay đổi theo khoảng cách thực tế.
+        const dx=puppet.x-owner.x,dy=puppet.y-owner.y,dist=Math.hypot(dx,dy),slack=Math.min(18,dist*.055);
+        ctx.save();ctx.lineWidth=2.2;ctx.strokeStyle='#246da8';ctx.shadowColor='#3b91d0';ctx.shadowBlur=5;ctx.beginPath();
+        for(let i=0;i<=24;i++){const t=i/24,x=owner.x+dx*t,y=owner.y+dy*t+Math.sin(t*Math.PI)*slack;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
+        ctx.shadowBlur=0;
+        const links=Math.max(5,Math.floor(dist/9));
+        for(let i=0;i<=links;i++){const t=i/links,x=owner.x+dx*t,y=owner.y+dy*t+Math.sin(t*Math.PI)*slack;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy+Math.cos(t*Math.PI)*slack*Math.PI,dx));ctx.strokeStyle='#76a9d0';ctx.lineWidth=1.35;ctx.beginPath();ctx.ellipse(0,0,3.5,2.0,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+        ctx.restore();
+        // Vùng quan sát rất nhạt, chỉ rõ hơn ở đường viền.
+        if(owner.marionetteWatchActive){
+          const radius=puppet.radius*2*cfg.watchRadiusDiameters;
+          ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='rgba(242,247,251,.16)';ctx.beginPath();ctx.arc(puppet.x,puppet.y,radius,0,Math.PI*2);ctx.fill();
+          ctx.globalAlpha=.55;ctx.strokeStyle='rgba(245,249,252,.82)';ctx.lineWidth=1.5;ctx.setLineDash([5,8]);ctx.lineDashOffset=-globalTick*.18;ctx.beginPath();ctx.arc(puppet.x,puppet.y,radius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+        }
+        if(owner.marionetteGearAnim>0)drawMarionetteGear(owner,Math.min(1,owner.marionetteGearAnim/.35));
+        if(puppet.marionetteGearAnim>0)drawMarionetteGear(puppet,Math.min(1,puppet.marionetteGearAnim/.35));
+        if(puppet.marionettePullTimer>0){ctx.save();ctx.strokeStyle='rgba(147,197,253,.55)';ctx.lineWidth=3;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(puppet.x,puppet.y);ctx.lineTo(owner.x,owner.y);ctx.stroke();ctx.restore();}
+      }
+    }
+
     function updateAndDrawRavenMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.raven;
       // Draw permanent graves, check enemy suppression and Raven resurrection.
@@ -7342,6 +7488,8 @@
       if (ball.stunTimer > 0) badges.innerHTML += `<span class="bg-yellow-950 text-yellow-400 border border-yellow-500/40 px-1 rounded">💫 Choáng</span>`;
       if(ball.frostbiteStacks?.length)badges.innerHTML+=`<span class="bg-cyan-950 text-cyan-100 border border-cyan-300/60 px-1 rounded">❄️ Frostbite ${ball.frostbiteStacks.length}/5</span>`;
       if(ball.snowFreezeUntil>simulationTimeMs)badges.innerHTML+=`<span class="bg-sky-950 text-white border border-sky-200 px-1 rounded">🧊 Đóng Băng</span>`;
+      if(isMarionettePuppetProtected(ball))badges.innerHTML+=`<span class="bg-sky-950 text-sky-200 border border-sky-400 px-1 rounded">🧿 Con Rối Vô Tri</span>`;
+      if(ball.typeKey==='marionette'&&ball.marionettePuppet)badges.innerHTML+=`<span class="bg-blue-950 text-blue-200 border border-blue-400 px-1 rounded">⛓ Liên Kết</span>`;
       if(ball.ravenWoundStacks?.length)badges.innerHTML+=`<span class="bg-slate-900 text-slate-200 border border-slate-400 px-1 rounded">🩸 Vết Sâu ${ball.ravenWoundStacks.length}/4</span>`;
       if((ball.ravenPassiveDisabledTimer||0)>0)badges.innerHTML+=`<span class="bg-zinc-950 text-zinc-200 border border-zinc-400 px-1 rounded">🪦 Nội Tại Bị Phong Ấn</span>`;
       if(ball.typeKey==='leviathan'){if(ball.leviathanColdTimer>0)badges.innerHTML+=`<span class="bg-cyan-950 text-cyan-100 border border-cyan-300 px-1 rounded">❄️ Lạnh Giá ${ball.leviathanColdTimer.toFixed(1)}s</span>`;if(ball.leviathanWrath>0)badges.innerHTML+=`<span class="bg-rose-950 text-rose-100 border border-rose-300 px-1 rounded">🔥 Phẫn Nộ ×${ball.leviathanWrath}</span>`;if(ball.leviathanSkillTimer>0)badges.innerHTML+=`<span class="bg-sky-950 text-sky-100 border border-sky-300 px-1 rounded">🌊 Hồi chiêu ${ball.leviathanSkillTimer.toFixed(1)}s</span>`;}
@@ -7497,7 +7645,9 @@
       hakumen:'HP 100, sát thương va chạm 2, tốc độ 1,2×. Mỗi giây nhận 1 Nguyệt Thuẫn; mỗi 3 giây có thể hiến 3 HP (không thể tự hiến nếu HP còn 20 trở xuống) để nhận 3 Nguyệt Thuẫn. Hồi HP và khiên vĩnh viễn nhận được chuyển thành Nguyệt Thuẫn sau 0,25 giây; Nguyệt Thuẫn vĩnh viễn tối đa 500 và hấp thụ trước khiên thường. Khi có Nguyệt Thuẫn, Hakumen miễn khống chế và bất động. Mỗi 4,75 giây tiêu hao 50% Nguyệt Thuẫn để giáng Nguyệt Quang trong bán kính 5 đường kính Ball, gây 5 + 150% lượng khiên tiêu hao; hồi 5 Nguyệt Thuẫn cộng sát thương thực tế gây ra. Kẻ địch trúng chiêu nhận Trăng Non 5,5 giây; 75% HP hồi phục của chúng được chia thành Nguyệt Thuẫn cho Hakumen sau 0,25 giây.',
       leviathan:'HP 110, tốc độ 0,8×, sát thương va chạm 6. Mỗi lần thực sự nhận sát thương (kể cả sát thương làm tiêu hao khiên và từng tick sát thương theo thời gian), nhận Lạnh Giá 4,5 giây. Lạnh Giá chặn hoàn toàn một lần sát thương kế tiếp rồi biến mất; sát thương bị chặn không được tính là đã nhận sát thương. Khi Lạnh Giá chặn đòn, nhận 1 Phẫn Nộ. Mỗi 4 giây, nếu có Phẫn Nộ, tiêu hao 1 tầng để tung Sóng Cá Mập; lần đầu có Phẫn Nộ sẽ tung ngay. Kỹ năng cướp 50% tốc độ hiện tại của mọi địch trong 1 giây, cộng lượng tốc độ cướp được cho Leviathan nhưng giới hạn tối đa +30% tốc độ nền. Sóng Cá Mập rộng 2,5 đường kính Ball, lao theo đường thẳng tới tường với tốc độ 2× Leviathan, xuyên nhiều mục tiêu. Gây 10 sát thương cộng chênh lệch HP: 100% nếu Leviathan nhiều HP hơn, 50% nếu ít HP hơn (sát thương thêm tối thiểu 1). Mỗi mục tiêu trúng đòn hồi Leviathan 3 HP. Mục tiêu trong phạm vi 4 đường kính Ball khi trúng sóng bị lệch vector vận tốc theo hướng sóng.' ,
       nogitsune:'HP 99, sát thương va chạm 9, tốc độ 0,99×. Chỉ lần đầu mỗi mục tiêu xuống dưới 50% HP, Nogitsune nhận 1 tầng Mị Hoặc theo tên Ball và đặt Lá Chắn Linh Hồn vĩnh viễn bằng HP hiện tại của mục tiêu; hồi lên trên 50% rồi tụt xuống lần nữa không nhận thêm Mị Hoặc từ ngưỡng HP. Lá Chắn Linh Hồn chỉ chặn sát thương từ chính Nogitsune; sát thương của Nogitsune ưu tiên phá lớp chắn này. Khi lớp chắn vỡ, nhận thêm 1 tầng Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tiêu hao chúng để tung Sát Khí: kết liễu chắc chắn mục tiêu, bỏ qua bất tử/miễn sát thương nhưng vẫn cho phép nội tại hồi sinh; sóng Sát Khí gây 5 sát thương lên các địch khác trúng phải. Mỗi 2,5 giây triệu hồi 3 Ngọn Lửa Hồ Ly, quay quanh Nogitsune 1 giây rồi bay tới mục tiêu có Lá Chắn Linh Hồn thấp nhất (nếu chưa có thì chọn địch ít HP nhất), tốc độ 1,5×, mỗi ngọn gây 2 sát thương và hồi Nogitsune 2 HP khi trúng. Mỗi 1 sát thương Nogitsune gây ra (kể cả sát thương bị mọi loại lá chắn hấp thụ) giảm chu kỳ kế tiếp 0,02 giây, tối thiểu 0,35 giây.',
+      marionette:'HP 110, sát thương va chạm 5, tốc độ 1,00×. Liên kết một đồng minh thành Con Rối Vô Tri: khi Marionette còn sống, đồng minh có HP tối thiểu 10, không thể chết, miễn nhiễm khống chế/bất động/làm chậm và giảm 15% sát thương nhận vào. Mỗi 3 giây cấp 6 khiên. Vùng Quan Sát bán kính 6 đường kính Ball phát hiện đòn đánh nhắm vào Con Rối và kéo Con Rối về Marionette với tốc độ 2,35×; vùng đóng lại 6 giây. Mỗi 2 giây bánh răng quanh cả hai gây 5 sát thương trong bán kính 3,25 đường kính Ball và tăng 30% tốc độ trong 1 giây.',
       pyke:'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
+      ,marionette:'HP 110, sát thương va chạm 5, tốc độ 1,00×. Liên kết một đồng minh thành Con Rối Vô Tri: khi Marionette còn sống, đồng minh có HP tối thiểu 10, không thể chết, miễn nhiễm khống chế/bất động/làm chậm và giảm 15% sát thương nhận vào. Mỗi 3 giây cấp 6 khiên. Vùng Quan Sát bán kính 6 đường kính Ball phát hiện đòn đánh nhắm vào Con Rối và kéo Con Rối về Marionette với tốc độ 2,35×; vùng đóng lại 6 giây. Mỗi 2 giây bánh răng quanh cả hai gây 5 sát thương trong bán kính 3,25 đường kính Ball và tăng 30% tốc độ trong 1 giây.'
     };
 
     function renderLibraryDetail(key) {
@@ -7532,7 +7682,7 @@
       if(!aimStage)return;aimStage=false;matchStarted=true;matchStartSimulationMs=simulationTimeMs;canvas.classList.remove('aiming');
       [p1,p2].forEach((b,i)=>{const a=aimChosen[i]?aimAngles[i]:Math.random()*Math.PI*2;b.vx=Math.cos(a)*b.baseSpeed;b.vy=Math.sin(a)*b.baseSpeed;});
       updateKittyFormUi();
-      document.getElementById('match-state').textContent='ĐANG GIAO TRANH';logMessage(`Bắt đầu trận đấu: ${p1.name} VS ${p2.name}!`);updateHUD();gameStep();
+      document.getElementById('match-state').textContent='ĐANG GIAO TRANH';logMessage(`Bắt đầu trận đấu: ${p1.name} VS ${p2.name}!`);updateHUD();
     }
     canvas.addEventListener('pointerdown',e=>{
       if(!aimStage)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;
@@ -7693,6 +7843,7 @@
         if(selectedRune?.name==='Opening Speed')b.runeOpeningSpeed=5;
         applyRuneOpening(b);
       });
+      initializeMarionetteLinks(startBalls);
 
       bloomRoses=[];bloomSpawnTimer=0;cosmosNebula=null;cosmosEnvironmentPrevious=null;cosmosPreviousOceanTimer=0;cosmosOverloadOwner=null;cosmosDeferredEnvironment=null;
       pistoleerShots=[];pistoleerUltEffects=[];seraphNailProjectiles=[];plagueProjectiles=[];plagueDelayedShots=[];snowyProjectiles=[];ravenGraves=[];ravenKnives=[];sharedDeathLinks=[];
@@ -8054,6 +8205,7 @@
       updateAndDrawSnowyMechanics();
       updateAndDrawPlagueMechanics();
       updateAndDrawRavenMechanics();
+      updateAndDrawMarionetteMechanics();
       updateCosmosSkills();
       updateVesselMechanics();
       updateStormMechanics();
@@ -8075,7 +8227,7 @@
       drawWarriorVesselForeground();
       updateAndDrawRoninHadesEntities();
       // Gravestone trong Last Funeral bị khóa hồi phục: mọi đường hồi HP trực tiếp đều bị chặn ở cuối bước mô phỏng.
-      getAllBalls().forEach(ball=>{if(ball.sharedDeathGravestone&&ball.hp>1)ball.hp=1;});
+      getAllBalls().forEach(ball=>{if(ball.sharedDeathGravestone&&ball.hp>1)ball.hp=1;if(isMarionettePuppetProtected(ball)&&ball.hp<SKILL_CONFIG.marionette.puppetMinHp)ball.hp=SKILL_CONFIG.marionette.puppetMinHp;});
       finishFrameStats();
       if(finishGameThisStep)finishEndGame();
 
@@ -8095,7 +8247,22 @@
 
       let steps = 0;
       while (!gamePaused && frameAccumulatorMs >= FIXED_STEP_MS && steps < MAX_CATCHUP_STEPS && !gameOver) {
-        gameStep();
+        const beforeSimulationTime=simulationTimeMs;
+        try {
+          gameStep();
+        } catch (error) {
+          console.error('Ball Battle Arena: lỗi trong gameStep; vòng lặp đã được giữ an toàn.', error);
+          if(simulationTimeMs===beforeSimulationTime){
+            simulationTimeMs+=FIXED_STEP_MS;
+            matchDurationSeconds=Math.max(0,(simulationTimeMs-matchStartSimulationMs)/1000);
+            const timer=document.getElementById('match-timer');
+            if(timer){const mm=Math.floor(matchDurationSeconds/60),ss=Math.floor(matchDurationSeconds%60);timer.textContent=`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;}
+          }
+          try {
+            ctx.fillStyle='#030712';ctx.fillRect(0,0,canvas.width,canvas.height);
+            getAllBalls().forEach(ball=>{if(!ball||ball.hp<=0||ball.isDead)return;ctx.save();ctx.fillStyle=ball.color||'#60a5fa';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.radius||18,0,Math.PI*2);ctx.fill();ctx.font='18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ball.icon||'●',ball.x,ball.y);ctx.restore();});
+          } catch(drawError) { console.error('Ball Battle Arena: lỗi khung hình dự phòng.',drawError); }
+        }
         frameAccumulatorMs -= FIXED_STEP_MS;
         steps++;
       }
