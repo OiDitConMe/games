@@ -234,9 +234,10 @@
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
               <option value="kitty">🐈 Kitty Ball</option>
-              <option value="plague">☣️ Plague Doctor</option>
+              <option value="plague">☣️ Plague Doctor Ball</option>
               <option value="snowy">❄️ Snowy Ball</option>
               <option value="leviathan">🌊 Leviathan Ball</option>
+              <option value="raven">🪶 Raven Ball</option>
             </select>
           </div>
 
@@ -281,9 +282,10 @@
               <option value="warden">⛓️ Warden Ball</option>
               <option value="qi">🌀 Qi Ball</option>
               <option value="kitty">🐈 Kitty Ball</option>
-              <option value="plague">☣️ Plague Doctor</option>
+              <option value="plague">☣️ Plague Doctor Ball</option>
               <option value="snowy">❄️ Snowy Ball</option>
               <option value="leviathan">🌊 Leviathan Ball</option>
+              <option value="raven">🪶 Raven Ball</option>
             </select>
           </div>
 
@@ -852,8 +854,9 @@
       nogitsune: { name:'Nogitsune Ball', color:'#fffdf5', secondaryColor:'#9b382b', hp:99, maxHp:99, radius:18, speed:BASE_SPEED*.99, contactDmg:9, icon:'🦊' },
       hakumen: { name:'Hakumen Ball', color:'#eaf5ff', secondaryColor:'#789bc8', hp:100, maxHp:100, radius:18, speed:BASE_SPEED*1.2, contactDmg:2, icon:'🌙' },
       snowy: { name:'Snowy Ball', color:'#dff7ff', secondaryColor:'#8bd5f2', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*1.15, contactDmg:4, icon:'❄️' },
-      plague: { name:'Plague Doctor', color:'#090e0b', secondaryColor:'#22c55e', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*.85, contactDmg:3, icon:'☣️' },
-      leviathan: { name:'Leviathan Ball', color:'#063b58', secondaryColor:'#021b2a', hp:110, maxHp:110, radius:18, speed:BASE_SPEED*0.8, contactDmg:6, icon:'🌊' }
+      plague: { name:'Plague Doctor Ball', color:'#090e0b', secondaryColor:'#22c55e', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*.85, contactDmg:3, icon:'☣️' },
+      leviathan: { name:'Leviathan Ball', color:'#063b58', secondaryColor:'#021b2a', hp:110, maxHp:110, radius:18, speed:BASE_SPEED*0.8, contactDmg:6, icon:'🌊' },
+      raven: { name:'Raven Ball', color:'#17191d', secondaryColor:'#9ca3af', hp:100, maxHp:100, radius:18, speed:BASE_SPEED*.95, contactDmg:5, icon:'🪶' }
     };
 
     // ===== CẤU HÌNH NỘI TẠI =====
@@ -1038,7 +1041,7 @@
         hellSpeedMult: 1.3,
         hellHeal: 18
       },
-      leviathan: { coldDuration:4.5, skillInterval:4, enemySlowFactor:0.5, enemySlowDuration:1, selfSpeedStealCap:0.30, sharkDamage:10, sharkWidthDiameters:2.5, sharkSpeedMultiplier:2, sharkHeal:3, sharkRedirectRangeDiameters:4, sharkBodyLengthDiameters:2 },
+      leviathan: { coldDuration:4.5, skillInterval:2, enemySlowFactor:0.5, enemySlowDuration:1, selfSpeedStealCap:0.30, sharkDamage:10, sharkWidthDiameters:2.5, sharkSpeedMultiplier:2, sharkHeal:3, sharkRedirectRangeDiameters:4, sharkBodyLengthDiameters:2 },
       // [19] Dragon Ball – Long Khí, ba dạng thức tỉnh và Bầu Trời
       dragon: {
         cleanseInterval: 4,
@@ -1142,6 +1145,7 @@
       seraphvessel: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, forcedDuration:4, silenceDuration:2, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:1.5, fearDuration:6, environmentFailChance:.5, failHeal:15 },
       nogitsune: { charmThreshold:.5, foxCycle:2.5, foxCount:3, foxArmDelay:1.25, foxSpeedMult:1.5, foxDamage:2, foxHeal:1, cycleReductionPerDamage:.02, minFoxCycle:.35, executionWaveDamage:5, executionWaveRadius:220, executionWaveDuration:.78 },
       snowy: { throwInterval:1.5, snowballDamage:4, frostbiteDuration:10, maxFrostbiteStacks:5, slowPerStack:.2, damageReductionPerStack:.1, freezeBreakDelay:3, freezeBreakDamage:10 },
+      raven: { knifeInterval:3, knifeSpeed:500, knifeDamage:3, knifeSlowDuration:1.5, knifeSlowFactor:.7, woundDuration:4, maxWoundStacks:4, graveRadiusDiameters:2, graveHeal:20, reviveHp:40, deathHeal:10, selfHeal:10, selfHealInterval:3, allyDrain:5, allyDrainInterval:1 },
       plague: { throwInterval:2, baseDamage:4, shieldDamageRatio:.20, plagueDuration:12, maxPlagueStacks:20, missingHpDamagePerStack:.0025, expiryFollowupChance:.35, expiryFollowupDelay:1, projectileSpeed:480 },
       hakumen: { moonShieldMax:500, passiveShieldPerSecond:3, hpSacrifice:3, hpSacrificeInterval:3, moonStrikeInterval:4.5, moonStrikeConsumeRatio:.5, moonStrikeBaseDamage:5, moonStrikeShieldDamageRatio:3.25, moonStrikeRadiusDiameters:6.15, moonStrikeRestoreBase:5, moonlitDuration:5.5, moonlitHealShare:1 }
     };
@@ -1362,12 +1366,15 @@
     let matchDurationSeconds = 0;
     let gameMode = '1v1';
     function getAllBalls(){ return [p1,p2,p3,p4].filter(Boolean); }
+    function ravenHealingOutputScale(healer){return healer?.ravenWoundStacks?.length?Math.pow(.9,healer.ravenWoundStacks.length):1;}
+    function ravenHealAmount(raven,amount){if(!raven)return 0;if((raven.aegisHealBlockTimer||0)>0&&raven.hp>=raven.maxHp*.25)return 0;return Math.max(0,amount)*wrathHealingScale(raven);}
     function wrathHealingScale(target){
       if(!target)return 1;
       if(target.runeUnyieldingActive||target.sharedDeathGravestone)return 0;
       let scale=1;
-      if((target.wrathAntiHealTimer||0)>0)scale*=target.wrathAntiHealFactor||SKILL_CONFIG.wrath.antiHealFactor;
-      if((target.seraphBleedTimer||0)>0)scale*=.75;
+      if((target.wrathAntiHealTimer||0)>0){const f=target.wrathAntiHealFactor||SKILL_CONFIG.wrath.antiHealFactor;scale*=target.typeKey==='raven'?1-(1-f)*.25:f;}
+      if((target.seraphBleedTimer||0)>0)scale*=target.typeKey==='raven'?.9375:.75;
+      if(target.ravenWoundStacks?.length)scale*=Math.pow(.9,target.ravenWoundStacks.length);
       if(target.typeKey==='wrath'&&(target.wrathGodFormActive||0)>0)scale*=1+SKILL_CONFIG.wrath.godFormHealEffect;
       if(target.typeKey==='angel'&&target.angelHealingTakenMultiplier)scale*=target.angelHealingTakenMultiplier;
       return scale;
@@ -1493,7 +1500,7 @@
           if(stack.timer<=0){if(stack.owner){stack.owner.stormStrikeQueue=stack.owner.stormStrikeQueue||[];stack.owner.stormStrikeQueue.push({x:target.x,y:target.y,targetId:target.id,kind:'expiry'});}target.stormEyeStacks.splice(i,1);marksChanged=true;}
         }
       }
-      for(const owner of getAllBalls().filter(b=>b?.typeKey==='storm')){
+      for(const owner of getAllBalls().filter(b=>b?.typeKey==='storm'&&(b.ravenPassiveDisabledTimer||0)<=0)){
         owner.stormStrikeCooldown=Math.max(0,(owner.stormStrikeCooldown||0)-dt);
         owner.stormNearbyCooldown=Math.max(0,(owner.stormNearbyCooldown||0)-dt);
         if(owner.stormNearbyCooldown<=0){
@@ -1536,6 +1543,7 @@
       for(const b of getAllBalls()){
         if(!b||b.hp<=0||b.isDead)continue;
         if(b.vesselSpeedStacks?.length){for(const st of b.vesselSpeedStacks)st.timer-=dt;b.vesselSpeedStacks=b.vesselSpeedStacks.filter(st=>st.timer>0).slice(-15);}
+        if((b.ravenPassiveDisabledTimer||0)>0)continue;
         if(b.typeKey!=='warriorvessel'&&b.typeKey!=='seraphvessel')continue;
         if(!b.vesselAwakened){
           b.vesselAwakeningTimer-=dt;
@@ -1662,7 +1670,7 @@
     function updateWrathMechanics(){
       const cfg=SKILL_CONFIG.wrath;
       for(const w of getAllBalls()){
-        if(!w||w.typeKey!=='wrath'||w.hp<=0||w.isDead)continue;
+        if(!w||w.typeKey!=='wrath'||w.hp<=0||w.isDead||(w.ravenPassiveDisabledTimer||0)>0)continue;
         const dt=FIXED_STEP_SECONDS;
         w.wrathAxeCooldown=Math.max(0,(w.wrathAxeCooldown||0)-dt);
         w.wrathAntiHealTimer=Math.max(0,(w.wrathAntiHealTimer||0)-dt);
@@ -1750,7 +1758,7 @@
 
     // ==================== LEVIATHAN BALL ====================
     function castLeviathanSkill(owner){
-      if(!owner||owner.typeKey!=='leviathan'||owner.hp<=0||owner.isDead||(owner.leviathanWrath||0)<1||gameOver)return false;
+      if(!owner||owner.typeKey!=='leviathan'||owner.hp<=0||owner.isDead||(owner.leviathanWrath||0)<1||owner.leviathanSkillTimer>0||gameOver)return false;
       const enemies=getOpponents(owner);
       if(!enemies.length)return false;
       const target=enemies.reduce((a,b)=>a.hp<=b.hp?a:b);
@@ -1885,7 +1893,7 @@
       }
     }
 
-    function getOpponents(ball){ if(ball&&(ball.cosmosOverloaded||ball.cosmosSilenceTimer>0))return []; const list=getAllBalls().filter(b=>b!==ball && b.hp>0 && !b.isDead && b.team!==ball.team && !(b.isHadesUntargetable&&b.isHadesUntargetable()) && !(isDuoBattleMode()&&b.shenAllyImmortalTimer>0)); return list.sort((a,b)=>((b.typeKey==='leviathan'&&(b.leviathanColdTimer||0)>0)?1:0)-((a.typeKey==='leviathan'&&(a.leviathanColdTimer||0)>0)?1:0)); }
+    function getOpponents(ball){ if(ball&&(ball.cosmosOverloaded||ball.cosmosSilenceTimer>0||(ball.ravenPassiveDisabledTimer||0)>0))return []; const list=getAllBalls().filter(b=>b!==ball && b.hp>0 && !b.isDead && b.team!==ball.team && !(b.isHadesUntargetable&&b.isHadesUntargetable()) && !(isDuoBattleMode()&&b.shenAllyImmortalTimer>0)); return list.sort((a,b)=>((b.typeKey==='leviathan'&&(b.leviathanColdTimer||0)>0)?1:0)-((a.typeKey==='leviathan'&&(a.leviathanColdTimer||0)>0)?1:0)); }
     function getAllies(ball){ return getAllBalls().filter(b=>b!==ball && b.hp>0 && b.team===ball.team); }
     function getNearestEnemy(ball){ const list=getOpponents(ball); if(!list.length)return null; const cold=list.find(b=>b.typeKey==='leviathan'&&(b.leviathanColdTimer||0)>0); if(cold)return cold; return list.reduce((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)<=Math.hypot(b.x-ball.x,b.y-ball.y)?a:b); }
     function getSkillTarget(ball){ const list=getOpponents(ball); if(!list.length)return null; const cold=list.find(b=>b.typeKey==='leviathan'&&(b.leviathanColdTimer||0)>0); if(cold)return cold; if(ball.typeKey==='leviathan')return list.reduce((a,b)=>a.hp<=b.hp?a:b); if((BALL_LIBRARY[ball.typeKey]?.role)==='Sát Thủ') return list.reduce((a,b)=>{const ra=a.hp/a.maxHp,rb=b.hp/b.maxHp;if(Math.abs(ra-rb)<1e-6)return Math.hypot(a.x-ball.x,a.y-ball.y)<=Math.hypot(b.x-ball.x,b.y-ball.y)?a:b;return ra<rb?a:b;}); return getNearestEnemy(ball); }
@@ -2003,7 +2011,8 @@
       nogitsune:{role:'Xạ Thủ',desc:'Hào quang trắng lấp lánh phủ ánh đỏ gỉ sét. Khi kẻ địch xuống dưới 50% HP, Nogitsune đặt Lá Chắn Linh Hồn bằng HP còn lại và tích Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tung Sát Khí kết liễu; Ngọn Lửa Hồ Ly tự săn mục tiêu, phá Lá Chắn Linh Hồn, gây sát thương và hồi máu.'},
       snowy:{role:'Hỗ Trợ',desc:'Ném cầu tuyết vào kẻ địch gây nhiều sát thương nhất. Frostbite cộng dồn làm chậm và giảm sát thương; đủ 5 tầng sẽ đóng băng mục tiêu cho đến khi bị phá vỡ.'},
       plague:{role:'Xạ Thủ',desc:'Phóng đạn dịch bệnh tự truy đuổi mục tiêu, gây sát thương dựa trên tổng khiên hiện tại. Plague cộng dồn tối đa 20 tầng, bào mòn HP đã mất mỗi giây và khi tự hết hạn sẽ kích hoạt đạn truy kích.'},
-      leviathan:{role:'Đỡ Đòn',desc:'Mỗi lần thật sự nhận sát thương tạo Lạnh Giá để chặn đòn kế tiếp; khi Lạnh Giá bị tiêu hao, tích Phẫn Nộ. Tiêu hao Phẫn Nộ để cướp tốc độ toàn bộ địch và phóng Sóng Cá Mập xuyên chiến trường.'}
+      leviathan:{role:'Đỡ Đòn',desc:'Mỗi lần thật sự nhận sát thương tạo Lạnh Giá để chặn đòn kế tiếp; khi Lạnh Giá bị tiêu hao, tích Phẫn Nộ. Tiêu hao Phẫn Nộ để cướp tốc độ toàn bộ địch và phóng Sóng Cá Mập xuyên chiến trường.'},
+      raven:{role:'Hỗ Trợ',desc:'Để lại Nấm Mồ vĩnh viễn khi đồng minh gục ngã; Raven có thể chạm mộ để hồi sinh đồng minh. Nấm Mồ thanh tẩy ngẫu nhiên trạng thái và phong ấn nội tại kẻ địch. Raven phóng chuỗi dao bạc xuyên thấu, gây Vết Sâu và làm chậm.'}
     };
     const BALL_SKINS = [
       {id:'brutal',name:'Bạo Liệt',tag:'Thô bạo • Lực • Tàn bạo',desc:'Vòng gai, vệt năng lượng mạnh và những tia va đập dứt khoát.'},
@@ -2408,6 +2417,7 @@
     function drawBallSignatureVFX(ball) {
       const x = ball.x, y = ball.y, r = ball.radius, t = globalTick;
       if(ball.typeKey==='plague'&&(ball.plagueStacks||[]).length){ctx.save();ctx.globalAlpha=.8;ctx.strokeStyle='#4ade80';ctx.shadowColor='#22c55e';ctx.shadowBlur=12;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.radius+5+Math.sin(globalTick*.12)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#bbf7d0';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText('☣ '+ball.plagueStacks.length,ball.x,ball.y-ball.radius-13);ctx.restore();}
+      if(ball.typeKey==='raven'){ctx.save();ctx.globalCompositeOperation='lighter';const pulse=.65+.2*Math.sin(t*.09);const g=ctx.createRadialGradient(x,y,r*.35,x,y,r*2.05);g.addColorStop(0,'rgba(20,22,27,.05)');g.addColorStop(.55,`rgba(100,108,120,${.18*pulse})`);g.addColorStop(1,'rgba(20,22,27,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.05,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(203,213,225,.42)';ctx.lineWidth=1.4;ctx.shadowColor='#9ca3af';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,r+6+Math.sin(t*.1)*2,0,Math.PI*2);ctx.stroke();for(let k=0;k<7;k++){const a=t*.012+k*Math.PI*2/7,rr=r+8+(k*7+t*.12)%(r*.65+8);ctx.save();ctx.translate(x+Math.cos(a)*rr,y+Math.sin(a)*rr);ctx.rotate(a+.7);ctx.globalAlpha=.28;ctx.fillStyle='#9ca3af';ctx.beginPath();ctx.moveTo(0,-4);ctx.quadraticCurveTo(4,0,0,5);ctx.quadraticCurveTo(-3,1,0,-4);ctx.fill();ctx.restore();}ctx.restore();}
       if(ball.typeKey==='leviathan'){
         ctx.save();ctx.globalCompositeOperation='lighter';
         const pulse=.55+.45*Math.sin(t*.095),outer=r*(2.0+.13*Math.sin(t*.065));
@@ -2949,7 +2959,7 @@
         this.shieldTimer = 0;
         this.baseSpeed = cfg.speed;
         this.contactDmg = cfg.contactDmg;
-        if(typeKey==='leviathan'){this.leviathanColdTimer=0;this.leviathanWrath=0;this.leviathanSkillTimer=0;this.leviathanSpeedBonus=0;this.leviathanSpeedBonusTimer=0;}
+        if(typeKey==='leviathan'){this.leviathanColdTimer=0;this.leviathanWrath=0;this.leviathanSkillTimer=SKILL_CONFIG.leviathan.skillInterval;this.leviathanSpeedBonus=0;this.leviathanSpeedBonusTimer=0;}
         
         const angle = (Math.random() * Math.PI / 2) - Math.PI / 4 + (side === 'p2' ? Math.PI : 0);
         this.vx = Math.cos(angle) * this.baseSpeed;
@@ -3010,6 +3020,7 @@
         this.pistoleerCycleTimer=3; this.pistoleerBurstShotsLeft=0; this.pistoleerBurstShotTimer=0; this.pistoleerSigar=0; this.pistoleerUltTimer=0; this.pistoleerUltTickTimer=0; this.pistoleerUltSlowTimer=0; this.pistoleerSlowTimer=0; this.pistoleerSlowStacks=0; this.pistoleerBleedStacks=0; this.pistoleerBleedTimer=0; this.pistoleerFacingAngle=this.team===1?0:Math.PI;
         this.vesselAwakeningTimer=12;this.vesselAwakened=false;this.vesselSpeedStacks=[];this.vesselSpearTimer=2.5;this.vesselSpearWindup=0;this.vesselSpearReady=false;this.vesselSpearAttackTimer=0;this.vesselSpearHitIds=new Set();this.vesselSharedDeathActive=false;
         this.snowyShotTimer=SKILL_CONFIG.snowy.throwInterval;this.snowDamageTotals={};this.frostbiteStacks=[];this.snowFreezeUntil=0;this.snowFreezeStarted=0;this.snowFreezeOwner=null;
+        this.ravenKnifeTimer=SKILL_CONFIG.raven.knifeInterval;this.ravenComboStep=0;this.ravenSelfHealTimer=SKILL_CONFIG.raven.selfHealInterval;this.ravenAllyDrainTimer=SKILL_CONFIG.raven.allyDrainInterval;this.ravenWoundStacks=[];this.ravenPassiveDisabledTimer=0;
         this.plagueShotTimer=SKILL_CONFIG.plague.throwInterval;this.plagueStacks=[];this.plagueTickTimer=1;
         this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=SKILL_CONFIG.seraphvessel.nailInterval;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphWallStunPending=0;
         this.nogitsuneCharmStacks={};this.nogitsuneFoxCycleTimer=SKILL_CONFIG.nogitsune.foxCycle;this.nogitsuneDamageDealt=0;this.nogitsuneThresholdSeen={};
@@ -3211,11 +3222,13 @@
 
       update(enemy) {
         if(this.hp<=0 || this.isDead) return;
+        if(this.ravenPassiveDisabledTimer>0){this.ravenPassiveDisabledTimer=Math.max(0,this.ravenPassiveDisabledTimer-FIXED_STEP_SECONDS);enemy=null;}
+        if(this.typeKey==='raven'&&this.hp< this.maxHp*.25&&this.aegisHealBlockTimer>0)this.aegisHealBlockTimer=0;
         if(this.leviathanStolenSlowTimer>0)this.leviathanStolenSlowTimer=Math.max(0,this.leviathanStolenSlowTimer-FIXED_STEP_SECONDS);
         if(this.typeKey==='leviathan'){
           if(this.leviathanColdTimer>0)this.leviathanColdTimer=Math.max(0,this.leviathanColdTimer-FIXED_STEP_SECONDS);
           if(this.leviathanSpeedBonusTimer>0){this.leviathanSpeedBonusTimer=Math.max(0,this.leviathanSpeedBonusTimer-FIXED_STEP_SECONDS);if(this.leviathanSpeedBonusTimer<=0)this.leviathanSpeedBonus=0;}
-          if(this.leviathanSkillTimer>0){this.leviathanSkillTimer=Math.max(0,this.leviathanSkillTimer-FIXED_STEP_SECONDS);if(this.leviathanSkillTimer<=0&&this.leviathanWrath>0)castLeviathanSkill(this);}
+          if(this.leviathanSkillTimer>0)this.leviathanSkillTimer=Math.max(0,this.leviathanSkillTimer-FIXED_STEP_SECONDS);if(this.leviathanSkillTimer<=0&&(this.leviathanWrath||0)>0)castLeviathanSkill(this);
         }
         if(this.cosmosSilenceTimer>0){this.cosmosSilenceTimer=Math.max(0,this.cosmosSilenceTimer-FIXED_STEP_SECONDS);if(this.cosmosSilenceTimer<=0&&this.seraphWallStunPending>0){this.stunTimer=Math.max(this.stunTimer||0,this.seraphWallStunPending);this.seraphWallStunPending=0;createFloatingText(this.x,this.y-this.radius-18,'CHOÁNG · DIVINE NAIL','#fff1b8');}}
         if(this.wardenGuardTimer>0)this.wardenGuardTimer=Math.max(0,this.wardenGuardTimer-FIXED_STEP_SECONDS);
@@ -4859,7 +4872,6 @@
           createParticles(this.x,this.y,'#a5f3fc',18,1.1);
           createFloatingText(this.x,this.y-this.radius-20,'LẠNH GIÁ · CHẶN ĐÒN','#a5f3fc');
           createFloatingText(this.x,this.y+this.radius+15,`PHẪN NỘ ×${this.leviathanWrath}`,'#ef8b80');
-          castLeviathanSkill(this);
           updateHUD();
           return;
         }
@@ -5011,10 +5023,10 @@
         if (this.runeUnyieldingActive) { createFloatingText(this.x,this.y-this.radius-10,'BẤT KHUẤT · KHÔNG THỂ HỒI HP','#86efac'); return 0; }
         if (this.typeKey==='cosmos' || this.aegisHealBlockTimer>0) { createFloatingText(this.x,this.y-this.radius-10,'CẤM HỒI HP','#f5d58d'); return; }
         const missingAngelHp = Math.max(0, angelHealer.maxHp - angelHealer.hp);
-        const healMultiplier = 1 + (missingAngelHp * SKILL_CONFIG.angel.healBonusPerMissingHp);
+        const healMultiplier = (1 + (missingAngelHp * SKILL_CONFIG.angel.healBonusPerMissingHp))*ravenHealingOutputScale(angelHealer);
         const angelReceivedBonus=this.angelHealingTakenMultiplier||1;
-        const seraphHealingMultiplier=this.seraphBleedTimer>0?.75:1;
-        const totalHeal = Math.round(baseAmount * healMultiplier * angelReceivedBonus * seraphHealingMultiplier * (this.wrathAntiHealTimer>0?(this.wrathAntiHealFactor||0.25):1));
+        const seraphHealingMultiplier=this.seraphBleedTimer>0?(this.typeKey==='raven'?.9375:.75):1;
+        const totalHeal = Math.round(baseAmount * healMultiplier * angelReceivedBonus * seraphHealingMultiplier * (this.wrathAntiHealTimer>0?(this.typeKey==='raven'?1-((1-(this.wrathAntiHealFactor||0.25))*.25):(this.wrathAntiHealFactor||0.25)):1) * Math.pow(.9,this.ravenWoundStacks?.length||0));
 
         const actualHealed = Math.min(totalHeal, this.maxHp - this.hp);
         const overheal = Math.max(0, totalHeal - actualHealed);
@@ -5776,7 +5788,7 @@
     }
     function updateRubySkills(){
       for(const ruby of getAllBalls()){
-        if(!ruby||ruby.typeKey!=='ruby'||ruby.hp<=0||ruby.isDead)continue;
+        if(!ruby||ruby.typeKey!=='ruby'||ruby.hp<=0||ruby.isDead||(ruby.ravenPassiveDisabledTimer||0)>0)continue;
         if(ruby.rubyDamageImmuneTimer>0)ruby.rubyAuraPulse=Math.max(0,ruby.rubyAuraPulse-FIXED_STEP_SECONDS);
         ruby.rubyAllyAverageTimer=Math.max(0,(ruby.rubyAllyAverageTimer||0)-FIXED_STEP_SECONDS);
         ruby.rubyRescuePulseTimer=Math.max(0,(ruby.rubyRescuePulseTimer??1)-FIXED_STEP_SECONDS);
@@ -5806,7 +5818,7 @@
 
     function updateCosmosSkills(){
       for(const b of getAllBalls()){
-        if(!b||b.hp<=0||b.isDead||b.typeKey!=='cosmos'||b.cosmosOverloaded||b.cosmosSilenceTimer>0)continue;
+        if(!b||b.hp<=0||b.isDead||b.typeKey!=='cosmos'||b.cosmosOverloaded||b.cosmosSilenceTimer>0||(b.ravenPassiveDisabledTimer||0)>0)continue;
         if(activeEnvironment.type==='cosmos'){
           b.cosmosAllyHealTimer-=FIXED_STEP_SECONDS;
           if(b.cosmosAllyHealTimer<=0){b.cosmosAllyHealTimer+=3;getAllies(b).forEach(ally=>{if(ally.hp>0&&!ally.isDead&&ally.aegisHealBlockTimer<=0&&!ally.sharedDeathGravestone){const before=ally.hp;ally.hp=Math.min(ally.maxHp,ally.hp+2*wrathHealingScale(ally));if(ally.hp>before){createFloatingText(ally.x,ally.y-ally.radius-14,'+2 HP · VŨ TRỤ','#c4b5fd');createParticles(ally.x,ally.y,'#c4b5fd',8,0.8);}}});updateHUD();}
@@ -5845,7 +5857,7 @@
     function updatePistoleerSkills(){
       const cfg=SKILL_CONFIG.pistoleer;
       for(const owner of getAllBalls()){
-        if(!owner||owner.typeKey!=='pistoleer'||owner.hp<=0||owner.isDead)continue;
+        if(!owner||owner.typeKey!=='pistoleer'||owner.hp<=0||owner.isDead||(owner.ravenPassiveDisabledTimer||0)>0)continue;
         if(owner.cosmosOverloaded||owner.cosmosSilenceTimer>0)continue;
         if(owner.pistoleerUltTimer>0){
           owner.pistoleerUltTimer=Math.max(0,owner.pistoleerUltTimer-FIXED_STEP_SECONDS);owner.pistoleerUltSlowTimer=owner.pistoleerUltTimer;owner.pistoleerUltTickTimer-=FIXED_STEP_SECONDS;
@@ -5875,14 +5887,14 @@
       updateHUD();
     }
     function updateAndDrawBloomRoses(){
-      const hasBloom=getAllBalls().some(b=>b.typeKey==='bloom');
+      const hasBloom=getAllBalls().some(b=>b.typeKey==='bloom'&&(b.ravenPassiveDisabledTimer||0)<=0);
       if(hasBloom){bloomSpawnTimer+=FIXED_STEP_SECONDS;while(bloomSpawnTimer>=0.9){bloomSpawnTimer-=0.9;bloomRoses.push({id:++bloomRoseId,x:28+Math.random()*(canvas.width-56),y:28+Math.random()*(canvas.height-56),age:0,awake:false,attempts:0,nextAwakeTry:5,phase:Math.random()*Math.PI*2});}}
       for(let i=bloomRoses.length-1;i>=0;i--){const r=bloomRoses[i];r.age+=FIXED_STEP_SECONDS;if(!r.awake&&r.age>=r.nextAwakeTry){if(Math.random()<0.5){r.awake=true;createShockwave(r.x,r.y,35,'#fb7185',2);createParticles(r.x,r.y,'#fda4af',16,1.0);}else{r.attempts++;if(r.attempts>=2){createParticles(r.x,r.y,'#9d7890',8,.6);bloomRoses.splice(i,1);continue;}r.nextAwakeTry+=5;createFloatingText(r.x,r.y-15,'✧ CHƯA THỨC TỈNH','#f9a8d4');}}
         const picker=getAllBalls().find(b=>b.hp>0&&!b.isDead&&b.typeKey!=='bloom'&&b.team===1 /* team ally eligibility handled below */ && Math.hypot(b.x-r.x,b.y-r.y)<=b.radius+13);
         let picked=picker;
         if(isDuoBattleMode()) picked=getAllBalls().find(b=>b.hp>0&&!b.isDead&&b.typeKey!=='bloom'&&getAllBalls().some(m=>m.typeKey==='bloom'&&m.team===b.team)&&Math.hypot(b.x-r.x,b.y-r.y)<=b.radius+13);
         else picked=null;
-        if(picked){const heal=r.awake?3:1;const before=picked.hp;if(picked.typeKey!=='cosmos'&&picked.aegisHealBlockTimer<=0&&!picked.sharedDeathGravestone)picked.hp=Math.min(picked.maxHp,picked.hp+heal*wrathHealingScale(picked));const actual=Math.max(0,picked.hp-before);const bloom=getAllBalls().find(b=>b.typeKey==='bloom'&&b.team===picked.team&&b.hp>0&&!b.isDead);if(bloom&&actual>0&&bloom.aegisHealBlockTimer<=0&&!bloom.sharedDeathGravestone){const bloomHeal=actual*2*wrathHealingScale(bloom);bloom.hp=Math.min(bloom.maxHp,bloom.hp+bloomHeal);createFloatingText(bloom.x,bloom.y-bloom.radius-12,`+${bloomHeal.toFixed(1)} HP · HOA ẢNH`,'#f9a8d4');}addBloomStack(picked,r.awake?2:1);createFloatingText(picked.x,picked.y-picked.radius-32,`+${heal} HP`,'#86efac');createParticles(r.x,r.y,r.awake?'#fb7185':'#f9a8d4',24,1.7);bloomRoses.splice(i,1);continue;}
+        if(picked){const heal=r.awake?3:1;const before=picked.hp;if(picked.typeKey!=='cosmos'&&picked.aegisHealBlockTimer<=0&&!picked.sharedDeathGravestone)picked.hp=Math.min(picked.maxHp,picked.hp+heal*wrathHealingScale(picked));const actual=Math.max(0,picked.hp-before);const bloom=getAllBalls().find(b=>b.typeKey==='bloom'&&b.team===picked.team&&b.hp>0&&!b.isDead&&(b.ravenPassiveDisabledTimer||0)<=0);if(bloom&&actual>0&&bloom.aegisHealBlockTimer<=0&&!bloom.sharedDeathGravestone){const bloomHeal=actual*2*wrathHealingScale(bloom);bloom.hp=Math.min(bloom.maxHp,bloom.hp+bloomHeal);createFloatingText(bloom.x,bloom.y-bloom.radius-12,`+${bloomHeal.toFixed(1)} HP · HOA ẢNH`,'#f9a8d4');}addBloomStack(picked,r.awake?2:1);createFloatingText(picked.x,picked.y-picked.radius-32,`+${heal} HP`,'#86efac');createParticles(r.x,r.y,r.awake?'#fb7185':'#f9a8d4',24,1.7);bloomRoses.splice(i,1);continue;}
         const pulse=.5+.5*Math.sin(globalTick*.11+r.phase);ctx.save();ctx.translate(r.x,r.y);ctx.globalCompositeOperation='lighter';ctx.shadowColor=r.awake?'#fb7185':'#f9a8d4';ctx.shadowBlur=r.awake?22:12;
         const glow=ctx.createRadialGradient(0,0,1,0,0,r.awake?23:17);glow.addColorStop(0,r.awake?'rgba(251,113,133,.42)':'rgba(249,168,212,.30)');glow.addColorStop(1,'rgba(249,168,212,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r.awake?23:17,0,Math.PI*2);ctx.fill();
         for(let k=0;k<5;k++){const a=k*Math.PI*2/5+globalTick*.008;ctx.save();ctx.rotate(a);ctx.fillStyle=r.awake?'#fb7185':'#f9a8d4';ctx.beginPath();ctx.ellipse(0,-7-pulse*1.5,4.2,7,0,0,Math.PI*2);ctx.fill();ctx.restore();}
@@ -5902,19 +5914,71 @@
     }
 
     let snowyProjectiles=[];
+    let ravenGraves=[];
+    let ravenKnives=[];
+    function applyRavenWound(target,owner){
+      if(!target||target.hp<=0||target.isDead)return;
+      target.ravenWoundStacks=target.ravenWoundStacks||[];
+      if(target.ravenWoundStacks.length<SKILL_CONFIG.raven.maxWoundStacks)target.ravenWoundStacks.push({timer:SKILL_CONFIG.raven.woundDuration,owner});
+      target.ravenWoundStacks.forEach(st=>st.timer=SKILL_CONFIG.raven.woundDuration);
+      target.applySlow(SKILL_CONFIG.raven.knifeSlowDuration,SKILL_CONFIG.raven.knifeSlowFactor,owner);
+      createFloatingText(target.x,target.y-target.radius-20,`🩸 VẾT SÂU ${target.ravenWoundStacks.length}/4`,'#d1d5db');
+    }
+    function addRavenGrave(deadBall){
+      if(!deadBall)return;
+      const raven=getAllBalls().find(b=>b.typeKey==='raven'&&b.team===deadBall.team&&b.hp>0&&!b.isDead);
+      if(!raven)return;
+      ravenGraves.push({x:deadBall.x,y:deadBall.y,team:deadBall.team,deadBall,insideIds:new Set(),radius:raven.radius*2*SKILL_CONFIG.raven.graveRadiusDiameters});
+      const heal=Math.min(raven.maxHp-raven.hp,ravenHealAmount(raven,SKILL_CONFIG.raven.deathHeal));if(heal>0)raven.hp+=heal;
+      createShockwave(deadBall.x,deadBall.y,82,'#9ca3af',4);createParticles(deadBall.x,deadBall.y,'#17191d',24,1.2);createFloatingText(deadBall.x,deadBall.y-deadBall.radius-18,'🪦 NẤM MỒ · RAVEN','#d1d5db');
+      if(heal>0)createFloatingText(raven.x,raven.y-raven.radius-18,`+${heal.toFixed(0)} HP · ĐỒNG MINH NGÃ XUỐNG`,'#cbd5e1');
+      logMessage(`🪶 Raven để lại Nấm Mồ cho ${deadBall.name}; Raven hồi ${heal.toFixed(0)} HP.`,'raven');
+    }
+    function ravenCleanseRandom(target){
+      const choices=[];
+      if(target.burnTimer>0)choices.push('burn');if(target.frostbiteStacks?.length)choices.push('frostbite');if(target.slowTimer>0)choices.push('slow');if(target.stunTimer>0)choices.push('stun');if((target.viperPoisonStacks||0)>0)choices.push('poison');if(target.seraphBleedTimer>0)choices.push('seraphBleed');if(target.pistoleerBleedTimer>0)choices.push('pistoleerBleed');if(target.seraphFearTimer>0)choices.push('fear');if(target.aegisHealBlockTimer>0)choices.push('healBlock');if(target.drownedTimer>0)choices.push('drowned');if(target.cosmosSilenceTimer>0)choices.push('silence');if(target.ravenWoundStacks?.length)choices.push('ravenWound');
+      if(!choices.length)return;const status=choices[Math.floor(Math.random()*choices.length)];
+      if(status==='burn'){target.burnStacks=0;target.burnTimer=0;target.burnTickTimer=0;}else if(status==='frostbite')target.frostbiteStacks=[];else if(status==='slow'){target.slowTimer=0;target.slowFactor=1;}else if(status==='stun')target.stunTimer=0;else if(status==='poison'){target.viperPoisonStacks=0;target.viperPoisonTimer=0;target.viperPoisonTickTimer=0;}else if(status==='seraphBleed'){target.seraphBleedTimer=0;target.seraphBleedTick=0;}else if(status==='pistoleerBleed'){target.pistoleerBleedTimer=0;target.pistoleerBleedStacks=0;}else if(status==='fear')target.seraphFearTimer=0;else if(status==='healBlock')target.aegisHealBlockTimer=0;else if(status==='drowned')target.drownedTimer=0;else if(status==='silence')target.cosmosSilenceTimer=0;else if(status==='ravenWound')target.ravenWoundStacks=[];
+      createParticles(target.x,target.y,'#d1d5db',12,.9);createFloatingText(target.x,target.y-target.radius-18,'🪶 MỘ ẢNH · THANH TẨY','#e5e7eb');
+    }
+    function updateAndDrawRavenMechanics(){
+      const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.raven;
+      // Draw permanent graves, check enemy suppression and Raven resurrection.
+      for(let i=ravenGraves.length-1;i>=0;i--){const g=ravenGraves[i],r=g.radius;
+        ctx.save();ctx.globalAlpha=.86;ctx.fillStyle='rgba(53,43,34,.58)';ctx.beginPath();ctx.ellipse(g.x,g.y+7,r*.72,r*.35,-.08,0,Math.PI*2);ctx.fill();ctx.fillStyle='#536b3e';for(let k=0;k<9;k++){const a=k*2.399,rr=r*(.38+.28*((k%4)/4));ctx.beginPath();ctx.ellipse(g.x+Math.cos(a)*rr,g.y+Math.sin(a)*rr,3.2,1.4,a,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#777b80';ctx.strokeStyle='#d1d5db';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(g.x-7,g.y-r*.28,14,22,3);ctx.fill();ctx.stroke();ctx.fillStyle='#e5e7eb';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('R',g.x,g.y-r*.28+14);ctx.globalAlpha=.18+.08*Math.sin(globalTick*.08);ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.setLineDash([5,7]);ctx.lineDashOffset=-globalTick*.35;ctx.beginPath();ctx.arc(g.x,g.y,r,0,Math.PI*2);ctx.stroke();ctx.restore();
+        const raven=getAllBalls().find(b=>b.typeKey==='raven'&&b.team===g.team&&b.hp>0&&!b.isDead);
+        if(raven&&Math.hypot(raven.x-g.x,raven.y-g.y)<=r+raven.radius){const dead=g.deadBall;if(dead&&dead.isDead){dead.isDead=false;dead.hp=Math.min(dead.maxHp,cfg.reviveHp);dead.vx=(Math.random()-.5)*dead.baseSpeed;dead.vy=(Math.random()-.5)*dead.baseSpeed;if(gameEnding&&defeatedBall===dead){gameEnding=false;gameEndTimer=0;defeatedBall=null;document.getElementById('match-state').textContent='ĐANG GIAO TRANH';}createShockwave(dead.x,dead.y,100,'#d1d5db',5);createParticles(dead.x,dead.y,'#f3f4f6',34,1.6);createFloatingText(dead.x,dead.y-dead.radius-24,`HỒI SINH · ${cfg.reviveHp} HP`,'#f3f4f6');logMessage(`🪶 Raven chạm Nấm Mồ và hồi sinh ${dead.name} với ${cfg.reviveHp} HP!`,'raven');}
+          const heal=Math.min(raven.maxHp-raven.hp,ravenHealAmount(raven,cfg.graveHeal));if(heal>0)raven.hp+=heal;createFloatingText(raven.x,raven.y-raven.radius-16,`+${heal.toFixed(0)} HP · NẤM MỒ`,'#e5e7eb');createShockwave(g.x,g.y,r, '#9ca3af',4);ravenGraves.splice(i,1);updateHUD();continue;}
+        for(const enemy of getAllBalls().filter(b=>b.team!==g.team&&b.hp>0&&!b.isDead)){const inside=Math.hypot(enemy.x-g.x,enemy.y-g.y)<=r+enemy.radius;if(inside){enemy.ravenPassiveDisabledTimer=Math.max(enemy.ravenPassiveDisabledTimer||0,.24);if(!g.insideIds.has(enemy.id)){g.insideIds.add(enemy.id);ravenCleanseRandom(enemy);logMessage(`🪶 ${enemy.name} bước vào Nấm Mồ: bị thanh tẩy ngẫu nhiên và phong ấn nội tại!`,'raven');}}else g.insideIds.delete(enemy.id);}
+      }
+      for(const raven of getAllBalls().filter(b=>b.typeKey==='raven'&&b.hp>0&&!b.isDead)){
+        if((raven.ravenPassiveDisabledTimer||0)>0)continue;
+        raven.ravenSelfHealTimer-=dt;if(raven.ravenSelfHealTimer<=0){raven.ravenSelfHealTimer+=cfg.selfHealInterval;const h=Math.min(raven.maxHp-raven.hp,ravenHealAmount(raven,cfg.selfHeal));if(h>0){raven.hp+=h;createFloatingText(raven.x,raven.y-raven.radius-16,`+${h.toFixed(0)} HP · LÔNG QUẠ`,'#d1d5db');}}
+        raven.ravenAllyDrainTimer-=dt;if(raven.ravenAllyDrainTimer<=0){raven.ravenAllyDrainTimer+=cfg.allyDrainInterval;let need=Math.max(0,raven.maxHp-raven.hp);if(need>0){let stolen=0;for(const ally of getAllBalls().filter(b=>b.team===raven.team&&b!==raven&&b.hp>1&&!b.isDead)){const take=Math.min(cfg.allyDrain,need-stolen,Math.max(0,ally.hp-1));if(take>0){ally.hp-=take;stolen+=take;createParticles(ally.x,ally.y,'#9ca3af',4,.55);}if(stolen>=need)break;}if(stolen>0){raven.hp=Math.min(raven.maxHp,raven.hp+ravenHealAmount(raven,stolen));createFloatingText(raven.x,raven.y-raven.radius-16,`+${stolen.toFixed(0)} HP · HÚT SINH LỰC`,'#d1d5db');}}}
+        raven.ravenKnifeTimer-=dt;if(raven.ravenKnifeTimer<=0){raven.ravenKnifeTimer+=cfg.knifeInterval;const enemies=getOpponents(raven);const target=enemies.reduce((best,e)=>!best||e.hp>best.hp?e:best,null);if(target){const base=Math.atan2(target.y-raven.y,target.x-raven.x),count=(raven.ravenComboStep%4)+1;raven.ravenComboStep=(raven.ravenComboStep+1)%4;for(let k=0;k<count;k++){const offset=(k-(count-1)/2)*10*Math.PI/180,a=base+offset;ravenKnives.push({owner:raven,x:raven.x,y:raven.y,vx:Math.cos(a)*cfg.knifeSpeed/60,vy:Math.sin(a)*cfg.knifeSpeed/60,angle:a,life:3,hitIds:new Set()});}createFloatingText(raven.x,raven.y-raven.radius-25,`🗡️ DAO BẠC ×${count}`,'#e5e7eb');}}
+        // Feather particles drift down around Raven.
+        for(let k=0;k<3;k++){const x=raven.x+(Math.sin(globalTick*.07+k*2.2))*raven.radius*1.25,y=raven.y-raven.radius-5+((globalTick*.65+k*13)% (raven.radius*2+15));ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(globalTick*.025+k)*.55);ctx.globalAlpha=.22+.18*Math.sin(globalTick*.05+k)**2;ctx.fillStyle='#9ca3af';ctx.beginPath();ctx.moveTo(0,-4);ctx.quadraticCurveTo(4,-1,1,5);ctx.quadraticCurveTo(-2,2,0,-4);ctx.fill();ctx.restore();}
+      }
+      for(let i=ravenKnives.length-1;i>=0;i--){const p=ravenKnives[i],o=p.owner;p.life-=dt;if(!o||o.hp<=0||o.isDead||p.life<=0){ravenKnives.splice(i,1);continue;}p.x+=p.vx;p.y+=p.vy;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.shadowColor='#e5e7eb';ctx.shadowBlur=10;const grad=ctx.createLinearGradient(-11,-3,10,3);grad.addColorStop(0,'#52565c');grad.addColorStop(.45,'#f8fafc');grad.addColorStop(1,'#737780');ctx.fillStyle=grad;ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-4,-3.2);ctx.lineTo(-8,-1.2);ctx.lineTo(-8,1.2);ctx.lineTo(-4,3.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#a1a1aa';ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(-11,0);ctx.stroke();ctx.restore();
+        for(const target of getOpponents(o)){if(p.hitIds.has(target.id)||Math.hypot(target.x-p.x,target.y-p.y)>target.radius+5)continue;p.hitIds.add(target.id);target.takeDamage(cfg.knifeDamage,'Raven • Dao Bạc',false,o);if(target.hp>0&&!target.isDead){applyRavenWound(target,o);createParticles(target.x,target.y,'#d1d5db',8,.8);}}
+        if(p.x< -20||p.x>canvas.width+20||p.y< -20||p.y>canvas.height+20)ravenKnives.splice(i,1);
+      }
+      for(const b of getAllBalls()){if(b.ravenWoundStacks?.length){for(const st of b.ravenWoundStacks)st.timer-=dt;b.ravenWoundStacks=b.ravenWoundStacks.filter(st=>st.timer>0);}}
+    }
     function updateAndDrawSnowyMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.snowy;
       for(const owner of getAllBalls()){
-        if(owner.typeKey!=='snowy'||owner.hp<=0||owner.isDead)continue;
+        if(owner.typeKey!=='snowy'||owner.hp<=0||owner.isDead||(owner.ravenPassiveDisabledTimer||0)>0)continue;
         owner.snowyShotTimer-=dt;
-        if(owner.snowyShotTimer<=0){owner.snowyShotTimer+=cfg.throwInterval;const enemies=getOpponents(owner).filter(e=>!(e.snowFreezeUntil>simulationTimeMs));const target=enemies.sort((a,b)=>(owner.snowDamageTotals[b.id]||0)-(owner.snowDamageTotals[a.id]||0))[0];if(target)snowyProjectiles.push({owner,target,x:owner.x,y:owner.y,life:5,trail:[]});}
+        if(owner.snowyShotTimer<=0){owner.snowyShotTimer+=cfg.throwInterval;const enemies=getOpponents(owner).filter(e=>!(e.snowFreezeUntil>simulationTimeMs));const target=enemies.sort((a,b)=>(owner.snowDamageTotals[b.id]||0)-(owner.snowDamageTotals[a.id]||0))[0];if(target){const angle=Math.atan2(target.y-owner.y,target.x-owner.x);snowyProjectiles.push({owner,target,x:owner.x,y:owner.y,vx:Math.cos(angle)*360/60,vy:Math.sin(angle)*360/60,life:5,trail:[]});}}
       }
       for(const target of getAllBalls()){
         if(target.frostbiteStacks?.length){for(const st of target.frostbiteStacks)st.timer-=dt;target.frostbiteStacks=target.frostbiteStacks.filter(st=>st.timer>0);}
         if(target.snowFreezeUntil>simulationTimeMs){target.vx=0;target.vy=0;ctx.save();ctx.translate(target.x,target.y);ctx.globalCompositeOperation='lighter';const pulse=.75+.25*Math.sin(globalTick*.18);ctx.shadowColor='#a8efff';ctx.shadowBlur=24;ctx.strokeStyle=`rgba(224,251,255,${pulse})`;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+globalTick*.003;const x=Math.cos(a)*(target.radius+7),y=Math.sin(a)*(target.radius+7);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.stroke();for(let k=0;k<8;k++){const a=k*Math.PI/4+globalTick*.012;ctx.fillStyle='rgba(228,252,255,.72)';ctx.beginPath();ctx.arc(Math.cos(a)*(target.radius+3),Math.sin(a)*(target.radius+3),2.2,0,Math.PI*2);ctx.fill();}const g=ctx.createRadialGradient(-5,-7,2,0,0,target.radius*1.3);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(179,239,255,.7)');g.addColorStop(1,'rgba(72,158,207,.45)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,target.radius+2,0,Math.PI*2);ctx.fill();ctx.restore();}
         if(target.frostbiteStacks?.length){for(let k=0;k<Math.min(12,target.frostbiteStacks.length*3);k++){const a=(globalTick*.025+k*2.4)%6.28,rr=target.radius+7+(k*13+globalTick*.9)%18;const x=target.x+Math.cos(a)*rr,y=target.y+Math.sin(a)*rr+(globalTick*.8+k*7)%12;ctx.fillStyle='rgba(220,248,255,.8)';ctx.beginPath();ctx.arc(x,y,1.5+(k%2),0,Math.PI*2);ctx.fill();}ctx.fillStyle='#dffaff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(`❄ ${target.frostbiteStacks.length}/5`,target.x,target.y-target.radius-15);}
       }
-      for(let i=snowyProjectiles.length-1;i>=0;i--){const p=snowyProjectiles[i],o=p.owner,t=p.target;p.life-=dt;if(!o||o.hp<=0||o.isDead||!t||t.hp<=0||t.isDead||p.life<=0){snowyProjectiles.splice(i,1);continue;}const a=Math.atan2(t.y-p.y,t.x-p.x),sp=360/60;p.x+=Math.cos(a)*sp;p.y+=Math.sin(a)*sp;p.trail.push({x:p.x,y:p.y});if(p.trail.length>9)p.trail.shift();ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<p.trail.length;k++){const q=p.trail[k];ctx.globalAlpha=(k+1)/p.trail.length*.3;ctx.fillStyle='#c9f5ff';ctx.beginPath();ctx.arc(q.x,q.y,2+k*.22,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowColor='#dffaff';ctx.shadowBlur=12;ctx.fillStyle='#eafaff';ctx.strokeStyle='#9ddcf2';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();if(Math.hypot(t.x-p.x,t.y-p.y)<=t.radius+7){const wasFrozen=t.snowFreezeUntil>simulationTimeMs;t.takeDamage(cfg.snowballDamage,'Snowy • Snowball',true,o);if(!wasFrozen&&t.hp>0&&!t.isDead&&t.snowFreezeUntil<=simulationTimeMs){t.frostbiteStacks=t.frostbiteStacks||[];if(t.frostbiteStacks.length<cfg.maxFrostbiteStacks){t.frostbiteStacks.push({timer:cfg.frostbiteDuration});if(t.frostbiteStacks.length>=cfg.maxFrostbiteStacks){t.frostbiteStacks=[];t.snowFreezeStarted=simulationTimeMs;t.snowFreezeUntil=Number.MAX_SAFE_INTEGER;t.snowFreezeOwner=o;createShockwave(t.x,t.y,90,'#dffaff',5);createParticles(t.x,t.y,'#dffaff',38,1.8);createFloatingText(t.x,t.y-t.radius-25,'❄ ĐÓNG BĂNG · FROST CRYSTAL','#e8fbff');}}}snowyProjectiles.splice(i,1);}}
+      for(let i=snowyProjectiles.length-1;i>=0;i--){const p=snowyProjectiles[i],o=p.owner;p.life-=dt;if(!o||o.hp<=0||o.isDead||p.life<=0){snowyProjectiles.splice(i,1);continue;}const a=Math.atan2(p.vy,p.vx);p.x+=p.vx;p.y+=p.vy;p.trail.push({x:p.x,y:p.y});if(p.trail.length>9)p.trail.shift();ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<p.trail.length;k++){const q=p.trail[k];ctx.globalAlpha=(k+1)/p.trail.length*.3;ctx.fillStyle='#c9f5ff';ctx.beginPath();ctx.arc(q.x,q.y,2+k*.22,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowColor='#dffaff';ctx.shadowBlur=12;ctx.fillStyle='#eafaff';ctx.strokeStyle='#9ddcf2';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();let hitTarget=null;for(const t of getOpponents(o)){if(Math.hypot(t.x-p.x,t.y-p.y)<=t.radius+7){hitTarget=t;break;}}if(hitTarget){const t=hitTarget,wasFrozen=t.snowFreezeUntil>simulationTimeMs;t.takeDamage(cfg.snowballDamage,'Snowy • Snowball',true,o);if(!wasFrozen&&t.hp>0&&!t.isDead&&t.snowFreezeUntil<=simulationTimeMs){t.frostbiteStacks=t.frostbiteStacks||[];if(t.frostbiteStacks.length<cfg.maxFrostbiteStacks){t.frostbiteStacks.push({timer:cfg.frostbiteDuration});if(t.frostbiteStacks.length>=cfg.maxFrostbiteStacks){t.frostbiteStacks=[];t.snowFreezeStarted=simulationTimeMs;t.snowFreezeUntil=Number.MAX_SAFE_INTEGER;t.snowFreezeOwner=o;createShockwave(t.x,t.y,90,'#dffaff',5);createParticles(t.x,t.y,'#dffaff',38,1.8);createFloatingText(t.x,t.y-t.radius-25,'❄ ĐÓNG BĂNG · FROST CRYSTAL','#e8fbff');}}}snowyProjectiles.splice(i,1);}}
+        if(p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)snowyProjectiles.splice(i,1);
     }
 
     function plagueTotalShield(target){
@@ -5928,7 +5992,7 @@
     function updateAndDrawPlagueMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.plague;
       for(const owner of getAllBalls()){
-        if(owner.typeKey!=='plague'||owner.hp<=0||owner.isDead)continue;
+        if(owner.typeKey!=='plague'||owner.hp<=0||owner.isDead||(owner.ravenPassiveDisabledTimer||0)>0)continue;
         owner.plagueShotTimer-=dt;
         if(owner.plagueShotTimer<=0){owner.plagueShotTimer+=Math.max(.05,cfg.throwInterval);const target=getNearestEnemy(owner);if(target)launchPlagueProjectile(owner,target);}
       }
@@ -7276,6 +7340,20 @@
       if(ball.stormEyeStacks?.length)badges.innerHTML+=`<span class="bg-sky-950 text-sky-200 border border-sky-400/70 px-1 rounded">⚡ Mắt Bão ${ball.stormEyeStacks.length}</span>`;
       if (ball.oceanicMarks > 0) badges.innerHTML += `<span class="bg-blue-950 text-blue-300 border border-blue-400 px-1 rounded">🔱 Ấn: ${ball.oceanicMarks}/4</span>`;
       if (ball.stunTimer > 0) badges.innerHTML += `<span class="bg-yellow-950 text-yellow-400 border border-yellow-500/40 px-1 rounded">💫 Choáng</span>`;
+      if(ball.frostbiteStacks?.length)badges.innerHTML+=`<span class="bg-cyan-950 text-cyan-100 border border-cyan-300/60 px-1 rounded">❄️ Frostbite ${ball.frostbiteStacks.length}/5</span>`;
+      if(ball.snowFreezeUntil>simulationTimeMs)badges.innerHTML+=`<span class="bg-sky-950 text-white border border-sky-200 px-1 rounded">🧊 Đóng Băng</span>`;
+      if(ball.ravenWoundStacks?.length)badges.innerHTML+=`<span class="bg-slate-900 text-slate-200 border border-slate-400 px-1 rounded">🩸 Vết Sâu ${ball.ravenWoundStacks.length}/4</span>`;
+      if((ball.ravenPassiveDisabledTimer||0)>0)badges.innerHTML+=`<span class="bg-zinc-950 text-zinc-200 border border-zinc-400 px-1 rounded">🪦 Nội Tại Bị Phong Ấn</span>`;
+      if(ball.typeKey==='leviathan'){if(ball.leviathanColdTimer>0)badges.innerHTML+=`<span class="bg-cyan-950 text-cyan-100 border border-cyan-300 px-1 rounded">❄️ Lạnh Giá ${ball.leviathanColdTimer.toFixed(1)}s</span>`;if(ball.leviathanWrath>0)badges.innerHTML+=`<span class="bg-rose-950 text-rose-100 border border-rose-300 px-1 rounded">🔥 Phẫn Nộ ×${ball.leviathanWrath}</span>`;if(ball.leviathanSkillTimer>0)badges.innerHTML+=`<span class="bg-sky-950 text-sky-100 border border-sky-300 px-1 rounded">🌊 Hồi chiêu ${ball.leviathanSkillTimer.toFixed(1)}s</span>`;}
+      if(ball.typeKey==='raven'){badges.innerHTML+=`<span class="bg-slate-950 text-slate-200 border border-slate-400 px-1 rounded">🗡️ Combo ${ball.ravenComboStep+1}/4</span>`;}
+      if(ball.cosmosSilenceTimer>0)badges.innerHTML+=`<span class="bg-violet-950 text-violet-200 border border-violet-400 px-1 rounded">🔇 Câm Lặng ${ball.cosmosSilenceTimer.toFixed(1)}s</span>`;
+      if(ball.wrathAntiHealTimer>0)badges.innerHTML+=`<span class="bg-rose-950 text-rose-200 border border-rose-400 px-1 rounded">🚫 Giảm hồi HP ${ball.wrathAntiHealTimer.toFixed(1)}s</span>`;
+      if(ball.wardenSuppressTimer>0)badges.innerHTML+=`<span class="bg-zinc-950 text-zinc-200 border border-zinc-400 px-1 rounded">⛓️ Đàn Áp ${ball.wardenSuppressTimer.toFixed(1)}s</span>`;
+      if(ball.drownedTimer>0)badges.innerHTML+=`<span class="bg-sky-950 text-cyan-200 border border-sky-400 px-1 rounded">🌊 Đuối Nước ${ball.drownedTimer.toFixed(1)}s</span>`;
+      if(ball.seraphBleedTimer>0)badges.innerHTML+=`<span class="bg-rose-950 text-rose-200 border border-rose-400 px-1 rounded">🩸 Seraph Bleed ${ball.seraphBleedTimer.toFixed(1)}s</span>`;
+      if(ball.plagueStacks?.length)badges.innerHTML+=`<span class="bg-green-950 text-green-200 border border-green-400 px-1 rounded">☣️ Plague ${ball.plagueStacks.length}</span>`;
+      if(ball.qiBurnTimer>0)badges.innerHTML+=`<span class="bg-orange-950 text-orange-200 border border-orange-400 px-1 rounded">🔥 Qi Burn ${ball.qiBurnTimer.toFixed(1)}s</span>`;
+      if(ball.seraphFearTimer>0)badges.innerHTML+=`<span class="bg-stone-900 text-stone-200 border border-stone-400 px-1 rounded">☾ Sợ Hãi ${ball.seraphFearTimer.toFixed(1)}s</span>`;
       if (ball.slowTimer > 0) badges.innerHTML += `<span class="bg-blue-950 text-blue-300 border border-blue-500/40 px-1 rounded">❄️ Chậm</span>`;
       if (ball.burnTimer > 0) badges.innerHTML += `<span class="bg-amber-950 text-amber-400 border border-amber-500/40 px-1 rounded">🔥 Cháy (${ball.burnStacks})</span>`;
       if ((ball.viperPoisonStacks || 0) > 0) badges.innerHTML += `<span class="bg-emerald-950 text-emerald-300 border border-emerald-500/40 px-1 rounded">☠ Độc Chướng: ${ball.viperPoisonStacks}</span>`;
@@ -7566,7 +7644,7 @@
 
     function initGame(skipDraft=false) {
       leviathanSharkWaves=[];
-      plagueProjectiles=[];plagueDelayedShots=[];snowyProjectiles=[];
+      plagueProjectiles=[];plagueDelayedShots=[];snowyProjectiles=[];ravenGraves=[];ravenKnives=[];
       if(!skipDraft){gameMode=gameModeSelect.value;if(gameMode==='draft3v3'||gameMode==='draft6v6'){if(animationFrameId!==null)cancelAnimationFrame(animationFrameId);animationFrameId=null;gameOver=true;gameEnding=false;matchStarted=false;aimStage=false;gamePaused=false;beginDraft();return;}if(draftRuneInterval){clearInterval(draftRuneInterval);draftRuneInterval=null;}if(draftBreakTimeout){clearTimeout(draftBreakTimeout);draftBreakTimeout=null;}draftState=null;document.getElementById('draft-modal').classList.add('hidden');document.getElementById('draft-modal').classList.remove('flex');document.getElementById('draft-rune-banner').classList.add('hidden');setDraftModeUi();}
       if(!draftState){
         const required=gameModeSelect.value==='2v2'?[p1Select,p2Select,p3Select,p4Select]:[p1Select,p2Select];
@@ -7617,7 +7695,7 @@
       });
 
       bloomRoses=[];bloomSpawnTimer=0;cosmosNebula=null;cosmosEnvironmentPrevious=null;cosmosPreviousOceanTimer=0;cosmosOverloadOwner=null;cosmosDeferredEnvironment=null;
-      pistoleerShots=[];pistoleerUltEffects=[];seraphNailProjectiles=[];plagueProjectiles=[];plagueDelayedShots=[];snowyProjectiles=[];sharedDeathLinks=[];
+      pistoleerShots=[];pistoleerUltEffects=[];seraphNailProjectiles=[];plagueProjectiles=[];plagueDelayedShots=[];snowyProjectiles=[];ravenGraves=[];ravenKnives=[];sharedDeathLinks=[];
       fireTrails = []; assassinShurikens = []; lightningBolts = [];
       soulOrbs = []; activeSoulBeams = []; marksmanTraps = []; marksmanBullets = [];
       ninjaProjectiles = []; reaperIllusions = []; reaperSlashes = []; soundWaves = [];
@@ -7659,6 +7737,7 @@
       }
       transferStormMarksOnDeath(loser);
       loser.isDead=true;
+      addRavenGrave(loser);
       const wrathKiller=getAllBalls().filter(b=>b.typeKey==='wrath'&&b.team!==loser.team&&b.hp>0&&!b.isDead).sort((a,b)=>Math.hypot(a.x-loser.x,a.y-loser.y)-Math.hypot(b.x-loser.x,b.y-loser.y))[0];
       if(wrathKiller)wrathKiller.wrathRage=Math.min(SKILL_CONFIG.wrath.rageMax,(wrathKiller.wrathRage||0)+SKILL_CONFIG.wrath.rageKill);
       const c=loser.team===1?'#4ade80':'#fb7185';
@@ -7752,7 +7831,7 @@
     function updateAndDrawNogitsuneMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.nogitsune;
       updateNogitsuneThresholds();
-      for(const owner of getAllBalls().filter(b=>b&&b.typeKey==='nogitsune'&&b.hp>0&&!b.isDead)){
+      for(const owner of getAllBalls().filter(b=>b&&b.typeKey==='nogitsune'&&b.hp>0&&!b.isDead&&(b.ravenPassiveDisabledTimer||0)<=0)){
         owner.nogitsuneFoxCycleTimer=(owner.nogitsuneFoxCycleTimer??cfg.foxCycle)-dt;
         if(owner.nogitsuneFoxCycleTimer<=0){
           const cycle=Math.max(cfg.minFoxCycle,cfg.foxCycle-(owner.nogitsuneDamageDealt||0)*cfg.cycleReductionPerDamage);
@@ -7809,7 +7888,7 @@
       for(const ball of getAllBalls()){
         if(!ball)continue;
         if(ball.hakumenMoonlitTimer>0){ball.hakumenMoonlitTimer=Math.max(0,ball.hakumenMoonlitTimer-dt);if(ball.hakumenMoonlitTimer<=0)ball.hakumenMoonlitOwner=null;}
-        if(ball.typeKey!=='hakumen'||ball.hp<=0||ball.isDead)continue;
+        if(ball.typeKey!=='hakumen'||ball.hp<=0||ball.isDead||(ball.ravenPassiveDisabledTimer||0)>0)continue;
         for(let i=ball.hakumenPendingConversions.length-1;i>=0;i--){
           const item=ball.hakumenPendingConversions[i];item.remaining-=dt;if(item.remaining>0)continue;ball.hakumenPendingConversions.splice(i,1);
           if(item.type==='healing'){
@@ -7966,7 +8045,7 @@
       if(gameEnding){gameEndTimer-=FIXED_STEP_SECONDS;if(gameEndTimer<=0)finishGameThisStep=true;}
       if (!gameOver && !gameEnding && p1 && p2) {
         const live=getAllBalls().filter(b=>b.hp>0&&!b.isDead);
-        live.forEach(ball=>ball.update(getSkillTarget(ball)));
+        live.forEach(ball=>{if((ball.ravenPassiveDisabledTimer||0)>0){const originalType=ball.typeKey;try{ball.typeKey='normal';ball.update(null);}finally{ball.typeKey=originalType;}}else ball.update(getSkillTarget(ball));});
         updateCerberusPhysics();
         for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)checkAllCollisions(live[i],live[j]);
         updateAndDrawLeviathanWaves();
@@ -7974,6 +8053,7 @@
 
       updateAndDrawSnowyMechanics();
       updateAndDrawPlagueMechanics();
+      updateAndDrawRavenMechanics();
       updateCosmosSkills();
       updateVesselMechanics();
       updateStormMechanics();
