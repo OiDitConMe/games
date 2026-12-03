@@ -1897,7 +1897,7 @@
       }
     }
 
-    function getOpponents(ball){ if(ball&&(ball.cosmosOverloaded||ball.cosmosSilenceTimer>0||(ball.ravenPassiveDisabledTimer||0)>0))return []; const list=getAllBalls().filter(b=>b!==ball && b.hp>0 && !b.isDead && b.team!==ball.team && !(b.isHadesUntargetable&&b.isHadesUntargetable()) && !(isDuoBattleMode()&&b.shenAllyImmortalTimer>0)); return list.sort((a,b)=>((b.typeKey==='leviathan'&&(b.leviathanColdTimer||0)>0)?1:0)-((a.typeKey==='leviathan'&&(a.leviathanColdTimer||0)>0)?1:0)); }
+    function getOpponents(ball){ if(ball&&(ball.cosmosOverloaded||ball.cosmosSilenceTimer>0))return []; const list=getAllBalls().filter(b=>b!==ball && b.hp>0 && !b.isDead && b.team!==ball.team && !(b.isHadesUntargetable&&b.isHadesUntargetable()) && !(isDuoBattleMode()&&b.shenAllyImmortalTimer>0)); return list.sort((a,b)=>((b.typeKey==='leviathan'&&(b.leviathanColdTimer||0)>0)?1:0)-((a.typeKey==='leviathan'&&(a.leviathanColdTimer||0)>0)?1:0)); }
     function getAllies(ball){ return getAllBalls().filter(b=>b!==ball && b.hp>0 && b.team===ball.team); }
     function getNearestEnemy(ball){ const list=getOpponents(ball); if(!list.length)return null; const cold=list.find(b=>b.typeKey==='leviathan'&&(b.leviathanColdTimer||0)>0); if(cold)return cold; return list.reduce((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)<=Math.hypot(b.x-ball.x,b.y-ball.y)?a:b); }
     function getSkillTarget(ball){ const list=getOpponents(ball); if(!list.length)return null; const cold=list.find(b=>b.typeKey==='leviathan'&&(b.leviathanColdTimer||0)>0); if(cold)return cold; if(ball.typeKey==='leviathan')return list.reduce((a,b)=>a.hp<=b.hp?a:b); if((BALL_LIBRARY[ball.typeKey]?.role)==='Sát Thủ') return list.reduce((a,b)=>{const ra=a.hp/a.maxHp,rb=b.hp/b.maxHp;if(Math.abs(ra-rb)<1e-6)return Math.hypot(a.x-ball.x,a.y-ball.y)<=Math.hypot(b.x-ball.x,b.y-ball.y)?a:b;return ra<rb?a:b;}); return getNearestEnemy(ball); }
@@ -3235,7 +3235,7 @@
         this.marionetteGearAnim=Math.max(0,(this.marionetteGearAnim||0)-FIXED_STEP_SECONDS);
         if(isMarionettePuppetProtected(this)){this.stunTimer=0;this.drownedTimer=0;this.slowTimer=0;this.slowFactor=1;this.frostbiteStacks=[];this.snowFreezeUntil=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.aegisFearedTimer=0;this.wardenSuppressTimer=0;this.pistoleerSlowTimer=0;this.pistoleerUltSlowTimer=0;this.pistoleerSlowStacks=0;this.pistoleerSlowFactor=1;this.leviathanStolenSlowTimer=0;}
         if(this.marionettePullTimer>0&&isMarionettePuppetProtected(this)){const owner=this.marionetteLinkedBy,dx=owner.x-this.x,dy=owner.y-this.y,d=Math.hypot(dx,dy)||1;if(d<=this.radius*2.2)this.marionettePullTimer=0;else{this.marionettePullTimer=Math.max(0,this.marionettePullTimer-FIXED_STEP_SECONDS);this.vx=dx/d*SKILL_CONFIG.marionette.pullSpeedMult*BASE_SPEED;this.vy=dy/d*SKILL_CONFIG.marionette.pullSpeedMult*BASE_SPEED;}}
-        if(this.ravenPassiveDisabledTimer>0){this.ravenPassiveDisabledTimer=Math.max(0,this.ravenPassiveDisabledTimer-FIXED_STEP_SECONDS);enemy=null;}
+        if(this.ravenPassiveDisabledTimer>0)this.ravenPassiveDisabledTimer=Math.max(0,this.ravenPassiveDisabledTimer-FIXED_STEP_SECONDS);
         if(this.typeKey==='raven'&&this.hp< this.maxHp*.25&&this.aegisHealBlockTimer>0)this.aegisHealBlockTimer=0;
         if(this.leviathanStolenSlowTimer>0)this.leviathanStolenSlowTimer=Math.max(0,this.leviathanStolenSlowTimer-FIXED_STEP_SECONDS);
         if(this.typeKey==='leviathan'){
@@ -8196,7 +8196,7 @@
       if(gameEnding){gameEndTimer-=FIXED_STEP_SECONDS;if(gameEndTimer<=0)finishGameThisStep=true;}
       if (!gameOver && !gameEnding && p1 && p2) {
         const live=getAllBalls().filter(b=>b.hp>0&&!b.isDead);
-        live.forEach(ball=>{if((ball.ravenPassiveDisabledTimer||0)>0){const originalType=ball.typeKey;try{ball.typeKey='normal';ball.update(null);}finally{ball.typeKey=originalType;}}else ball.update(getSkillTarget(ball));});
+        live.forEach(ball=>ball.update(getSkillTarget(ball)));
         updateCerberusPhysics();
         for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)checkAllCollisions(live[i],live[j]);
         updateAndDrawLeviathanWaves();
@@ -8247,27 +8247,26 @@
 
       let steps = 0;
       while (!gamePaused && frameAccumulatorMs >= FIXED_STEP_MS && steps < MAX_CATCHUP_STEPS && !gameOver) {
-        const beforeSimulationTime=simulationTimeMs;
         try {
           gameStep();
         } catch (error) {
-          console.error('Ball Battle Arena: lỗi trong gameStep; vòng lặp đã được giữ an toàn.', error);
-          if(simulationTimeMs===beforeSimulationTime){
-            simulationTimeMs+=FIXED_STEP_MS;
-            matchDurationSeconds=Math.max(0,(simulationTimeMs-matchStartSimulationMs)/1000);
-            const timer=document.getElementById('match-timer');
-            if(timer){const mm=Math.floor(matchDurationSeconds/60),ss=Math.floor(matchDurationSeconds%60);timer.textContent=`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;}
-          }
-          try {
-            ctx.fillStyle='#030712';ctx.fillRect(0,0,canvas.width,canvas.height);
-            getAllBalls().forEach(ball=>{if(!ball||ball.hp<=0||ball.isDead)return;ctx.save();ctx.fillStyle=ball.color||'#60a5fa';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.radius||18,0,Math.PI*2);ctx.fill();ctx.font='18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ball.icon||'●',ball.x,ball.y);ctx.restore();});
-          } catch(drawError) { console.error('Ball Battle Arena: lỗi khung hình dự phòng.',drawError); }
+          console.error('Ball Battle Arena: gameStep gặp lỗi; đã tạm dừng trận đấu để bảo toàn lỗi gốc.', error);
+          if(error&&error.stack)console.error(error.stack);
+          gamePaused=true;
+          frameAccumulatorMs=0;
+          lastFrameTimestamp=null;
+          animationFrameId=null;
+          btnPause.textContent='▶ TIẾP TỤC';
+          const matchStateEl=document.getElementById('match-state');
+          if(matchStateEl)matchStateEl.textContent='TẠM DỪNG · LỖI MÔ PHỎNG';
+          if(musicEnabled)stopAmbientMusic();
+          break;
         }
         frameAccumulatorMs -= FIXED_STEP_MS;
         steps++;
       }
 
-      if (!gameOver) animationFrameId = requestAnimationFrame(gameLoop);
+      if (!gamePaused && !gameOver) animationFrameId = requestAnimationFrame(gameLoop);
     }
 
     // Khi quay lại tab/app sau lúc ẩn, bỏ thời gian nền để game không nhảy tốc độ.
