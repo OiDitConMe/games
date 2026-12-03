@@ -6113,18 +6113,101 @@
     }
     function updateAndDrawSnowyMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.snowy;
+
+      // Snowy tự chọn mục tiêu và phóng cầu tuyết theo chu kỳ.
       for(const owner of getAllBalls()){
         if(owner.typeKey!=='snowy'||owner.hp<=0||owner.isDead||(owner.ravenPassiveDisabledTimer||0)>0)continue;
         owner.snowyShotTimer-=dt;
-        if(owner.snowyShotTimer<=0){owner.snowyShotTimer+=cfg.throwInterval;const enemies=getOpponents(owner).filter(e=>!(e.snowFreezeUntil>simulationTimeMs));const target=enemies.sort((a,b)=>(owner.snowDamageTotals[b.id]||0)-(owner.snowDamageTotals[a.id]||0))[0];if(target){const angle=Math.atan2(target.y-owner.y,target.x-owner.x);snowyProjectiles.push({owner,target,x:owner.x,y:owner.y,vx:Math.cos(angle)*360/60,vy:Math.sin(angle)*360/60,life:5,trail:[]});}}
+        if(owner.snowyShotTimer<=0){
+          owner.snowyShotTimer+=cfg.throwInterval;
+          const enemies=getOpponents(owner).filter(e=>!(e.snowFreezeUntil>simulationTimeMs));
+          const target=enemies.sort((a,b)=>(owner.snowDamageTotals[b.id]||0)-(owner.snowDamageTotals[a.id]||0))[0];
+          if(target){
+            const angle=Math.atan2(target.y-owner.y,target.x-owner.x);
+            snowyProjectiles.push({owner,target,x:owner.x,y:owner.y,vx:Math.cos(angle)*360/60,vy:Math.sin(angle)*360/60,life:5,trail:[]});
+          }
+        }
       }
+
+      // Cập nhật băng giá và hiệu ứng đóng băng trên từng Ball.
       for(const target of getAllBalls()){
-        if(target.frostbiteStacks?.length){for(const st of target.frostbiteStacks)st.timer-=dt;target.frostbiteStacks=target.frostbiteStacks.filter(st=>st.timer>0);}
-        if(target.snowFreezeUntil>simulationTimeMs){target.vx=0;target.vy=0;ctx.save();ctx.translate(target.x,target.y);ctx.globalCompositeOperation='lighter';const pulse=.75+.25*Math.sin(globalTick*.18);ctx.shadowColor='#a8efff';ctx.shadowBlur=24;ctx.strokeStyle=`rgba(224,251,255,${pulse})`;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+globalTick*.003;const x=Math.cos(a)*(target.radius+7),y=Math.sin(a)*(target.radius+7);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.stroke();for(let k=0;k<8;k++){const a=k*Math.PI/4+globalTick*.012;ctx.fillStyle='rgba(228,252,255,.72)';ctx.beginPath();ctx.arc(Math.cos(a)*(target.radius+3),Math.sin(a)*(target.radius+3),2.2,0,Math.PI*2);ctx.fill();}const g=ctx.createRadialGradient(-5,-7,2,0,0,target.radius*1.3);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(179,239,255,.7)');g.addColorStop(1,'rgba(72,158,207,.45)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,target.radius+2,0,Math.PI*2);ctx.fill();ctx.restore();}
-        if(target.frostbiteStacks?.length){for(let k=0;k<Math.min(12,target.frostbiteStacks.length*3);k++){const a=(globalTick*.025+k*2.4)%6.28,rr=target.radius+7+(k*13+globalTick*.9)%18;const x=target.x+Math.cos(a)*rr,y=target.y+Math.sin(a)*rr+(globalTick*.8+k*7)%12;ctx.fillStyle='rgba(220,248,255,.8)';ctx.beginPath();ctx.arc(x,y,1.5+(k%2),0,Math.PI*2);ctx.fill();}ctx.fillStyle='#dffaff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(`❄ ${target.frostbiteStacks.length}/5`,target.x,target.y-target.radius-15);}
+        if(target.frostbiteStacks?.length){
+          for(const st of target.frostbiteStacks)st.timer-=dt;
+          target.frostbiteStacks=target.frostbiteStacks.filter(st=>st.timer>0);
+        }
+        if(target.snowFreezeUntil>simulationTimeMs){
+          target.vx=0;target.vy=0;
+          ctx.save();ctx.translate(target.x,target.y);ctx.globalCompositeOperation='lighter';
+          const pulse=.75+.25*Math.sin(globalTick*.18);
+          ctx.shadowColor='#a8efff';ctx.shadowBlur=24;ctx.strokeStyle=`rgba(224,251,255,${pulse})`;ctx.lineWidth=3;ctx.beginPath();
+          for(let k=0;k<6;k++){
+            const a=k*Math.PI/3+globalTick*.003,x=Math.cos(a)*(target.radius+7),y=Math.sin(a)*(target.radius+7);
+            if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+          }
+          ctx.closePath();ctx.stroke();
+          for(let k=0;k<8;k++){
+            const a=k*Math.PI/4+globalTick*.012;
+            ctx.fillStyle='rgba(228,252,255,.72)';ctx.beginPath();ctx.arc(Math.cos(a)*(target.radius+3),Math.sin(a)*(target.radius+3),2.2,0,Math.PI*2);ctx.fill();
+          }
+          const g=ctx.createRadialGradient(-5,-7,2,0,0,target.radius*1.3);
+          g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(179,239,255,.7)');g.addColorStop(1,'rgba(72,158,207,.45)');
+          ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,target.radius+2,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
+        if(target.frostbiteStacks?.length){
+          for(let k=0;k<Math.min(12,target.frostbiteStacks.length*3);k++){
+            const a=(globalTick*.025+k*2.4)%6.28,rr=target.radius+7+(k*13+globalTick*.9)%18;
+            const x=target.x+Math.cos(a)*rr,y=target.y+Math.sin(a)*rr+(globalTick*.8+k*7)%12;
+            ctx.fillStyle='rgba(220,248,255,.8)';ctx.beginPath();ctx.arc(x,y,1.5+(k%2),0,Math.PI*2);ctx.fill();
+          }
+          ctx.fillStyle='#dffaff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+          ctx.fillText(`❄ ${target.frostbiteStacks.length}/5`,target.x,target.y-target.radius-15);
+        }
       }
-      for(let i=snowyProjectiles.length-1;i>=0;i--){const p=snowyProjectiles[i],o=p.owner;p.life-=dt;if(!o||o.hp<=0||o.isDead||p.life<=0){snowyProjectiles.splice(i,1);continue;}const a=Math.atan2(p.vy,p.vx);p.x+=p.vx;p.y+=p.vy;p.trail.push({x:p.x,y:p.y});if(p.trail.length>9)p.trail.shift();ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<p.trail.length;k++){const q=p.trail[k];ctx.globalAlpha=(k+1)/p.trail.length*.3;ctx.fillStyle='#c9f5ff';ctx.beginPath();ctx.arc(q.x,q.y,2+k*.22,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowColor='#dffaff';ctx.shadowBlur=12;ctx.fillStyle='#eafaff';ctx.strokeStyle='#9ddcf2';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();let hitTarget=null;for(const t of getOpponents(o)){if(Math.hypot(t.x-p.x,t.y-p.y)<=t.radius+7){hitTarget=t;break;}}if(hitTarget){const t=hitTarget,wasFrozen=t.snowFreezeUntil>simulationTimeMs;t.takeDamage(cfg.snowballDamage,'Snowy • Snowball',true,o);if(!wasFrozen&&t.hp>0&&!t.isDead&&t.snowFreezeUntil<=simulationTimeMs){t.frostbiteStacks=t.frostbiteStacks||[];if(t.frostbiteStacks.length<cfg.maxFrostbiteStacks){t.frostbiteStacks.push({timer:cfg.frostbiteDuration});if(t.frostbiteStacks.length>=cfg.maxFrostbiteStacks){t.frostbiteStacks=[];t.snowFreezeStarted=simulationTimeMs;t.snowFreezeUntil=Number.MAX_SAFE_INTEGER;t.snowFreezeOwner=o;createShockwave(t.x,t.y,90,'#dffaff',5);createParticles(t.x,t.y,'#dffaff',38,1.8);createFloatingText(t.x,t.y-t.radius-25,'❄ ĐÓNG BĂNG · FROST CRYSTAL','#e8fbff');}}}snowyProjectiles.splice(i,1);}}
+
+      // Mỗi projectile được xử lý trọn vẹn trong phạm vi vòng lặp của chính nó.
+      // Trước đây kiểm tra biên nằm ngoài vòng lặp nên biến p/i bị mất phạm vi,
+      // gây ReferenceError ở nhịp mô phỏng đầu tiên sau màn hình chọn hướng.
+      for(let i=snowyProjectiles.length-1;i>=0;i--){
+        const p=snowyProjectiles[i],o=p.owner;
+        p.life-=dt;
+        if(!o||o.hp<=0||o.isDead||p.life<=0){snowyProjectiles.splice(i,1);continue;}
+
+        p.x+=p.vx;p.y+=p.vy;
+        p.trail.push({x:p.x,y:p.y});
+        if(p.trail.length>9)p.trail.shift();
+
+        ctx.save();ctx.globalCompositeOperation='lighter';
+        for(let k=0;k<p.trail.length;k++){
+          const q=p.trail[k];ctx.globalAlpha=(k+1)/p.trail.length*.3;ctx.fillStyle='#c9f5ff';
+          ctx.beginPath();ctx.arc(q.x,q.y,2+k*.22,0,Math.PI*2);ctx.fill();
+        }
+        ctx.globalAlpha=1;ctx.shadowColor='#dffaff';ctx.shadowBlur=12;ctx.fillStyle='#eafaff';
+        ctx.strokeStyle='#9ddcf2';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+
+        let hitTarget=null;
+        for(const t of getOpponents(o)){
+          if(Math.hypot(t.x-p.x,t.y-p.y)<=t.radius+7){hitTarget=t;break;}
+        }
+        if(hitTarget){
+          const t=hitTarget,wasFrozen=t.snowFreezeUntil>simulationTimeMs;
+          t.takeDamage(cfg.snowballDamage,'Snowy • Snowball',true,o);
+          if(!wasFrozen&&t.hp>0&&!t.isDead&&t.snowFreezeUntil<=simulationTimeMs){
+            t.frostbiteStacks=t.frostbiteStacks||[];
+            if(t.frostbiteStacks.length<cfg.maxFrostbiteStacks){
+              t.frostbiteStacks.push({timer:cfg.frostbiteDuration});
+              if(t.frostbiteStacks.length>=cfg.maxFrostbiteStacks){
+                t.frostbiteStacks=[];t.snowFreezeStarted=simulationTimeMs;t.snowFreezeUntil=Number.MAX_SAFE_INTEGER;t.snowFreezeOwner=o;
+                createShockwave(t.x,t.y,90,'#dffaff',5);createParticles(t.x,t.y,'#dffaff',38,1.8);
+                createFloatingText(t.x,t.y-t.radius-25,'❄ ĐÓNG BĂNG · FROST CRYSTAL','#e8fbff');
+              }
+            }
+          }
+          snowyProjectiles.splice(i,1);
+          continue;
+        }
+
         if(p.x<0||p.x>canvas.width||p.y<0||p.y>canvas.height)snowyProjectiles.splice(i,1);
+      }
     }
 
     function plagueTotalShield(target){
