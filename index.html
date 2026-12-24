@@ -6,6 +6,7 @@
   <title>Physics Ball Arena - Ultra VFX Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* NGĂN GIAO DIỆN 01 — Toàn bộ biến thể màu, bố cục và hiệu ứng CSS. */
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@400;600&display=swap');
     
     body {
@@ -165,6 +166,7 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
 
+  <!-- NGĂN GIAO DIỆN 02 — Tiêu đề trò chơi -->
   <!-- Header -->
   <header class="text-center mb-3">
     <h1 class="text-2xl sm:text-3xl font-black font-orbitron tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-400 drop-shadow-md">
@@ -173,6 +175,7 @@
     <p class="text-xs text-slate-400 mt-1">Ultra VFX Edition • Mô phỏng Đấu Vật Lý & Nội Tại Độc Quyền</p>
   </header>
 
+  <!-- NGĂN GIAO DIỆN 03 — Bố cục ba cột và các bảng điều khiển -->
   <!-- Main Container -->
   <div class="flex flex-col lg:flex-row gap-4 items-center lg:items-start justify-center max-w-6xl w-full">
     
@@ -197,48 +200,6 @@
             <label class="block text-xs font-semibold text-cyan-400 mb-1">TEAM 1 · BALL A (Bên Trái)</label>
             <select id="p1-select" class="w-full bg-slate-950 border border-cyan-500/30 rounded-lg px-3 py-2 text-sm text-cyan-200 focus:outline-none focus:border-cyan-400">
               <option value="" selected>— Chọn Ball —</option>
-              <option value="fire">🔥 Fire Ball</option>
-              <option value="ghost">👻 Ghost Ball</option>
-              <option value="assassin">🗡️ Assassin Ball</option>
-              <option value="bear">🐻 Bear Ball</option>
-              <option value="storm">⚡ Storm Ball</option>
-              <option value="wanderer">⚔️ Wanderer Ball</option>
-              <option value="soul">🔮 Soul Ball</option>
-              <option value="marksman">🎯 Marksman Ball</option>
-              <option value="ninja">🥷 Ninja Ball</option>
-              <option value="reaper">💀 Reaper Ball</option>
-              <option value="shen">⛩️ Shen Ball</option>
-              <option value="sound">🔊 Sound Ball</option>
-              <option value="angel">👼 Angel Ball</option>
-              <option value="wukong">🐵 Wukong Ball</option>
-              <option value="demon">👿 Demon Ball</option>
-              <option value="poseidon">🔱 Poseidon Ball</option>
-              <option value="ronin">🌪️ Ronin Ball</option>
-              <option value="hades">👑 Hades Ball</option>
-              <option value="dragon">🐉 Dragon Ball</option>
-              <option value="viper">🐍 Viper Ball</option>
-              <option value="gamber">🎲 Gamber Ball</option>
-              <option value="moonshot">🌙 Moonshot Ball</option>
-              <option value="aegis">🛡️ Aegis Ball</option>
-              <option value="pyke">🗡️ Pyke Ball</option>
-              <option value="bloom">🌹 Bloom Ball</option>
-              <option value="cosmos">🌌 Cosmos Ball</option>
-              <option value="ruby">💎 Ruby Ball</option>
-              <option value="normal">⚪ Normal Ball</option>
-              <option value="pistoleer">🤠 Pistoleer Ball</option>
-              <option value="warriorvessel">⚔️ Warrior Vessel Ball</option>
-              <option value="seraphvessel">✧ Seraph Vessel Ball</option>
-              <option value="nogitsune">🦊 Nogitsune Ball</option>
-              <option value="hakumen">🌙 Hakumen Ball</option>
-              <option value="wrath">🪓 Wrath Ball</option>
-              <option value="warden">⛓️ Warden Ball</option>
-              <option value="qi">🌀 Qi Ball</option>
-              <option value="kitty">🐈 Kitty Ball</option>
-              <option value="plague">☣️ Plague Doctor Ball</option>
-              <option value="snowy">❄️ Snowy Ball</option>
-              <option value="leviathan">🌊 Leviathan Ball</option>
-              <option value="raven">🪶 Raven Ball</option>
-              <option value="marionette">🧿 Marionette Ball</option>
             </select>
           </div>
 
@@ -246,48 +207,6 @@
             <label class="block text-xs font-semibold text-rose-400 mb-1">TEAM 2 · BALL A (Bên Phải)</label>
             <select id="p2-select" class="w-full bg-slate-950 border border-rose-500/30 rounded-lg px-3 py-2 text-sm text-rose-200 focus:outline-none focus:border-rose-400">
               <option value="" selected>— Chọn Ball —</option>
-              <option value="fire">🔥 Fire Ball</option>
-              <option value="ghost">👻 Ghost Ball</option>
-              <option value="assassin">🗡️ Assassin Ball</option>
-              <option value="bear">🐻 Bear Ball</option>
-              <option value="storm">⚡ Storm Ball</option>
-              <option value="wanderer">⚔️ Wanderer Ball</option>
-              <option value="soul">🔮 Soul Ball</option>
-              <option value="marksman">🎯 Marksman Ball</option>
-              <option value="ninja">🥷 Ninja Ball</option>
-              <option value="reaper">💀 Reaper Ball</option>
-              <option value="shen">⛩️ Shen Ball</option>
-              <option value="sound">🔊 Sound Ball</option>
-              <option value="angel">👼 Angel Ball</option>
-              <option value="wukong">🐵 Wukong Ball</option>
-              <option value="demon">👿 Demon Ball</option>
-              <option value="poseidon">🔱 Poseidon Ball</option>
-              <option value="ronin">🌪️ Ronin Ball</option>
-              <option value="hades">👑 Hades Ball</option>
-              <option value="dragon">🐉 Dragon Ball</option>
-              <option value="viper">🐍 Viper Ball</option>
-              <option value="gamber">🎲 Gamber Ball</option>
-              <option value="moonshot">🌙 Moonshot Ball</option>
-              <option value="aegis">🛡️ Aegis Ball</option>
-              <option value="pyke">🗡️ Pyke Ball</option>
-              <option value="bloom">🌹 Bloom Ball</option>
-              <option value="cosmos">🌌 Cosmos Ball</option>
-              <option value="ruby">💎 Ruby Ball</option>
-              <option value="normal">⚪ Normal Ball</option>
-              <option value="pistoleer">🤠 Pistoleer Ball</option>
-              <option value="warriorvessel">⚔️ Warrior Vessel Ball</option>
-              <option value="seraphvessel">✧ Seraph Vessel Ball</option>
-              <option value="nogitsune">🦊 Nogitsune Ball</option>
-              <option value="hakumen">🌙 Hakumen Ball</option>
-              <option value="wrath">🪓 Wrath Ball</option>
-              <option value="warden">⛓️ Warden Ball</option>
-              <option value="qi">🌀 Qi Ball</option>
-              <option value="kitty">🐈 Kitty Ball</option>
-              <option value="plague">☣️ Plague Doctor Ball</option>
-              <option value="snowy">❄️ Snowy Ball</option>
-              <option value="leviathan">🌊 Leviathan Ball</option>
-              <option value="raven">🪶 Raven Ball</option>
-              <option value="marionette">🧿 Marionette Ball</option>
             </select>
           </div>
 
@@ -411,6 +330,7 @@
       </div>
     </div>
 
+    <!-- NGĂN GIAO DIỆN 05 — Nhật ký trận đấu -->
     <!-- Right Panel: Battle Logs -->
     <div class="w-full lg:w-64 order-3">
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 shadow-xl backdrop-blur-md h-[495px] flex flex-col">
@@ -426,6 +346,7 @@
 
   </div>
 
+  <!-- NGĂN GIAO DIỆN 06 — Thư viện chiến binh -->
   <div id="library-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-[#080604]/90 backdrop-blur-md">
     <section class="library-shell w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col">
       <header class="flex items-center justify-between p-4 border-b border-[#5a4938]">
@@ -445,6 +366,7 @@
     </section>
   </div>
 
+<!-- NGĂN GIAO DIỆN 07 — Giao diện Draft và chọn Rune -->
 <div id="draft-rune-banner" class="hidden fixed top-2 left-1/2 z-[90] w-[min(94vw,760px)] -translate-x-1/2 rounded-xl border border-amber-400/60 bg-slate-950/95 px-3 py-2 text-center text-xs font-black tracking-wide text-amber-200 shadow-xl"></div>
 <div id="draft-modal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-black/85 p-3 backdrop-blur-sm">
   <section class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-amber-400/50 bg-[#100d0a] p-4 text-amber-100 shadow-2xl">
@@ -472,11 +394,25 @@
 </div>
 
   <script>
+    // ================================================================
+    // SƠ ĐỒ MÃ NGUỒN — MỖI NGĂN QUẢN LÝ MỘT NHÓM CƠ CHẾ RIÊNG
+    // 01. ENGINE             02. DỮ LIỆU RUNE         03. CHỈ SỐ NỀN BALL
+    // 04. THAM SỐ KỸ NĂNG    05. VẬN HÀNH RUNE       06. HỒ SƠ / SKIN
+    // 07. MÔI TRƯỜNG        08. VFX DÙNG CHUNG       09. TRẠNG THÁI / THANH TẨY
+    // 10. MODULE BALL        11. HÀO QUANG / VA CHẠM  12. THỰC THỂ / ĐẠN / VÙNG
+    // 13. HUD / THƯ VIỆN     14. ÂM THANH / DRAFT     15. VÒNG MÔ PHỎNG
+    // 16.x. CÁC CƠ CHẾ BALL ĐỜI CŨ ĐƯỢC ĐÁNH DẤU RIÊNG THEO TÊN BALL
+    // Module Ball mới chỉ dùng các hook: init, updateFrame, drawUnder,
+    // drawOverlay, cleanse, hasDebuffs, getState. Không sửa Ball khác.
+    // ================================================================
 
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
+    // ================================================================
+    // NGĂN 01 — CẤU HÌNH CHẠY CHUNG CỦA ENGINE
+    // Chỉ chứa tốc độ mô phỏng và hằng số nền, không chứa nội tại Ball.
     // ================================================================
     // CẤU HÌNH CHUNG
     // Chỉnh chỉ số nền của mọi Ball trong BALL_TYPES bên dưới:
@@ -486,6 +422,9 @@
     // ================================================================
     const BASE_SPEED = 3.99; // Pixel mỗi bước mô phỏng 1/60 giây.
 
+    // ================================================================
+    // NGĂN 02 — DỮ LIỆU CẤU HÌNH RUNE
+    // Chỉ khai báo nhóm Rune, mô tả và thông số Rune.
     // ================================================================
     // HỆ THỐNG RUNE — CHỈNH SỬA TẬP TRUNG TẠI ĐÂY
     // Mỗi Ball dùng đúng 1 Rune. runeSelections lưu lựa chọn theo slot.
@@ -568,300 +507,504 @@
     }
     rebuildArenaBackground();
 
+    // ================================================================
+    // NGĂN 03 — THƯ VIỆN CHỈ SỐ NỀN CỦA TẤT CẢ BALL
+    // Muốn chỉnh HP / tốc độ / va chạm / màu của Ball: chỉ sửa trong ngăn này.
+    // Mọi menu chọn Ball được tạo tự động từ BALL_TYPES.
+    // ================================================================
     const BALL_TYPES = {
       // ===== BẢNG CHỈ SỐ NỀN DUY NHẤT CỦA TẤT CẢ BALL =====
       // Giữ nguyên các giá trị hiện tại để không thay đổi cân bằng/gameplay.
       // Fire Ball – HP, tốc độ và sát thương va chạm
       fire: {
-        name: 'Fire Ball',
-        color: '#f97316',
-        secondaryColor: '#ef4444',
-        hp: 100,
-        maxHp: 100,
-        radius: 18,
-        speed: BASE_SPEED,
-        contactDmg: 3,
-        icon: '🔥'
+        name: 'Fire Ball',  // Tên hiển thị của Ball.
+        color: '#f97316',  // Màu chính của thân Ball.
+        secondaryColor: '#ef4444',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 3,  // Sát thương gây ra khi va chạm.
+        icon: '🔥'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Ghost Ball – HP, tốc độ và sát thương va chạm
       ghost: {
-        name: 'Ghost Ball',
-        color: '#c084fc',
-        secondaryColor: '#a855f7',
-        hp: 105,
-        maxHp: 105,
-        radius: 18,
-        speed: BASE_SPEED * 1.5,
-        contactDmg: 15,
-        icon: '👻'
+        name: 'Ghost Ball',  // Tên hiển thị của Ball.
+        color: '#c084fc',  // Màu chính của thân Ball.
+        secondaryColor: '#a855f7',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 105,  // Lượng HP khi bắt đầu trận.
+        maxHp: 105,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.5,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 15,  // Sát thương gây ra khi va chạm.
+        icon: '👻'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Assassin Ball – HP, tốc độ và sát thương va chạm
       assassin: {
-        name: 'Assassin Ball',
-        color: '#10b981',
-        secondaryColor: '#059669',
-        hp: 85,
-        maxHp: 85,
-        radius: 18,
-        speed: BASE_SPEED * 1.15,
-        contactDmg: 0,
-        icon: '🗡️'
+        name: 'Assassin Ball',  // Tên hiển thị của Ball.
+        color: '#10b981',  // Màu chính của thân Ball.
+        secondaryColor: '#059669',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 85,  // Lượng HP khi bắt đầu trận.
+        maxHp: 85,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
+        icon: '🗡️'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Bear Ball – HP, tốc độ và sát thương va chạm
       bear: {
-        name: 'Bear Ball',
-        color: '#d97706',
-        secondaryColor: '#78350f',
-        hp: 135,
-        maxHp: 135,
-        radius: 19,
-        speed: BASE_SPEED,
-        contactDmg: 7,
-        icon: '🐻'
+        name: 'Bear Ball',  // Tên hiển thị của Ball.
+        color: '#d97706',  // Màu chính của thân Ball.
+        secondaryColor: '#78350f',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 135,  // Lượng HP khi bắt đầu trận.
+        maxHp: 135,  // Giới hạn HP tối đa ban đầu.
+        radius: 19,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 7,  // Sát thương gây ra khi va chạm.
+        icon: '🐻'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Storm Ball – HP, tốc độ và sát thương va chạm
       storm: {
-        name: 'Storm Ball',
-        color: '#38bdf8',
-        secondaryColor: '#0284c7',
-        hp: 100,
-        maxHp: 100,
-        radius: 18,
-        speed: BASE_SPEED * 1.5,
-        contactDmg: 5,
-        icon: '⚡'
+        name: 'Storm Ball',  // Tên hiển thị của Ball.
+        color: '#38bdf8',  // Màu chính của thân Ball.
+        secondaryColor: '#0284c7',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.5,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '⚡'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Wanderer Ball – HP, tốc độ và sát thương va chạm
       wanderer: {
-        name: 'Wanderer Ball',
-        color: '#818cf8',
-        secondaryColor: '#4f46e5',
-        hp: 100,
-        maxHp: 100,
-        radius: 18,
-        speed: BASE_SPEED,
-        contactDmg: 6,
-        icon: '⚔️'
+        name: 'Wanderer Ball',  // Tên hiển thị của Ball.
+        color: '#818cf8',  // Màu chính của thân Ball.
+        secondaryColor: '#4f46e5',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 6,  // Sát thương gây ra khi va chạm.
+        icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Soul Ball – HP, tốc độ và sát thương va chạm
       soul: {
-        name: 'Soul Ball',
-        color: '#f472b6',
-        secondaryColor: '#db2777',
-        hp: 100,
-        maxHp: 100,
-        radius: 18,
-        speed: BASE_SPEED * 1.1,
-        contactDmg: 5,
-        icon: '🔮'
+        name: 'Soul Ball',  // Tên hiển thị của Ball.
+        color: '#f472b6',  // Màu chính của thân Ball.
+        secondaryColor: '#db2777',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🔮'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Marksman Ball – HP, tốc độ và sát thương va chạm
       marksman: {
-        name: 'Marksman Ball',
-        color: '#84cc16',
-        secondaryColor: '#4d7c0f',
-        hp: 90,
-        maxHp: 90,
-        radius: 18,
-        speed: BASE_SPEED,
-        contactDmg: 1,
-        icon: '🎯'
+        name: 'Marksman Ball',  // Tên hiển thị của Ball.
+        color: '#84cc16',  // Màu chính của thân Ball.
+        secondaryColor: '#4d7c0f',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '🎯'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Ninja Ball – HP, tốc độ và sát thương va chạm
       ninja: {
-        name: 'Ninja Ball',
-        color: '#e2e8f0',
-        secondaryColor: '#334155',
-        hp: 90,
-        maxHp: 90,
-        radius: 18,
-        speed: BASE_SPEED,
-        contactDmg: 5,
-        icon: '🥷'
+        name: 'Ninja Ball',  // Tên hiển thị của Ball.
+        color: '#e2e8f0',  // Màu chính của thân Ball.
+        secondaryColor: '#334155',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🥷'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Reaper Ball – HP, tốc độ và sát thương va chạm
       reaper: {
-        name: 'Reaper Ball',
-        color: '#94a3b8',
-        secondaryColor: '#475569',
-        hp: 100,
-        maxHp: 100,
-        radius: 18,
-        speed: BASE_SPEED * 1.25,
-        contactDmg: 1,
-        icon: '💀'
+        name: 'Reaper Ball',  // Tên hiển thị của Ball.
+        color: '#94a3b8',  // Màu chính của thân Ball.
+        secondaryColor: '#475569',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.25,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '💀'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Shen Ball – HP, tốc độ và sát thương va chạm
       shen: {
-        name: 'Shen Ball',
-        color: '#06b6d4',
-        secondaryColor: '#0e7490',
-        hp: 100,
-        maxHp: 100,
-        radius: 18,
-        speed: BASE_SPEED * 1.15,
-        contactDmg: 5,
-        icon: '⛩️'
+        name: 'Shen Ball',  // Tên hiển thị của Ball.
+        color: '#06b6d4',  // Màu chính của thân Ball.
+        secondaryColor: '#0e7490',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '⛩️'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Sound Ball – HP, tốc độ và sát thương va chạm
       sound: {
-        name: 'Sound Ball',
-        color: '#2dd4bf',
-        secondaryColor: '#0f766e',
-        hp: 100,
-        maxHp: 100,
-        radius: 18,
-        speed: BASE_SPEED * 0.9,
-        contactDmg: 0,
-        icon: '🔊'
+        name: 'Sound Ball',  // Tên hiển thị của Ball.
+        color: '#2dd4bf',  // Màu chính của thân Ball.
+        secondaryColor: '#0f766e',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 0.9,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
+        icon: '🔊'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Angel Ball – HP, tốc độ và sát thương va chạm
       angel: {
-        name: 'Angel Ball',
-        color: '#fef08a',
-        secondaryColor: '#eab308',
-        hp: 80,
-        maxHp: 80,
-        radius: 18,
-        speed: BASE_SPEED * 0.9,
-        contactDmg: 0,
-        icon: '👼'
+        name: 'Angel Ball',  // Tên hiển thị của Ball.
+        color: '#fef08a',  // Màu chính của thân Ball.
+        secondaryColor: '#eab308',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 80,  // Lượng HP khi bắt đầu trận.
+        maxHp: 80,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 0.9,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
+        icon: '👼'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Wukong Ball – HP, tốc độ và sát thương va chạm
       wukong: {
-        name: 'Wukong Ball',
-        color: '#fb923c',
-        secondaryColor: '#b45309',
-        hp: 102,
-        maxHp: 102,
-        radius: 18,
-        speed: BASE_SPEED * 1.32,
-        contactDmg: 7,
-        icon: '🐵'
+        name: 'Wukong Ball',  // Tên hiển thị của Ball.
+        color: '#fb923c',  // Màu chính của thân Ball.
+        secondaryColor: '#b45309',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 102,  // Lượng HP khi bắt đầu trận.
+        maxHp: 102,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.32,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 7,  // Sát thương gây ra khi va chạm.
+        icon: '🐵'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Demon Ball – HP, tốc độ và sát thương va chạm
       demon: {
-        name: 'Demon Ball',
-        color: '#ef4444',
-        secondaryColor: '#991b1b',
-        hp: 12,
-        maxHp: 12,
-        radius: 18,
-        speed: BASE_SPEED * 1.06,
-        contactDmg: 6,
-        icon: '👿'
+        name: 'Demon Ball',  // Tên hiển thị của Ball.
+        color: '#ef4444',  // Màu chính của thân Ball.
+        secondaryColor: '#991b1b',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 12,  // Lượng HP khi bắt đầu trận.
+        maxHp: 12,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.06,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 6,  // Sát thương gây ra khi va chạm.
+        icon: '👿'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Poseidon Ball – HP, tốc độ và sát thương va chạm
       poseidon: {
-        name: 'Poseidon Ball',
-        color: '#0ea5e9',
-        secondaryColor: '#0369a1',
-        hp: 90,
-        maxHp: 90,
-        radius: 18,
-        speed: BASE_SPEED,
-        contactDmg: 0,
-        icon: '🔱'
+        name: 'Poseidon Ball',  // Tên hiển thị của Ball.
+        color: '#0ea5e9',  // Màu chính của thân Ball.
+        secondaryColor: '#0369a1',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
+        icon: '🔱'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Ronin Ball – HP, tốc độ và sát thương va chạm
       ronin: {
-        name: 'Ronin Ball',
-        color: '#a5f3fc',
-        secondaryColor: '#334155',
-        hp: 99,
-        maxHp: 99,
-        radius: 18,
-        speed: BASE_SPEED,
-        contactDmg: 5,
-        icon: '⚔️'
+        name: 'Ronin Ball',  // Tên hiển thị của Ball.
+        color: '#a5f3fc',  // Màu chính của thân Ball.
+        secondaryColor: '#334155',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 99,  // Lượng HP khi bắt đầu trận.
+        maxHp: 99,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Hades Ball – HP, tốc độ và sát thương va chạm
       hades: {
-        name: 'Hades Ball',
-        color: '#5b2b20',
-        secondaryColor: '#160d0b',
-        hp: 96,
-        maxHp: 96,
-        radius: 18,
-        speed: BASE_SPEED,
-        contactDmg: 0,
-        icon: '👑'
+        name: 'Hades Ball',  // Tên hiển thị của Ball.
+        color: '#5b2b20',  // Màu chính của thân Ball.
+        secondaryColor: '#160d0b',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 96,  // Lượng HP khi bắt đầu trận.
+        maxHp: 96,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
+        icon: '👑'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Dragon Ball – HP, tốc độ và sát thương va chạm
       dragon: {
-        name: 'Dragon Ball',
-        color: '#d97706',
-        secondaryColor: '#451a03',
-        hp: 90,
-        maxHp: 90,
-        radius: 18,
-        speed: BASE_SPEED * 1.25,
-        contactDmg: 5,
-        icon: '🐉'
+        name: 'Dragon Ball',  // Tên hiển thị của Ball.
+        color: '#d97706',  // Màu chính của thân Ball.
+        secondaryColor: '#451a03',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.25,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🐉'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Viper Ball – HP, tốc độ và sát thương va chạm
       viper: {
-        name: 'Viper Ball',
-        color: '#0f6b45',
-        secondaryColor: '#052e25',
-        hp: 90,
-        maxHp: 90,
-        radius: 18,
-        speed: BASE_SPEED * 1.15,
-        contactDmg: 4,
-        icon: '🐍'
+        name: 'Viper Ball',  // Tên hiển thị của Ball.
+        color: '#0f6b45',  // Màu chính của thân Ball.
+        secondaryColor: '#052e25',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 4,  // Sát thương gây ra khi va chạm.
+        icon: '🐍'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Gamber Ball – vận tốc bằng Base Speed chuẩn của toàn bộ đấu trường.
       gamber: {
-        name: 'Gamber Ball',
-        color: '#b8893d',
-        secondaryColor: '#4b2e16',
-        hp: 100,
-        maxHp: 100,
-        radius: 18,
-        speed: BASE_SPEED,
-        contactDmg: 5,
-        icon: '🎲'
+        name: 'Gamber Ball',  // Tên hiển thị của Ball.
+        color: '#b8893d',  // Màu chính của thân Ball.
+        secondaryColor: '#4b2e16',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🎲'  // Biểu tượng hiển thị trong menu và HUD.
       },
       // Moonshot Ball – xạ thủ ánh trăng, cơ động và luân phiên bốn vũ khí bạc.
       moonshot: {
-        name: 'Moonshot Ball', color: '#e8edf4', secondaryColor: '#8995a8',
-        hp: 95, maxHp: 95, radius: 18, speed: BASE_SPEED * 0.85, contactDmg: 5, icon: '🌙'
+        name: 'Moonshot Ball', color: '#e8edf4', secondaryColor: '#8995a8',  // Tên hiển thị của Ball.
+        hp: 95, maxHp: 95, radius: 18, speed: BASE_SPEED * 0.85, contactDmg: 5, icon: '🌙'  // Lượng HP khi bắt đầu trận.
       },
       // Aegis Ball – thành trì thần thánh, chuyển sát thương thành thiêu đốt và phản chế khống chế.
       aegis: {
-        name: 'Aegis Ball', color: '#f4d98b', secondaryColor: '#8b6428',
-        hp: 115, maxHp: 115, radius: 19, speed: BASE_SPEED * 1.1, contactDmg: 5, icon: '🛡️'
+        name: 'Aegis Ball', color: '#f4d98b', secondaryColor: '#8b6428',  // Tên hiển thị của Ball.
+        hp: 115, maxHp: 115, radius: 19, speed: BASE_SPEED * 1.1, contactDmg: 5, icon: '🛡️'  // Lượng HP khi bắt đầu trận.
       },
       // Pyke Ball – sát thủ Biển Sâu Thẳm, tích HP xám và biến mất khỏi nhận diện của đối thủ.
-      bloom: { name: 'Bloom Ball', color: '#f472b6', secondaryColor: '#7f1d4e', hp: 96, maxHp: 96, radius: 18, speed: BASE_SPEED, contactDmg: 1, icon: '🌹' },
-      cosmos: { name: 'Cosmos Ball', color: '#6d28d9', secondaryColor: '#17112f', hp: 111, maxHp: 111, radius: 18, speed: BASE_SPEED * 1.1, contactDmg: 1, icon: '🌌' },
-      ruby: { name: 'Ruby Ball', color: '#e00046', secondaryColor: '#510018', hp: 105, maxHp: 105, radius: 18, speed: BASE_SPEED * 1.25, contactDmg: 1, icon: '💎' },
-      normal: { name: 'Normal Ball', color: '#d1d5db', secondaryColor: '#64748b', hp: 100, maxHp: 100, radius: 18, speed: BASE_SPEED, contactDmg: 5, icon: '⚪' },
-      pistoleer: { name: 'Pistoleer Ball', color: '#9b3d2e', secondaryColor: '#35130f', hp: 90, maxHp: 90, radius: 18, speed: BASE_SPEED * 1.15, contactDmg: 5, icon: '🤠' },
+      bloom: {
+        name: 'Bloom Ball',  // Tên hiển thị của Ball.
+        color: '#f472b6',  // Màu chính của thân Ball.
+        secondaryColor: '#7f1d4e',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 96,  // Lượng HP khi bắt đầu trận.
+        maxHp: 96,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '🌹'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      cosmos: {
+        name: 'Cosmos Ball',  // Tên hiển thị của Ball.
+        color: '#6d28d9',  // Màu chính của thân Ball.
+        secondaryColor: '#17112f',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 111,  // Lượng HP khi bắt đầu trận.
+        maxHp: 111,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '🌌'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      ruby: {
+        name: 'Ruby Ball',  // Tên hiển thị của Ball.
+        color: '#e00046',  // Màu chính của thân Ball.
+        secondaryColor: '#510018',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 105,  // Lượng HP khi bắt đầu trận.
+        maxHp: 105,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.25,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '💎'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      normal: {
+        name: 'Normal Ball',  // Tên hiển thị của Ball.
+        color: '#d1d5db',  // Màu chính của thân Ball.
+        secondaryColor: '#64748b',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '⚪'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      pistoleer: {
+        name: 'Pistoleer Ball',  // Tên hiển thị của Ball.
+        color: '#9b3d2e',  // Màu chính của thân Ball.
+        secondaryColor: '#35130f',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🤠'  // Biểu tượng hiển thị trong menu và HUD.
+      },
       pyke: {
-        name: 'Pyke Ball', color: '#0f766e', secondaryColor: '#071b22',
-        hp: 80, maxHp: 80, radius: 18, speed: BASE_SPEED * 1.25, contactDmg: 5, icon: '🗡️'
+        name: 'Pyke Ball', color: '#0f766e', secondaryColor: '#071b22',  // Tên hiển thị của Ball.
+        hp: 80, maxHp: 80, radius: 18, speed: BASE_SPEED * 1.25, contactDmg: 5, icon: '🗡️'  // Lượng HP khi bắt đầu trận.
       },
       // Wrath Ball – đấu sĩ cuồng nộ, rìu xoay và trạng thái Hóa Thần.
       wrath: {
-        name: 'Wrath Ball', color: '#354b2b', secondaryColor: '#172316',
-        hp: 95, maxHp: 95, radius: 18, speed: BASE_SPEED * 1.1, contactDmg: 5, icon: '🪓'
+        name: 'Wrath Ball', color: '#354b2b', secondaryColor: '#172316',  // Tên hiển thị của Ball.
+        hp: 95, maxHp: 95, radius: 18, speed: BASE_SPEED * 1.1, contactDmg: 5, icon: '🪓'  // Lượng HP khi bắt đầu trận.
       },
-      warden: { name:'Warden Ball', color:'#a51f25', secondaryColor:'#3d1018', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*.9, contactDmg:1, icon:'⛓️' },
-      qi: { name:'Qi Ball', color:'#f28c28', secondaryColor:'#78350f', hp:90, maxHp:90, radius:18, speed:BASE_SPEED*1.25, contactDmg:7, icon:'🌀' },
-      kitty: { name:'Kitty Ball', color:'#b98a62', secondaryColor:'#704b35', hp:110, maxHp:110, radius:18, speed:BASE_SPEED*1.15, contactDmg:0, icon:'🐈' },
-      warriorvessel: { name:'Warrior Vessel Ball', color:'#6b7280', secondaryColor:'#111827', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'⚔️' },
-      seraphvessel: { name:'Seraph Vessel Ball', color:'#f5e6b8', secondaryColor:'#9b7d3b', hp:90, maxHp:90, radius:18, speed:BASE_SPEED, contactDmg:1, icon:'✧' },
-      nogitsune: { name:'Nogitsune Ball', color:'#fffdf5', secondaryColor:'#9b382b', hp:99, maxHp:99, radius:18, speed:BASE_SPEED*.99, contactDmg:9, icon:'🦊' },
-      hakumen: { name:'Hakumen Ball', color:'#eaf5ff', secondaryColor:'#789bc8', hp:100, maxHp:100, radius:18, speed:BASE_SPEED*1.2, contactDmg:2, icon:'🌙' },
-      snowy: { name:'Snowy Ball', color:'#dff7ff', secondaryColor:'#8bd5f2', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*1.15, contactDmg:4, icon:'❄️' },
-      plague: { name:'Plague Doctor Ball', color:'#090e0b', secondaryColor:'#22c55e', hp:95, maxHp:95, radius:18, speed:BASE_SPEED*.85, contactDmg:3, icon:'☣️' },
-      leviathan: { name:'Leviathan Ball', color:'#063b58', secondaryColor:'#021b2a', hp:110, maxHp:110, radius:18, speed:BASE_SPEED*0.8, contactDmg:6, icon:'🌊' },
-      raven: { name:'Raven Ball', color:'#17191d', secondaryColor:'#9ca3af', hp:100, maxHp:100, radius:18, speed:BASE_SPEED*.95, contactDmg:5, icon:'🪶' },
-      marionette: { name:'Marionette Ball', color:'#1769aa', secondaryColor:'#8ab9d8', hp:110, maxHp:110, radius:18, speed:BASE_SPEED, contactDmg:5, icon:'🧿' }
+      warden: {
+        name: 'Warden Ball',  // Tên hiển thị của Ball.
+        color: '#a51f25',  // Màu chính của thân Ball.
+        secondaryColor: '#3d1018',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 95,  // Lượng HP khi bắt đầu trận.
+        maxHp: 95,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*.9,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '⛓️'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      qi: {
+        name: 'Qi Ball',  // Tên hiển thị của Ball.
+        color: '#f28c28',  // Màu chính của thân Ball.
+        secondaryColor: '#78350f',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*1.25,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 7,  // Sát thương gây ra khi va chạm.
+        icon: '🌀'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      kitty: {
+        name: 'Kitty Ball',  // Tên hiển thị của Ball.
+        color: '#b98a62',  // Màu chính của thân Ball.
+        secondaryColor: '#704b35',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 110,  // Lượng HP khi bắt đầu trận.
+        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
+        icon: '🐈'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      warriorvessel: {
+        name: 'Warrior Vessel Ball',  // Tên hiển thị của Ball.
+        color: '#6b7280',  // Màu chính của thân Ball.
+        secondaryColor: '#111827',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      seraphvessel: {
+        name: 'Seraph Vessel Ball',  // Tên hiển thị của Ball.
+        color: '#f5e6b8',  // Màu chính của thân Ball.
+        secondaryColor: '#9b7d3b',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '✧'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      nogitsune: {
+        name: 'Nogitsune Ball',  // Tên hiển thị của Ball.
+        color: '#fffdf5',  // Màu chính của thân Ball.
+        secondaryColor: '#9b382b',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 99,  // Lượng HP khi bắt đầu trận.
+        maxHp: 99,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*.99,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 9,  // Sát thương gây ra khi va chạm.
+        icon: '🦊'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      hakumen: {
+        name: 'Hakumen Ball',  // Tên hiển thị của Ball.
+        color: '#eaf5ff',  // Màu chính của thân Ball.
+        secondaryColor: '#789bc8',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*1.2,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 2,  // Sát thương gây ra khi va chạm.
+        icon: '🌙'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      snowy: {
+        name: 'Snowy Ball',  // Tên hiển thị của Ball.
+        color: '#dff7ff',  // Màu chính của thân Ball.
+        secondaryColor: '#8bd5f2',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 95,  // Lượng HP khi bắt đầu trận.
+        maxHp: 95,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 4,  // Sát thương gây ra khi va chạm.
+        icon: '❄️'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      plague: {
+        name: 'Plague Doctor Ball',  // Tên hiển thị của Ball.
+        color: '#090e0b',  // Màu chính của thân Ball.
+        secondaryColor: '#22c55e',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 95,  // Lượng HP khi bắt đầu trận.
+        maxHp: 95,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*.85,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 3,  // Sát thương gây ra khi va chạm.
+        icon: '☣️'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      leviathan: {
+        name: 'Leviathan Ball',  // Tên hiển thị của Ball.
+        color: '#063b58',  // Màu chính của thân Ball.
+        secondaryColor: '#021b2a',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 110,  // Lượng HP khi bắt đầu trận.
+        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*0.8,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 6,  // Sát thương gây ra khi va chạm.
+        icon: '🌊'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      raven: {
+        name: 'Raven Ball',  // Tên hiển thị của Ball.
+        color: '#17191d',  // Màu chính của thân Ball.
+        secondaryColor: '#9ca3af',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED*.95,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🪶'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      marionette: {
+        name: 'Marionette Ball',  // Tên hiển thị của Ball.
+        color: '#1769aa',  // Màu chính của thân Ball.
+        secondaryColor: '#8ab9d8',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 110,  // Lượng HP khi bắt đầu trận.
+        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🧿'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      // Oni Tengu — đỏ thẫm, viền bạc xám; 100 HP, va chạm 8, tốc độ 1,10×.
+      oniTengu: {
+        name: 'Oni Tengu Ball',  // Tên hiển thị của Ball.
+        color: '#8f1724',  // Màu chính của thân Ball.
+        secondaryColor: '#b8b9bd',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 8,  // Sát thương gây ra khi va chạm.
+        icon: '👺'  // Biểu tượng hiển thị trong menu và HUD.
+      }
     };
 
+    // Tạo danh sách chọn Ball từ BALL_TYPES để thêm Ball mới không phải sửa hai menu HTML.
+    function populateBallSelectorOptions() {
+      const options = Object.entries(BALL_TYPES).map(([key, cfg]) => `<option value="${key}">${cfg.icon || '●'} ${cfg.name}</option>`).join('');
+      ['p1-select', 'p2-select'].forEach(id => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const placeholder = '<option value="" selected>— Chọn Ball —</option>';
+        select.innerHTML = placeholder + options;
+      });
+    }
+    populateBallSelectorOptions();
+
+
+    // ================================================================
+    // NGĂN 04 — THAM SỐ NỘI TẠI TỪNG BALL
+    // Mỗi typeKey là một nhóm riêng; cập nhật tham số ở đây, không sửa chỉ số nền.
+    // ================================================================
     // ===== CẤU HÌNH NỘI TẠI =====
     // Mỗi mục tương ứng với typeKey; chú thích mô tả nhóm cơ chế được cấu hình.
     const SKILL_CONFIG = {
@@ -1151,10 +1294,32 @@
       raven: { knifeInterval:3, knifeSpeed:500, knifeDamage:3, knifeSlowDuration:1.5, knifeSlowFactor:.7, woundDuration:4, maxWoundStacks:4, graveRadiusDiameters:2, graveHeal:20, reviveHp:40, deathHeal:10, selfHeal:10, selfHealInterval:3, allyDrain:5, allyDrainInterval:1 },
       marionette: { shieldInterval:3, shieldAmount:6, watchInterval:6, watchRadiusDiameters:6, pullSpeedMult:2.35, gearInterval:2, gearDamage:5, gearRadiusDiameters:3.25, gearHaste:1, gearHasteMult:1.3, puppetDamageReduction:.15, puppetMinHp:10 },
       plague: { throwInterval:2, baseDamage:4, shieldDamageRatio:.20, plagueDuration:12, maxPlagueStacks:20, missingHpDamagePerStack:.0025, expiryFollowupChance:.35, expiryFollowupDelay:1, projectileSpeed:480 },
-      hakumen: { moonShieldMax:500, passiveShieldPerSecond:3, hpSacrifice:3, hpSacrificeInterval:3, moonStrikeInterval:4.5, moonStrikeConsumeRatio:.5, moonStrikeBaseDamage:5, moonStrikeShieldDamageRatio:3.25, moonStrikeRadiusDiameters:6.15, moonStrikeRestoreBase:5, moonlitDuration:5.5, moonlitHealShare:1 }
+      hakumen: { moonShieldMax:500, passiveShieldPerSecond:3, hpSacrifice:3, hpSacrificeInterval:3, moonStrikeInterval:4.5, moonStrikeConsumeRatio:.5, moonStrikeBaseDamage:5, moonStrikeShieldDamageRatio:3.25, moonStrikeRadiusDiameters:6.15, moonStrikeRestoreBase:5, moonlitDuration:5.5, moonlitHealShare:1 },
+      // [ONI TENGU] Mỗi thông số một dòng; chỉnh nội tại chỉ tại nhóm này.
+      oniTengu: {
+        auraRadiusDiameters: 3.5,       // Bán kính vùng Sát Khí tính theo đường kính Ball.
+        slashAngleDegrees: 125,         // Góc quạt của mỗi nhát chém.
+        slashRadiusDiameters: 4,        // Tầm chém tính theo đường kính Ball.
+        slashDamage: 3,                 // Sát thương trực tiếp của mỗi nhát chém.
+        auraCooldown: 4,                // Thời gian Sát Khí biến mất sau khi kích hoạt (giây).
+        auraHeal: 2,                    // HP hồi khi một vùng Sát Khí được kích hoạt.
+        statusDuration: 6,              // Thời gian tồn tại mỗi tầng Viêm Hỏa / Vô Hồn (giây).
+        statusTickInterval: 0.4,        // Chu kỳ sát thương theo thời gian (giây).
+        flameCurrentHpRatio: 0.01,      // Mỗi tầng Viêm Hỏa gây 1% HP hiện tại mỗi nhịp.
+        soulMissingHpRatio: 0.01,       // Mỗi tầng Vô Hồn gây 1% HP đã mất mỗi nhịp.
+        karmaMaxHpBonus: 2,             // Mỗi tầng Oan Nghiệp tăng vĩnh viễn 2 HP tối đa.
+        karmaHeal: 2,                   // Mỗi tầng Oan Nghiệp hồi ngay 2 HP.
+        karmaSlowFactor: 0.7,           // Combo làm chậm địch còn 70% tốc độ (giảm 30%).
+        karmaSlowDuration: 1.25,        // Thời gian làm chậm toàn bộ địch (giây).
+        karmaReapplyChance: 0.4,        // Xác suất 40% tái áp dụng ngẫu nhiên một loại Nghiệp.
+        slashEffectDuration: 0.24      // Thời lượng hiển thị vệt chém (giây).
+      }
     };
 
 
+    // ================================================================
+    // NGĂN 05 — BỘ VẬN HÀNH RUNE
+    // Xử lý chọn Rune, kích hoạt, sát thương, hồi phục và hiệu ứng Rune.
     // ================================================================
     // RUNE RUNTIME — mọi cơ chế Rune được gom tại một khu vực riêng.
     // ================================================================
@@ -1409,6 +1574,7 @@
     function clearVesselStatuses(ball){
       for(const k of ['burnStacks','burnTimer','burnTickTimer','slowTimer','stunTimer','drownedTimer','viperPoisonStacks','viperPoisonTimer','viperPoisonTickTimer','oceanicMarks','pistoleerBleedStacks','pistoleerBleedTimer','pistoleerSlowStacks','pistoleerSlowTimer','qiBurnTimer','qiBurnTick','qiWindPushTimer','shenAllySlowTimer','seraphBleedTimer','seraphFearTimer','seraphForcedTimer','seraphWallStunPending','aegisFearedTimer','aegisHealBlockTimer','wrathAntiHealTimer','wardenSuppressTimer','cosmosSilenceTimer','pykeRevealTimer'])if(typeof ball[k]==='number')ball[k]=0;
       ball.frostbiteStacks=[];ball.slowFactor=1;ball.pistoleerSlowFactor=1;ball.seraphForcedOwner=null;ball.seraphForcedVx=0;ball.seraphForcedVy=0;ball.seraphBleedOwner=null;ball.qiBurnOwner=null;ball.qiWindPushOwner=null;ball.qiWindPushed=false;ball.burnOwner=null;ball.viperPoisonOwner=null;ball.cosmosOverloaded=false;ball.wardenDeathMark=null;ball.wardenExecutionMark=null;
+      clearBallModuleStatuses(ball);
     }
     function applyWarriorLastFuneral(owner,victim){
       if(!owner||owner.typeKey!=='warriorvessel'||!victim||victim.warriorFuneralTriggered)return;
@@ -1489,6 +1655,7 @@
       }
       if(transferred)updateHUD();
     }
+    // NGĂN 16.1 — STORM BALL: MẮT BÃO VÀ SÉT LIÊN HOÀN
     function updateStormMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.storm;let marksChanged=false;
       for(const target of getAllBalls()){
@@ -1542,6 +1709,7 @@
       });
     }
 
+    // NGĂN 16.2 — WARRIOR VESSEL / SERAPH VESSEL
     function updateVesselMechanics(){
       const dt=FIXED_STEP_SECONDS;
       for(const b of getAllBalls()){
@@ -1671,6 +1839,7 @@
     }
 
     // [WRATH 02] Rìu Cuồng Nộ: một hàm duy nhất điều khiển Nộ, xoay rìu và Hóa Thần.
+    // NGĂN 16.3 — WRATH BALL: NỘ / RÌU / HÓA THẦN
     function updateWrathMechanics(){
       const cfg=SKILL_CONFIG.wrath;
       for(const w of getAllBalls()){
@@ -1824,6 +1993,7 @@
       ctx.restore();
     }
 
+    // NGĂN 16.4 — LEVIATHAN: SÓNG CÁ MẬP VÀ LẠNH GIÁ
     function updateAndDrawLeviathanWaves(){
       for(let i=leviathanSharkWaves.length-1;i>=0;i--){
         const wave=leviathanSharkWaves[i],owner=wave.owner;
@@ -1972,6 +2142,10 @@
     let animationFrameId = null;
     let globalTick = 0; // Số bước mô phỏng 1/60 giây đã chạy.
 
+    // ================================================================
+    // NGĂN 06 — HỒ SƠ BALL VÀ SKIN
+    // Chỉ chứa vai trò, mô tả và giao diện ngoại hình trong thư viện.
+    // ================================================================
     // Thư viện chiến binh: mô tả, phân loại và skin dùng chung cho mọi Ball hiện tại/tương lai.
     // ===== DANH MỤC NỘI TẠI / GIẢI THÍCH CƠ CHẾ =====
     // role dùng cho phân loại; desc là mô tả ngắn hiển thị trong hồ sơ chiến binh.
@@ -2017,7 +2191,8 @@
       plague:{role:'Xạ Thủ',desc:'Phóng đạn dịch bệnh tự truy đuổi mục tiêu, gây sát thương dựa trên tổng khiên hiện tại. Plague cộng dồn tối đa 20 tầng, bào mòn HP đã mất mỗi giây và khi tự hết hạn sẽ kích hoạt đạn truy kích.'},
       leviathan:{role:'Đỡ Đòn',desc:'Mỗi lần thật sự nhận sát thương tạo Lạnh Giá để chặn đòn kế tiếp; khi Lạnh Giá bị tiêu hao, tích Phẫn Nộ. Tiêu hao Phẫn Nộ để cướp tốc độ toàn bộ địch và phóng Sóng Cá Mập xuyên chiến trường.'},
       raven:{role:'Hỗ Trợ',desc:'Để lại Nấm Mồ vĩnh viễn khi đồng minh gục ngã; Raven có thể chạm mộ để hồi sinh đồng minh. Nấm Mồ thanh tẩy ngẫu nhiên trạng thái và phong ấn nội tại kẻ địch. Raven phóng chuỗi dao bạc xuyên thấu, gây Vết Sâu và làm chậm.'},
-      marionette:{role:'Hỗ Trợ',desc:'Liên kết một đồng minh thành Con Rối Vô Tri: bảo vệ khỏi tử vong, khống chế và làm chậm; cấp khiên, kéo đồng minh khỏi đòn nhắm tới và kích hoạt bánh răng gây sát thương.'}
+      marionette:{role:'Hỗ Trợ',desc:'Liên kết một đồng minh thành Con Rối Vô Tri: bảo vệ khỏi tử vong, khống chế và làm chậm; cấp khiên, kéo đồng minh khỏi đòn nhắm tới và kích hoạt bánh răng gây sát thương.'},
+      oniTengu:{role:'Đấu Sĩ',desc:'Sát Khí chia thành Vùng Lửa và Vùng Hồn cố định theo trục dọc. Kẻ địch bước vào một nửa sẽ bị Oni Tengu chém, nhận Viêm Hỏa hoặc Vô Hồn; hai loại Nghiệp trên Oni kết hợp để hồi Sát Khí, làm chậm toàn bộ địch và cường hóa nhát chém kế tiếp.'}
     };
     const BALL_SKINS = [
       {id:'brutal',name:'Bạo Liệt',tag:'Thô bạo • Lực • Tàn bạo',desc:'Vòng gai, vệt năng lượng mạnh và những tia va đập dứt khoát.'},
@@ -2119,6 +2294,10 @@
       }
     }
 
+    // ================================================================
+    // NGĂN 07 — MÔI TRƯỜNG SÂN ĐẤU
+    // Quản lý trạng thái môi trường và hiệu ứng toàn sân.
+    // ================================================================
     function setEnvironment(type, duration = 0, owner = null) {
       if(owner&&owner.typeKey!=='dragon'&&type!=='sky'&&(owner.seraphFearTimer||0)>0&&Math.random()<SKILL_CONFIG.seraphvessel.environmentFailChance){
         createFloatingText(owner.x,owner.y-owner.radius-18,'SỢ HÃI · TRIỆU HỒI THẤT BẠI','#c9b9a2');
@@ -2316,6 +2495,10 @@
       drawSharedDeathField();
     }
 
+    // ================================================================
+    // NGĂN 08 — TIỆN ÍCH HIỂN THỊ VÀ VFX DÙNG CHUNG
+    // Chứa log, hạt, sóng xung kích, chữ nổi và hàm vẽ dùng chung.
+    // ================================================================
     function logMessage(msg, type = 'normal') {
       const entry = document.createElement('div');
       entry.className = 'py-0.5 border-b border-slate-800/50 leading-tight';
@@ -2806,6 +2989,10 @@
       ctx.restore();
     }
 
+    // ================================================================
+    // NGĂN 09 — TRẠNG THÁI, THANH TẨY VÀ HIỆU ỨNG THEO THỜI GIAN
+    // Mọi trạng thái dùng chung mới nên đăng ký API tại khu vực Module Ball.
+    // ================================================================
     function shouldViperMiss(target,attacker=null) {
       if (!target || target.typeKey !== 'viper') return false;
       attacker=attacker||getNearestEnemy(target);
@@ -2879,6 +3066,7 @@
         removed++; target.viperPoisonStacks = 0; target.viperPoisonTimer = 0; target.viperPoisonTickTimer = 0;
       }
       if ((target.oceanicMarks || 0) > 0) { removed++; target.oceanicMarks = 0; }
+      if (clearBallModuleStatuses(target) > 0) removed++;
       if (removed > 0){removeOneBloomStack(target);updateHUD();}
       return removed;
     }
@@ -2904,6 +3092,7 @@
       if ((target.drownedTimer||0)>0) choices.push('drowned');
       if ((target.oceanicMarks||0)>0) choices.push('ocean');
       if ((target.blessingMarks||0)>0) choices.push('blessing');
+      if (hasBallModuleStatuses(target)) choices.push('oniTengu');
       if (!choices.length) return;
       const status=choices[Math.floor(Math.random()*choices.length)];
       if(status==='burn'){target.burnStacks=0;target.burnTimer=0;target.burnTickTimer=0;}
@@ -2941,6 +3130,448 @@
       logMessage(`✧ ${target.name} bị Divine Nail ghim vào tường: Bleed ${cfg.bleedDuration} giây, giảm ${Math.round(cfg.healingReduction*100)}% hồi máu và Choáng ${cfg.wallStun} giây!`,'angel');
     }
 
+    // CÁCH THÊM BALL MỚI (không cần sửa switch của class Ball):
+    // 1) Thêm chỉ số vào BALL_TYPES; 2) thêm thông số vào SKILL_CONFIG;
+    // 3) đăng ký module riêng bằng registerBallModule('typeKey', {...});
+    // 4) thêm mô tả vào BALL_LIBRARY và BALL_SKILL_DETAILS.
+    // Menu P1/P2/P3/P4 tự lấy danh sách từ BALL_TYPES.
+    // ================================================================
+    // NGĂN 10 — KHUNG MODULE BALL ĐỘC LẬP (MỞ RỘNG VỀ SAU)
+    // Mỗi Ball mới đăng ký một module riêng, không thêm case vào switch của Ball.
+    // Hook được hỗ trợ: init / updateFrame / drawUnder / drawOverlay /
+    // cleanse / hasDebuffs / getState. Giao tiếp engine qua BALL_MODULE_API.
+    // ================================================================
+    const BALL_MODULES = Object.create(null);
+
+    function registerBallModule(typeKey, module) {
+      if (!typeKey || !module || typeof module !== 'object') throw new Error('Ball module không hợp lệ.');
+      if (BALL_MODULES[typeKey]) throw new Error(`Ball module bị đăng ký trùng: ${typeKey}`);
+      BALL_MODULES[typeKey] = Object.freeze(module);
+    }
+
+    function initializeBallModules(ball) {
+      const module = BALL_MODULES[ball?.typeKey];
+      if (module?.init) module.init(ball, BALL_MODULE_API);
+    }
+
+    function updateBallModules(balls, dt = FIXED_STEP_SECONDS) {
+      Object.values(BALL_MODULES).forEach(module => module.updateFrame?.(balls, dt, BALL_MODULE_API));
+    }
+
+    function drawBallModuleUnderlay(ball, context = ctx) {
+      BALL_MODULES[ball?.typeKey]?.drawUnder?.(ball, context, BALL_MODULE_API);
+    }
+
+    function drawBallModuleOverlay(ball, context = ctx) {
+      BALL_MODULES[ball?.typeKey]?.drawOverlay?.(ball, context, BALL_MODULE_API);
+    }
+
+    function getBallModuleState(ball, typeKey = ball?.typeKey) {
+      return BALL_MODULES[typeKey]?.getState?.(ball) || null;
+    }
+
+    function hasBallModuleStatuses(target) {
+      return Object.values(BALL_MODULES).some(module => !!module.hasDebuffs?.(target));
+    }
+
+    function clearBallModuleStatuses(target) {
+      let removed = 0;
+      Object.values(BALL_MODULES).forEach(module => { removed += Number(module.cleanse?.(target) || 0); });
+      return removed;
+    }
+
+    // API dùng chung: module chỉ gọi các chức năng này thay vì sửa lõi vật lý.
+    const BALL_MODULE_API = Object.freeze({
+      getAllBalls: () => getAllBalls(),
+      getOpponents: owner => getOpponents(owner),
+      damage: (target, amount, source, owner) => {
+        if (target && target.hp > 0 && !target.isDead && amount > 0) target.takeDamage(amount, source, false, owner || null);
+      },
+      heal: (ball, amount) => {
+        if (!ball || ball.hp <= 0 || amount <= 0) return 0;
+        const before = ball.hp;
+        ball.hp = Math.min(ball.maxHp, ball.hp + amount);
+        const actual = Math.max(0, ball.hp - before);
+        if (actual > 0) updateHUD();
+        return actual;
+      },
+      slow: (target, duration, factor, owner) => target?.applySlow?.(duration, factor, owner || null),
+      particles: (...args) => createParticles(...args),
+      shockwave: (...args) => createShockwave(...args),
+      floatingText: (...args) => createFloatingText(...args),
+      log: (...args) => logMessage(...args),
+      updateHUD: () => updateHUD()
+    });
+
+    // ================================================================
+    // NGĂN 10.1 — MODULE ONI TENGU: SÁT KHÍ / VIÊM HỎA / VÔ HỒN / NGHIỆP
+    // Tất cả state, xử lý, thanh tẩy và VFX của Oni Tengu nằm trong module này.
+    // ================================================================
+    const OniTenguModule = (() => {
+      const ownerStates = new WeakMap();
+
+      function config() { return SKILL_CONFIG.oniTengu; }
+      function stateOf(owner) {
+        let state = ownerStates.get(owner);
+        if (!state) {
+          state = {
+            fireOnLeft: Math.random() < 0.5, // Chọn trái/phải một lần khi Ball được tạo; không xoay theo hướng di chuyển.
+            auraCooldown: 0,                // 0 = hai vùng Sát Khí đang hiện diện.
+            viemNghiep: 0,                  // Số tầng Viêm Nghiệp vĩnh viễn còn có thể dùng ghép Nghiệp.
+            oanNghiep: 0,                   // Số tầng Oan Nghiệp vĩnh viễn còn có thể dùng ghép Nghiệp.
+            nextSlashBonus: false,          // Nhát chém tiếp theo sẽ đặt thêm hiệu ứng đối nghịch.
+            slash: null,                    // Dữ liệu hoạt ảnh của nhát chém gần nhất.
+            zoneOccupancy: new Map()        // Ghi nhận kẻ địch đang nằm trong mỗi nửa vùng để tránh kích hoạt lặp.
+          };
+          ownerStates.set(owner, state);
+        }
+        return state;
+      }
+
+      function ensureDebuffs(target) {
+        if (!target.oniTenguDebuffs) target.oniTenguDebuffs = { flame: [], soul: [] };
+        if (!Array.isArray(target.oniTenguDebuffs.flame)) target.oniTenguDebuffs.flame = [];
+        if (!Array.isArray(target.oniTenguDebuffs.soul)) target.oniTenguDebuffs.soul = [];
+        return target.oniTenguDebuffs;
+      }
+
+      function applyTimedDebuff(target, kind, owner) {
+        if (!target || target.hp <= 0 || target.isDead || target.isImmuneToDebuffs?.()) return false;
+        const store = ensureDebuffs(target);
+        const list = kind === 'flame' ? store.flame : store.soul;
+        // Mỗi tầng là một vật thể độc lập; tầng mới không thay đổi đồng hồ tầng cũ.
+        list.push({ remaining: config().statusDuration, tickTimer: 0, owner });
+        BALL_MODULE_API.updateHUD();
+        return true;
+      }
+
+      function addViemNghiep(owner) {
+        const state = stateOf(owner);
+        state.viemNghiep += 1;
+        BALL_MODULE_API.floatingText(owner.x, owner.y - owner.radius - 17, `🔥 VIÊM NGHIỆP ×${state.viemNghiep}`, '#ff9c78');
+      }
+
+      function addOanNghiep(owner) {
+        const cfg = config();
+        const state = stateOf(owner);
+        state.oanNghiep += 1;
+        // HP tối đa được cộng vĩnh viễn; tiêu hao tầng Oan Nghiệp không trừ lại phần HP này.
+        owner.maxHp += cfg.karmaMaxHpBonus;
+        BALL_MODULE_API.heal(owner, cfg.karmaHeal);
+        BALL_MODULE_API.floatingText(owner.x, owner.y - owner.radius - 17, `☾ OAN NGHIỆP ×${state.oanNghiep}`, '#e2dfd8');
+      }
+
+      function zoneAt(owner, enemy, state) {
+        const dx = enemy.x - owner.x;
+        const dy = enemy.y - owner.y;
+        const range = owner.radius * 2 * config().auraRadiusDiameters;
+        if (dx * dx + dy * dy > range * range) return null; // Chỉ xét tâm Ball địch.
+        const fireHalf = state.fireOnLeft ? dx <= 0 : dx >= 0;
+        return fireHalf ? 'fire' : 'soul'; // Trục chia dọc theo tọa độ X cố định của thế giới.
+      }
+
+      function syncOccupancy(owner, balls, state) {
+        state.zoneOccupancy.clear();
+        for (const enemy of balls) {
+          if (!enemy || enemy === owner || enemy.team === owner.team || enemy.hp <= 0 || enemy.isDead) continue;
+          const zone = zoneAt(owner, enemy, state);
+          if (zone) state.zoneOccupancy.set(enemy.id, zone);
+        }
+      }
+
+      function turnToward(owner, target) {
+        if (!target) return;
+        const dx = target.x - owner.x;
+        const dy = target.y - owner.y;
+        const length = Math.hypot(dx, dy);
+        if (length < 0.001) return;
+        const speed = Math.max(0.01, owner.currentSpeed || owner.baseSpeed || BASE_SPEED);
+        owner.vx = dx / length * speed;
+        owner.vy = dy / length * speed;
+      }
+
+      function resolveKarmaCombo(owner, target, balls, state) {
+        const cfg = config();
+        if (state.viemNghiep < 1 || state.oanNghiep < 1) return false;
+
+        // Tiêu hao đúng một tầng mỗi loại; HP tối đa cộng từ Oan Nghiệp không bị hoàn tác.
+        state.viemNghiep -= 1;
+        state.oanNghiep -= 1;
+        state.auraCooldown = 0;       // Khôi phục Sát Khí ngay, không chờ hết 4 giây.
+        state.nextSlashBonus = true;  // Chỉ nhát chém kế tiếp nhận thêm hiệu ứng đối nghịch.
+        syncOccupancy(owner, balls, state);
+
+        // 40% cơ hội tái áp dụng đúng một trong hai loại Nghiệp, không áp dụng đồng thời cả hai.
+        if (Math.random() < cfg.karmaReapplyChance) {
+          if (Math.random() < 0.5) addViemNghiep(owner);
+          else addOanNghiep(owner);
+        }
+
+        for (const enemy of balls) {
+          if (enemy && enemy.team !== owner.team && enemy.hp > 0 && !enemy.isDead) {
+            BALL_MODULE_API.slow(enemy, cfg.karmaSlowDuration, cfg.karmaSlowFactor, owner);
+          }
+        }
+
+        const redirectTarget = target && target.hp > 0 && !target.isDead
+          ? target
+          : balls.filter(b => b && b.team !== owner.team && b.hp > 0 && !b.isDead)
+              .sort((a, b) => Math.hypot(a.x-owner.x, a.y-owner.y) - Math.hypot(b.x-owner.x, b.y-owner.y))[0];
+        turnToward(owner, redirectTarget);
+        BALL_MODULE_API.particles(owner.x, owner.y, '#d7d7d4', 20, 1.25);
+        BALL_MODULE_API.shockwave(owner.x, owner.y, owner.radius * 4.2, '#c5c1ba', 3.2);
+        BALL_MODULE_API.floatingText(owner.x, owner.y - owner.radius - 32, '☯ NGHIỆP HỢP NHẤT', '#e7dfc9');
+        BALL_MODULE_API.log(`👺 ${owner.name} hợp nhất Viêm Nghiệp và Oan Nghiệp: Sát Khí hồi ngay, toàn bộ địch bị chậm 30%.`, 'oniTengu');
+        BALL_MODULE_API.updateHUD();
+        return true;
+      }
+
+      function activateZone(owner, enemy, zone, balls, state) {
+        const cfg = config();
+        const angle = Math.atan2(enemy.y - owner.y, enemy.x - owner.x); // Khóa hướng chém vào đúng mục tiêu vừa bước vào vùng.
+        const slashDuration = cfg.slashEffectDuration * (zone === 'soul' ? 0.78 : 1);
+        state.slash = { zone, angle, remaining: slashDuration, duration: slashDuration };
+        state.auraCooldown = cfg.auraCooldown;
+        state.zoneOccupancy.clear();
+
+        BALL_MODULE_API.damage(enemy, cfg.slashDamage, zone === 'fire' ? 'Oni Tengu • Trảm Viêm' : 'Oni Tengu • Trảm Hồn', owner);
+
+        // Nhát chém thường đặt hiệu ứng đúng với nửa vùng vừa kích hoạt.
+        if (enemy.hp > 0 && !enemy.isDead) applyTimedDebuff(enemy, zone === 'fire' ? 'flame' : 'soul', owner);
+
+        // Bonus từ combo: Vùng Lửa thêm Vô Hồn; Vùng Hồn thêm Viêm Hỏa.
+        if (state.nextSlashBonus) {
+          if (enemy.hp > 0 && !enemy.isDead) applyTimedDebuff(enemy, zone === 'fire' ? 'soul' : 'flame', owner);
+          state.nextSlashBonus = false;
+          BALL_MODULE_API.floatingText(enemy.x, enemy.y - enemy.radius - 18, '☯ VIÊM HỎA + VÔ HỒN', '#f1e6cf');
+        }
+
+        // Tích Nghiệp bản thân độc lập với việc mục tiêu có miễn nhiễm trạng thái hay không.
+        if (zone === 'fire') addViemNghiep(owner);
+        else addOanNghiep(owner);
+
+        BALL_MODULE_API.heal(owner, cfg.auraHeal);
+        BALL_MODULE_API.particles(owner.x, owner.y, zone === 'fire' ? '#ff512e' : '#d5d9e0', 15, 1.05);
+        BALL_MODULE_API.particles(enemy.x, enemy.y, zone === 'fire' ? '#ff8a38' : '#e8edf2', 9, 0.85);
+        BALL_MODULE_API.floatingText(owner.x, owner.y + owner.radius + 15, zone === 'fire' ? '🔥 VÙNG LỬA KÍCH HOẠT' : '☾ VÙNG HỒN KÍCH HOẠT', zone === 'fire' ? '#ff9a57' : '#e2e7ec');
+        BALL_MODULE_API.log(`👺 ${owner.name} chém ${enemy.name} bằng ${zone === 'fire' ? 'Vùng Lửa' : 'Vùng Hồn'}: ${cfg.slashDamage} sát thương.`, 'oniTengu');
+
+        // Nếu vừa đủ một cặp Nghiệp, xử lý ngay sau đòn đánh hiện tại.
+        resolveKarmaCombo(owner, enemy, balls, state);
+        BALL_MODULE_API.updateHUD();
+      }
+
+      function updateTargetDebuffs(target, dt) {
+        const store = target.oniTenguDebuffs;
+        if (!store || target.hp <= 0 || target.isDead) return false;
+        const cfg = config();
+        let changed = false;
+        for (const kind of ['flame', 'soul']) {
+          const list = store[kind] || [];
+          const kept = [];
+          for (const stack of list) {
+            const wasActive = stack.remaining > 0;
+            stack.remaining -= dt;
+            stack.tickTimer += dt;
+            // Mỗi tầng tự giữ bộ đếm riêng; các tầng mới không làm mới thời hạn tầng cũ.
+            while (wasActive && stack.tickTimer + 1e-9 >= cfg.statusTickInterval && target.hp > 0 && !target.isDead) {
+              stack.tickTimer -= cfg.statusTickInterval;
+              const damage = kind === 'flame'
+                ? target.hp * cfg.flameCurrentHpRatio
+                : Math.max(0, target.maxHp - target.hp) * cfg.soulMissingHpRatio;
+              if (damage > 0) {
+                BALL_MODULE_API.damage(target, damage, kind === 'flame' ? 'Oni Tengu • Viêm Hỏa' : 'Oni Tengu • Vô Hồn', stack.owner);
+                BALL_MODULE_API.particles(target.x, target.y, kind === 'flame' ? '#ff6738' : '#d9e0e8', 3, 0.55);
+                changed = true;
+              }
+            }
+            if (stack.remaining > 1e-6) kept.push(stack);
+            else changed = true;
+          }
+          store[kind] = kept;
+        }
+        return changed;
+      }
+
+      function updateFrame(balls, dt) {
+        let hudChanged = false;
+        // Trạng thái Viêm Hỏa / Vô Hồn có thể gây sát thương trên bất kỳ Ball địch nào.
+        for (const target of balls) if (updateTargetDebuffs(target, dt)) hudChanged = true;
+
+        // Nội tại Sát Khí chỉ hoạt động trên các Oni Tengu còn sống.
+        for (const owner of balls) {
+          if (!owner || owner.typeKey !== 'oniTengu' || owner.hp <= 0 || owner.isDead) continue;
+          const state = stateOf(owner);
+          state.slash = state.slash ? { ...state.slash, remaining: Math.max(0, state.slash.remaining - dt) } : null;
+          if (state.slash && state.slash.remaining <= 0) state.slash = null;
+          state.auraCooldown = Math.max(0, state.auraCooldown - dt);
+          if (state.auraCooldown > 0) {
+            state.zoneOccupancy.clear();
+            continue;
+          }
+
+          for (const enemy of balls) {
+            if (!enemy || enemy === owner || enemy.team === owner.team || enemy.hp <= 0 || enemy.isDead) {
+              if (enemy) state.zoneOccupancy.delete(enemy.id);
+              continue;
+            }
+            const zone = zoneAt(owner, enemy, state);
+            const previousZone = state.zoneOccupancy.get(enemy.id) || null;
+            state.zoneOccupancy.set(enemy.id, zone);
+            if (zone && zone !== previousZone) {
+              activateZone(owner, enemy, zone, balls, state);
+              hudChanged = true;
+              break; // Một lần hiện diện Sát Khí chỉ kích hoạt một nhát chém.
+            }
+          }
+        }
+        if (hudChanged) BALL_MODULE_API.updateHUD();
+      }
+
+      function drawSector(context, owner, radius, start, end, colorInner, colorOuter, alpha) {
+        const gradient = context.createRadialGradient(owner.x, owner.y, owner.radius * 0.75, owner.x, owner.y, radius);
+        gradient.addColorStop(0, colorInner);
+        gradient.addColorStop(0.62, colorOuter);
+        gradient.addColorStop(1, 'rgba(0,0,0,0)');
+        context.save();
+        context.globalAlpha = alpha;
+        context.fillStyle = gradient;
+        context.beginPath();
+        context.moveTo(owner.x, owner.y);
+        context.arc(owner.x, owner.y, radius, start, end);
+        context.closePath();
+        context.fill();
+        context.restore();
+      }
+
+      function drawUnder(owner, context) {
+        if (!owner || owner.hp <= 0 || owner.isDead) return;
+        const state = stateOf(owner);
+        if (state.auraCooldown > 0) return;
+        const radius = owner.radius * 2 * config().auraRadiusDiameters;
+        const pulse = 0.88 + Math.sin(globalTick * 0.12) * 0.08;
+        const fireStart = state.fireOnLeft ? Math.PI / 2 : -Math.PI / 2;
+        const fireEnd = state.fireOnLeft ? Math.PI * 3 / 2 : Math.PI / 2;
+        const soulStart = state.fireOnLeft ? -Math.PI / 2 : Math.PI / 2;
+        const soulEnd = state.fireOnLeft ? Math.PI / 2 : Math.PI * 3 / 2;
+
+        context.save();
+        context.globalCompositeOperation = 'lighter';
+        drawSector(context, owner, radius, fireStart, fireEnd, 'rgba(255,82,35,.19)', 'rgba(190,35,22,.13)', 0.72 * pulse);
+        drawSector(context, owner, radius, soulStart, soulEnd, 'rgba(220,228,238,.17)', 'rgba(126,143,162,.11)', 0.72 * pulse);
+        context.lineWidth = 1.5;
+        context.setLineDash([5, 7]);
+        context.lineDashOffset = -globalTick * 0.32;
+        context.strokeStyle = 'rgba(255,135,85,.72)';
+        context.beginPath(); context.arc(owner.x, owner.y, radius * .96, fireStart, fireEnd); context.stroke();
+        context.strokeStyle = 'rgba(210,220,232,.72)';
+        context.beginPath(); context.arc(owner.x, owner.y, radius * .96, soulStart, soulEnd); context.stroke();
+        context.setLineDash([]);
+        // Đường chia đứng cố định theo trục Y của thế giới, tuyệt đối không xoay theo Ball.
+        context.strokeStyle = 'rgba(224,218,205,.55)';
+        context.lineWidth = 1.1;
+        context.beginPath(); context.moveTo(owner.x, owner.y - radius); context.lineTo(owner.x, owner.y + radius); context.stroke();
+        context.restore();
+      }
+
+      function drawOverlay(owner, context) {
+        if (!owner || owner.hp <= 0 || owner.isDead) return;
+        const state = stateOf(owner);
+        const cfg = config();
+        // Viền bạc xám và ánh vàng nhạt rất nhẹ quanh thân đỏ thẫm.
+        context.save();
+        context.globalCompositeOperation = 'lighter';
+        context.strokeStyle = 'rgba(205,207,211,.72)';
+        context.shadowColor = '#c7c9ce';
+        context.shadowBlur = 7;
+        context.lineWidth = 1.5;
+        context.beginPath(); context.arc(owner.x, owner.y, owner.radius + 2.2, 0, Math.PI * 2); context.stroke();
+        context.strokeStyle = 'rgba(232,211,151,.42)';
+        context.shadowColor = '#e5d4a1';
+        context.shadowBlur = 10;
+        context.lineWidth = 1;
+        context.beginPath(); context.arc(owner.x, owner.y, owner.radius + 5, -0.35, 1.15); context.stroke();
+
+        const slash = state.slash;
+        if (slash && slash.remaining > 0) {
+          const progress = Math.max(0, slash.remaining / Math.max(.001, slash.duration));
+          const spread = cfg.slashAngleDegrees * Math.PI / 180;
+          const radius = owner.radius * 2 * cfg.slashRadiusDiameters;
+          const start = slash.angle - spread / 2;
+          const end = slash.angle + spread / 2;
+          context.save();
+          context.globalAlpha = Math.min(1, progress * 1.25);
+          context.globalCompositeOperation = 'lighter';
+          const cone = context.createRadialGradient(owner.x, owner.y, owner.radius, owner.x, owner.y, radius);
+          if (slash.zone === 'fire') {
+            cone.addColorStop(0, 'rgba(255,75,30,.30)');
+            cone.addColorStop(.58, 'rgba(255,113,35,.18)');
+            cone.addColorStop(1, 'rgba(255,164,54,0)');
+            context.fillStyle = cone;
+            context.beginPath(); context.moveTo(owner.x, owner.y); context.arc(owner.x, owner.y, radius, start, end); context.closePath(); context.fill();
+            // Vệt lửa đỏ-cam-vàng: ít lớp, cạnh sắc và kết thúc dứt khoát.
+            for (let layer = 0; layer < 3; layer++) {
+              const rr = radius * (0.76 + layer * 0.085);
+              context.beginPath(); context.arc(owner.x, owner.y, rr, start + layer * .012, end - layer * .012);
+              context.strokeStyle = ['#ff4b28', '#ff8a36', '#ffe29a'][layer];
+              context.lineWidth = [5, 2.4, 1][layer];
+              context.shadowColor = layer === 2 ? '#fff0bf' : '#ff5b2c';
+              context.shadowBlur = [14, 9, 4][layer];
+              context.stroke();
+            }
+          } else {
+            cone.addColorStop(0, 'rgba(230,238,248,.25)');
+            cone.addColorStop(.62, 'rgba(190,205,222,.16)');
+            cone.addColorStop(1, 'rgba(220,232,245,0)');
+            context.fillStyle = cone;
+            context.beginPath(); context.moveTo(owner.x, owner.y); context.arc(owner.x, owner.y, radius, start, end); context.closePath(); context.fill();
+            // Hồn kiếm bạc trắng: các cung mảnh, mượt và sáng nhanh như lướt qua.
+            for (let layer = 0; layer < 3; layer++) {
+              const rr = radius * (0.80 + layer * 0.065);
+              context.beginPath(); context.arc(owner.x, owner.y, rr, start + layer * .018, end - layer * .018);
+              context.strokeStyle = ['rgba(125,145,166,.9)', '#d9e1ec', '#ffffff'][layer];
+              context.lineWidth = [4.2, 2, .9][layer];
+              context.shadowColor = '#dce7f5';
+              context.shadowBlur = [16, 11, 6][layer];
+              context.stroke();
+            }
+          }
+          context.restore();
+        }
+        context.restore();
+      }
+
+      function hasDebuffs(target) {
+        const store = target?.oniTenguDebuffs;
+        return !!(store && ((store.flame?.length || 0) + (store.soul?.length || 0) > 0));
+      }
+
+      function cleanse(target) {
+        if (!hasDebuffs(target)) return 0;
+        target.oniTenguDebuffs.flame = [];
+        target.oniTenguDebuffs.soul = [];
+        BALL_MODULE_API.floatingText(target.x, target.y - target.radius - 14, '✧ THANH TẨY ONI', '#e8e8e8');
+        BALL_MODULE_API.updateHUD();
+        return 1;
+      }
+
+      return Object.freeze({
+        init(owner) { stateOf(owner); },
+        updateFrame,
+        drawUnder,
+        drawOverlay,
+        hasDebuffs,
+        cleanse,
+        getState: stateOf
+      });
+    })();
+
+    registerBallModule('oniTengu', OniTenguModule);
+
+    // ================================================================
+    // NGĂN 10.2 — LỚP BALL CỐT LÕI (TƯƠNG THÍCH CÁC BALL ĐỜI CŨ)
+    // Các Ball cũ vẫn dùng các hàm/switch hiện hữu; Ball mới nên dùng module độc lập.
+    // ================================================================
     class Ball {
       constructor(id, typeKey, startX, startY, side) {
         const cfg = BALL_TYPES[typeKey];
@@ -3169,6 +3800,8 @@
             this._shieldValue=next;
           }});
         }
+        // Khởi tạo module riêng của Ball sau khi dữ liệu nền và HP accessor đã sẵn sàng.
+        initializeBallModules(this);
       }
 
       isHadesUntargetable() { return this.typeKey==='pyke' && this.pykeInDeepSea && activeEnvironment.type!=='cosmos'; }
@@ -3260,7 +3893,7 @@
         if(this.pistoleerSlowTimer>0){this.pistoleerSlowTimer=Math.max(0,this.pistoleerSlowTimer-FIXED_STEP_SECONDS);if(this.pistoleerSlowTimer<=0){this.pistoleerSlowStacks=0;this.pistoleerSlowFactor=1;}}
         if(this.typeKey==='cosmos'){this.stunTimer=0;this.drownedTimer=0;this.slowTimer=0;this.slowFactor=1;}
         if(this.cosmosOverloaded){if(this.typeKey==='warden'&&this.wardenDash)this.finishWardenHook(true);return;}
-        if(this.cosmosSilenceTimer>0){this.burnStacks=0;this.burnTimer=0;this.burnTickTimer=0;this.slowTimer=0;this.slowFactor=1;this.stunTimer=0;this.drownedTimer=0;this.aegisFearedTimer=0;this.viperPoisonStacks=0;this.viperPoisonTimer=0;this.viperPoisonTickTimer=0;this.oceanicMarks=0;this.blessingMarks=0;this.soundHasteStacks=0;this.soundHasteTimer=0;this.roninStacks=0;
+        if(this.cosmosSilenceTimer>0){clearBallModuleStatuses(this);this.burnStacks=0;this.burnTimer=0;this.burnTickTimer=0;this.slowTimer=0;this.slowFactor=1;this.stunTimer=0;this.drownedTimer=0;this.aegisFearedTimer=0;this.viperPoisonStacks=0;this.viperPoisonTimer=0;this.viperPoisonTickTimer=0;this.oceanicMarks=0;this.blessingMarks=0;this.soundHasteStacks=0;this.soundHasteTimer=0;this.roninStacks=0;
           if(this.seraphForcedTimer>0){
             const forcedMag=Math.hypot(this.seraphForcedVx||0,this.seraphForcedVy||0)||1;
             const forcedSpeed=this.baseSpeed*SKILL_CONFIG.seraphvessel.forcedSpeedMult;
@@ -3285,7 +3918,7 @@
         if (this.typeKey === 'aegis' && this.updateAegis(enemy)) return;
         if (this.typeKey === 'pyke') {
           this.updatePyke(enemy);
-          if(this.isHadesUntargetable()){this.slowTimer=0;this.slowFactor=1;this.stunTimer=0;this.drownedTimer=0;this.burnStacks=0;this.burnTimer=0;this.burnTickTimer=0;this.viperPoisonStacks=0;this.viperPoisonTimer=0;this.viperPoisonTickTimer=0;}
+          if(this.isHadesUntargetable()){clearBallModuleStatuses(this);this.slowTimer=0;this.slowFactor=1;this.stunTimer=0;this.drownedTimer=0;this.burnStacks=0;this.burnTimer=0;this.burnTickTimer=0;this.viperPoisonStacks=0;this.viperPoisonTimer=0;this.viperPoisonTickTimer=0;}
         }
         const aegisFeared = this.aegisFearedTimer > 0;
         if (aegisFeared) {
@@ -4289,7 +4922,7 @@
         if (this.dragonCleanseTimer >= cfg.cleanseInterval) {
           this.dragonCleanseTimer -= cfg.cleanseInterval;
           // Long Khi: cleanse every hostile status/mark, then grant an unremovable seal and brief immunity.
-          this.burnStacks = 0; this.burnTimer = 0; this.slowTimer = 0; this.slowFactor = 1; this.frostbiteStacks=[]; removeOneBloomStack(this);
+          this.burnStacks = 0; this.burnTimer = 0; this.slowTimer = 0; this.slowFactor = 1; this.frostbiteStacks=[]; clearBallModuleStatuses(this); removeOneBloomStack(this);
           this.stunTimer = 0; this.drownedTimer = 0; this.oceanicMarks = 0; this.blessingMarks = 0;
           this.grantDragonSeal();
           this.dragonInvulnerableTimer = cfg.invulnerableDuration;
@@ -5324,6 +5957,9 @@
       }
     }
 
+    // ================================================================
+    // NGĂN 11 — HÀO QUANG ĐỘI VÀ CÁC LỚP VẼ TRÊN SÂN
+    // ================================================================
     function drawTeamAura(ball){
       if(!ball || ball.hp<=0 || ball.isDead || ball.isHadesUntargetable() || gameMode!=='2v2')return;
       const c=ball.team===1?'#4ade80':'#fb7185';
@@ -5361,6 +5997,10 @@
       return false;
     }
 
+    // ================================================================
+    // NGĂN 11.1 — VA CHẠM VÀ PHẢN LỰC GIỮA HAI BALL
+    // Chỉ xử lý tiếp xúc vật lý; nội tại riêng chạy qua module hoặc hook riêng.
+    // ================================================================
     function checkAllCollisions(b1, b2) {
       if (b1.isHadesUntargetable() || b2.isHadesUntargetable()) {
         if (b1.typeKey === 'viper') b1.viperCollisionWasTouching = false;
@@ -5499,6 +6139,7 @@
     }
 
     // Cập nhật và vẽ 3 lá bài Gamber. Mỗi lá tự chọn hiệu ứng khi trúng mục tiêu.
+    // NGĂN 16.5 — GAMBER: XÚC XẮC VÀ BÀI PHÉP
     function updateAndDrawGamberEntities() {
       const cfg = SKILL_CONFIG.gamber;
       for (let i = gamberCards.length - 1; i >= 0; i--) {
@@ -5568,6 +6209,7 @@
     }
 
     // Moonshot: vòng tầm đánh mảnh như sương trăng và bốn kiểu đạn bạc riêng biệt.
+    // NGĂN 16.6 — MOONSHOT: BỐN VŨ KHÍ BẠC
     function updateAndDrawMoonshotEntities() {
       const cfg = SKILL_CONFIG.moonshot;
       for (const owner of getAllBalls()) {
@@ -5956,9 +6598,9 @@
     }
     function ravenCleanseRandom(target){
       const choices=[];
-      if(target.burnTimer>0)choices.push('burn');if(target.frostbiteStacks?.length)choices.push('frostbite');if(target.slowTimer>0)choices.push('slow');if(target.stunTimer>0)choices.push('stun');if((target.viperPoisonStacks||0)>0)choices.push('poison');if(target.seraphBleedTimer>0)choices.push('seraphBleed');if(target.pistoleerBleedTimer>0)choices.push('pistoleerBleed');if(target.seraphFearTimer>0)choices.push('fear');if(target.aegisHealBlockTimer>0)choices.push('healBlock');if(target.drownedTimer>0)choices.push('drowned');if(target.cosmosSilenceTimer>0)choices.push('silence');if(target.ravenWoundStacks?.length)choices.push('ravenWound');
+      if(target.burnTimer>0)choices.push('burn');if(target.frostbiteStacks?.length)choices.push('frostbite');if(target.slowTimer>0)choices.push('slow');if(target.stunTimer>0)choices.push('stun');if((target.viperPoisonStacks||0)>0)choices.push('poison');if(target.seraphBleedTimer>0)choices.push('seraphBleed');if(target.pistoleerBleedTimer>0)choices.push('pistoleerBleed');if(target.seraphFearTimer>0)choices.push('fear');if(target.aegisHealBlockTimer>0)choices.push('healBlock');if(target.drownedTimer>0)choices.push('drowned');if(target.cosmosSilenceTimer>0)choices.push('silence');if(target.ravenWoundStacks?.length)choices.push('ravenWound');if(hasBallModuleStatuses(target))choices.push('oniTengu');
       if(!choices.length)return;const status=choices[Math.floor(Math.random()*choices.length)];
-      if(status==='burn'){target.burnStacks=0;target.burnTimer=0;target.burnTickTimer=0;}else if(status==='frostbite')target.frostbiteStacks=[];else if(status==='slow'){target.slowTimer=0;target.slowFactor=1;}else if(status==='stun')target.stunTimer=0;else if(status==='poison'){target.viperPoisonStacks=0;target.viperPoisonTimer=0;target.viperPoisonTickTimer=0;}else if(status==='seraphBleed'){target.seraphBleedTimer=0;target.seraphBleedTick=0;}else if(status==='pistoleerBleed'){target.pistoleerBleedTimer=0;target.pistoleerBleedStacks=0;}else if(status==='fear')target.seraphFearTimer=0;else if(status==='healBlock')target.aegisHealBlockTimer=0;else if(status==='drowned')target.drownedTimer=0;else if(status==='silence')target.cosmosSilenceTimer=0;else if(status==='ravenWound')target.ravenWoundStacks=[];
+      if(status==='burn'){target.burnStacks=0;target.burnTimer=0;target.burnTickTimer=0;}else if(status==='frostbite')target.frostbiteStacks=[];else if(status==='slow'){target.slowTimer=0;target.slowFactor=1;}else if(status==='stun')target.stunTimer=0;else if(status==='poison'){target.viperPoisonStacks=0;target.viperPoisonTimer=0;target.viperPoisonTickTimer=0;}else if(status==='seraphBleed'){target.seraphBleedTimer=0;target.seraphBleedTick=0;}else if(status==='pistoleerBleed'){target.pistoleerBleedTimer=0;target.pistoleerBleedStacks=0;}else if(status==='fear')target.seraphFearTimer=0;else if(status==='healBlock')target.aegisHealBlockTimer=0;else if(status==='drowned')target.drownedTimer=0;else if(status==='silence')target.cosmosSilenceTimer=0;else if(status==='ravenWound')target.ravenWoundStacks=[];else if(status==='oniTengu')clearBallModuleStatuses(target);
       createParticles(target.x,target.y,'#d1d5db',12,.9);createFloatingText(target.x,target.y-target.radius-18,'🪶 MỘ ẢNH · THANH TẨY','#e5e7eb');
     }
 
@@ -6003,6 +6645,7 @@
       ctx.beginPath();ctx.arc(0,0,radius*.68,0,Math.PI*2);ctx.strokeStyle='rgba(194,211,226,.75)';ctx.lineWidth=1.4;ctx.stroke();
       ctx.restore();
     }
+    // NGĂN 16.9 — MARIONETTE: LIÊN KẾT CON RỐI VÀ BÁNH RĂNG
     function updateAndDrawMarionetteMechanics(){
       const cfg=SKILL_CONFIG.marionette,dt=FIXED_STEP_SECONDS;
       const owners=getAllBalls().filter(b=>b?.typeKey==='marionette');
@@ -6087,6 +6730,7 @@
       }
     }
 
+    // NGĂN 16.8 — RAVEN: NẤM MỒ, DAO BẠC VÀ VẾT SÂU
     function updateAndDrawRavenMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.raven;
       // Draw permanent graves, check enemy suppression and Raven resurrection.
@@ -6111,6 +6755,7 @@
       }
       for(const b of getAllBalls()){if(b.ravenWoundStacks?.length){for(const st of b.ravenWoundStacks)st.timer-=dt;b.ravenWoundStacks=b.ravenWoundStacks.filter(st=>st.timer>0);}}
     }
+    // NGĂN 16.10 — SNOWY: CẦU TUYẾT VÀ FROSTBITE
     function updateAndDrawSnowyMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.snowy;
 
@@ -6218,6 +6863,7 @@
       if(!owner||owner.hp<=0||owner.isDead||!target||target.hp<=0||target.isDead)return;
       plagueProjectiles.push({owner,target,x:owner.x,y:owner.y,vx:0,vy:0,life:5,allowPlague,canTriggerExpiry,trail:[]});
     }
+    // NGĂN 16.7 — PLAGUE DOCTOR: ĐẠN DỊCH BỆNH VÀ STACK PLAGUE
     function updateAndDrawPlagueMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.plague;
       for(const owner of getAllBalls()){
@@ -6243,6 +6889,10 @@
     }
 
 
+    // ================================================================
+    // NGĂN 12 — CÁC THỰC THỂ / ĐẠN / VÙNG TỒN TẠI TRÊN SÂN
+    // Mỗi hệ thực thể có hàm cập nhật riêng, không nhét vào Ball khác.
+    // ================================================================
     function updateAndDrawEntities() {
       const now = simulationTimeMs;
 
@@ -7155,6 +7805,7 @@
       updateHUD();
     }
 
+    // NGĂN 16.11 — VIPER: ĐỘC CHƯỚNG VÀ NANG ĐỘC
     function updateAndDrawViperEntities() {
       const dt = FIXED_STEP_SECONDS;
       for (let i = viperStrikes.length - 1; i >= 0; i--) {
@@ -7192,6 +7843,7 @@
       }
     }
 
+    // NGĂN 16.12 — DRAGON: LINH LONG VÀ THỨC TỈNH
     function updateAndDrawDragonEntities() {
       const dt = FIXED_STEP_SECONDS;
       const balls = getAllBalls();
@@ -7531,6 +8183,9 @@
       }
     }
 
+    // ================================================================
+    // NGĂN 13 — HUD, HỒ SƠ VÀ THƯ VIỆN BALL
+    // ================================================================
     function updateHUDForPlayer(ball, prefix) {
       if (!ball) {
         const name=document.getElementById(`${prefix}-name`);
@@ -7583,6 +8238,9 @@
       if(ball.drownedTimer>0)badges.innerHTML+=`<span class="bg-sky-950 text-cyan-200 border border-sky-400 px-1 rounded">🌊 Đuối Nước ${ball.drownedTimer.toFixed(1)}s</span>`;
       if(ball.seraphBleedTimer>0)badges.innerHTML+=`<span class="bg-rose-950 text-rose-200 border border-rose-400 px-1 rounded">🩸 Seraph Bleed ${ball.seraphBleedTimer.toFixed(1)}s</span>`;
       if(ball.plagueStacks?.length)badges.innerHTML+=`<span class="bg-green-950 text-green-200 border border-green-400 px-1 rounded">☣️ Plague ${ball.plagueStacks.length}</span>`;
+      if(ball.oniTenguDebuffs?.flame?.length)badges.innerHTML+=`<span class="bg-red-950 text-orange-200 border border-red-400 px-1 rounded">🔥 Viêm Hỏa ×${ball.oniTenguDebuffs.flame.length}</span>`;
+      if(ball.oniTenguDebuffs?.soul?.length)badges.innerHTML+=`<span class="bg-slate-900 text-slate-100 border border-slate-300 px-1 rounded">☾ Vô Hồn ×${ball.oniTenguDebuffs.soul.length}</span>`;
+      if(ball.typeKey==='oniTengu'){const karma=getBallModuleState(ball,'oniTengu');if(karma){if(karma.viemNghiep>0)badges.innerHTML+=`<span class="bg-orange-950 text-orange-200 border border-orange-400 px-1 rounded">🔥 Viêm Nghiệp ×${karma.viemNghiep}</span>`;if(karma.oanNghiep>0)badges.innerHTML+=`<span class="bg-slate-900 text-slate-100 border border-slate-300 px-1 rounded">☾ Oan Nghiệp ×${karma.oanNghiep}</span>`;if(karma.auraCooldown>0)badges.innerHTML+=`<span class="bg-rose-950 text-rose-200 border border-rose-400 px-1 rounded">Sát Khí hồi ${karma.auraCooldown.toFixed(1)}s</span>`;}}
       if(ball.qiBurnTimer>0)badges.innerHTML+=`<span class="bg-orange-950 text-orange-200 border border-orange-400 px-1 rounded">🔥 Qi Burn ${ball.qiBurnTimer.toFixed(1)}s</span>`;
       if(ball.seraphFearTimer>0)badges.innerHTML+=`<span class="bg-stone-900 text-stone-200 border border-stone-400 px-1 rounded">☾ Sợ Hãi ${ball.seraphFearTimer.toFixed(1)}s</span>`;
       if (ball.slowTimer > 0) badges.innerHTML += `<span class="bg-blue-950 text-blue-300 border border-blue-500/40 px-1 rounded">❄️ Chậm</span>`;
@@ -7728,7 +8386,8 @@
       hakumen:'HP 100, sát thương va chạm 2, tốc độ 1,2×. Mỗi giây nhận 1 Nguyệt Thuẫn; mỗi 3 giây có thể hiến 3 HP (không thể tự hiến nếu HP còn 20 trở xuống) để nhận 3 Nguyệt Thuẫn. Hồi HP và khiên vĩnh viễn nhận được chuyển thành Nguyệt Thuẫn sau 0,25 giây; Nguyệt Thuẫn vĩnh viễn tối đa 500 và hấp thụ trước khiên thường. Khi có Nguyệt Thuẫn, Hakumen miễn khống chế và bất động. Mỗi 4,75 giây tiêu hao 50% Nguyệt Thuẫn để giáng Nguyệt Quang trong bán kính 5 đường kính Ball, gây 5 + 150% lượng khiên tiêu hao; hồi 5 Nguyệt Thuẫn cộng sát thương thực tế gây ra. Kẻ địch trúng chiêu nhận Trăng Non 5,5 giây; 75% HP hồi phục của chúng được chia thành Nguyệt Thuẫn cho Hakumen sau 0,25 giây.',
       leviathan:'HP 110, tốc độ 0,8×, sát thương va chạm 6. Mỗi lần thực sự nhận sát thương (kể cả sát thương làm tiêu hao khiên và từng tick sát thương theo thời gian), nhận Lạnh Giá 4,5 giây. Lạnh Giá chặn hoàn toàn một lần sát thương kế tiếp rồi biến mất; sát thương bị chặn không được tính là đã nhận sát thương. Khi Lạnh Giá chặn đòn, nhận 1 Phẫn Nộ. Mỗi 4 giây, nếu có Phẫn Nộ, tiêu hao 1 tầng để tung Sóng Cá Mập; lần đầu có Phẫn Nộ sẽ tung ngay. Kỹ năng cướp 50% tốc độ hiện tại của mọi địch trong 1 giây, cộng lượng tốc độ cướp được cho Leviathan nhưng giới hạn tối đa +30% tốc độ nền. Sóng Cá Mập rộng 2,5 đường kính Ball, lao theo đường thẳng tới tường với tốc độ 2× Leviathan, xuyên nhiều mục tiêu. Gây 10 sát thương cộng chênh lệch HP: 100% nếu Leviathan nhiều HP hơn, 50% nếu ít HP hơn (sát thương thêm tối thiểu 1). Mỗi mục tiêu trúng đòn hồi Leviathan 3 HP. Mục tiêu trong phạm vi 4 đường kính Ball khi trúng sóng bị lệch vector vận tốc theo hướng sóng.' ,
       nogitsune:'HP 99, sát thương va chạm 9, tốc độ 0,99×. Chỉ lần đầu mỗi mục tiêu xuống dưới 50% HP, Nogitsune nhận 1 tầng Mị Hoặc theo tên Ball và đặt Lá Chắn Linh Hồn vĩnh viễn bằng HP hiện tại của mục tiêu; hồi lên trên 50% rồi tụt xuống lần nữa không nhận thêm Mị Hoặc từ ngưỡng HP. Lá Chắn Linh Hồn chỉ chặn sát thương từ chính Nogitsune; sát thương của Nogitsune ưu tiên phá lớp chắn này. Khi lớp chắn vỡ, nhận thêm 1 tầng Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tiêu hao chúng để tung Sát Khí: kết liễu chắc chắn mục tiêu, bỏ qua bất tử/miễn sát thương nhưng vẫn cho phép nội tại hồi sinh; sóng Sát Khí gây 5 sát thương lên các địch khác trúng phải. Mỗi 2,5 giây triệu hồi 3 Ngọn Lửa Hồ Ly, quay quanh Nogitsune 1 giây rồi bay tới mục tiêu có Lá Chắn Linh Hồn thấp nhất (nếu chưa có thì chọn địch ít HP nhất), tốc độ 1,5×, mỗi ngọn gây 2 sát thương và hồi Nogitsune 2 HP khi trúng. Mỗi 1 sát thương Nogitsune gây ra (kể cả sát thương bị mọi loại lá chắn hấp thụ) giảm chu kỳ kế tiếp 0,02 giây, tối thiểu 0,35 giây.',
-      marionette:'HP 110, sát thương va chạm 5, tốc độ 1,00×. Liên kết một đồng minh thành Con Rối Vô Tri: khi Marionette còn sống, đồng minh có HP tối thiểu 10, không thể chết, miễn nhiễm khống chế/bất động/làm chậm và giảm 15% sát thương nhận vào. Mỗi 3 giây cấp 6 khiên. Vùng Quan Sát bán kính 6 đường kính Ball phát hiện đòn đánh nhắm vào Con Rối và kéo Con Rối về Marionette với tốc độ 2,35×; vùng đóng lại 6 giây. Mỗi 2 giây bánh răng quanh cả hai gây 5 sát thương trong bán kính 3,25 đường kính Ball và tăng 30% tốc độ trong 1 giây.',
+      oniTengu:'Nội tại Sát Khí: quanh thân có vùng bán kính 3,5 đường kính Ball, chia làm hai nửa trái/phải cố định theo trục dọc; vị trí Vùng Lửa được chọn ngẫu nhiên khi vào trận. Địch bước vào Vùng Lửa bị chém 3 sát thương, nhận 1 tầng Viêm Hỏa (mỗi tầng tồn tại riêng 6 giây, mỗi 0,4 giây gây 1% HP hiện tại); Oni nhận 1 Viêm Nghiệp vĩnh viễn. Địch bước vào Vùng Hồn bị chém 3 sát thương, nhận 1 tầng Vô Hồn (mỗi tầng tồn tại riêng 6 giây, mỗi 0,4 giây gây 1% HP đã mất); Oni nhận 1 Oan Nghiệp vĩnh viễn, tăng 2 HP tối đa và hồi 2 HP. Khi một vùng kích hoạt, Sát Khí biến mất 4 giây và Oni hồi 2 HP. Có đồng thời ít nhất 1 Viêm Nghiệp và 1 Oan Nghiệp thì tiêu hao mỗi loại 1 tầng, lập tức hồi Sát Khí, có 40% tái áp dụng ngẫu nhiên một loại Nghiệp, làm chậm toàn bộ địch 30% trong 1,25 giây và hướng Oni về phía mục tiêu; nhát chém kế tiếp áp dụng thêm hiệu ứng còn lại để mục tiêu nhận cả Viêm Hỏa lẫn Vô Hồn. Viêm Hỏa/Vô Hồn có thể bị thanh tẩy; hai loại Nghiệp trên Oni không thể bị địch xóa.',
+            marionette:'HP 110, sát thương va chạm 5, tốc độ 1,00×. Liên kết một đồng minh thành Con Rối Vô Tri: khi Marionette còn sống, đồng minh có HP tối thiểu 10, không thể chết, miễn nhiễm khống chế/bất động/làm chậm và giảm 15% sát thương nhận vào. Mỗi 3 giây cấp 6 khiên. Vùng Quan Sát bán kính 6 đường kính Ball phát hiện đòn đánh nhắm vào Con Rối và kéo Con Rối về Marionette với tốc độ 2,35×; vùng đóng lại 6 giây. Mỗi 2 giây bánh răng quanh cả hai gây 5 sát thương trong bán kính 3,25 đường kính Ball và tăng 30% tốc độ trong 1 giây.',
       pyke:'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
       ,marionette:'HP 110, sát thương va chạm 5, tốc độ 1,00×. Liên kết một đồng minh thành Con Rối Vô Tri: khi Marionette còn sống, đồng minh có HP tối thiểu 10, không thể chết, miễn nhiễm khống chế/bất động/làm chậm và giảm 15% sát thương nhận vào. Mỗi 3 giây cấp 6 khiên. Vùng Quan Sát bán kính 6 đường kính Ball phát hiện đòn đánh nhắm vào Con Rối và kéo Con Rối về Marionette với tốc độ 2,35×; vùng đóng lại 6 giây. Mỗi 2 giây bánh răng quanh cả hai gây 5 sát thương trong bán kính 3,25 đường kính Ball và tăng 30% tốc độ trong 1 giây.'
     };
@@ -7747,6 +8406,9 @@
     function openBallLibrary() { libraryModal.classList.remove('hidden'); libraryModal.classList.add('flex'); renderBallLibrary(); }
     function closeBallLibrary() { libraryModal.classList.add('hidden'); libraryModal.classList.remove('flex'); }
 
+    // ================================================================
+    // NGĂN 14 — ÂM THANH, DRAFT VÀ ĐIỀU KHIỂN TRẬN ĐẤU
+    // ================================================================
     function drawIdleFrame(){
       ctx.fillStyle='#030712';ctx.fillRect(0,0,canvas.width,canvas.height);
       const g=ctx.createRadialGradient(canvas.width/2,canvas.height/2,20,canvas.width/2,canvas.height/2,canvas.width*.72);g.addColorStop(0,'rgba(30,41,59,.42)');g.addColorStop(1,'rgba(2,6,23,0)');ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -8062,6 +8724,7 @@
       ctx.restore();
     }
 
+    // NGĂN 16.13 — NOGITSUNE: MỊ HOẶC VÀ HỒ LY
     function updateAndDrawNogitsuneMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.nogitsune;
       updateNogitsuneThresholds();
@@ -8117,6 +8780,7 @@
       if(gained>0){createParticles(owner.x,owner.y,'#c9efff',7,.8);createFloatingText(owner.x,owner.y-owner.radius-17,`+${gained.toFixed(1)} NGUYỆT THUẪN`,'#c9efff');}
       return gained;
     }
+    // NGĂN 16.14 — HAKUMEN: NGUYỆT THUẪN VÀ NGUYỆT QUANG
     function updateHakumenMechanics(){
       const dt=FIXED_STEP_SECONDS,cfg=SKILL_CONFIG.hakumen;
       for(const ball of getAllBalls()){
@@ -8178,6 +8842,9 @@
       }
     }
 
+    // ================================================================
+    // NGĂN 15 — VÒNG MÔ PHỎNG VÀ ĐIỀU PHỐI CÁC MODULE
+    // ================================================================
     // Một bước mô phỏng: giữ nguyên thứ tự cập nhật kỹ năng, vật lý và VFX.
     // Tối ưu ở đây chỉ thay nền lưới tĩnh bằng ảnh cache, không bỏ qua hiệu ứng.
     function gameStep() {
@@ -8280,6 +8947,8 @@
       if (!gameOver && !gameEnding && p1 && p2) {
         const live=getAllBalls().filter(b=>b.hp>0&&!b.isDead);
         live.forEach(ball=>ball.update(getSkillTarget(ball)));
+        // Hook độc lập: trạng thái và nội tại của module chạy sau khi các Ball đã cập nhật vị trí.
+        updateBallModules(getAllBalls(), FIXED_STEP_SECONDS);
         updateCerberusPhysics();
         for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)checkAllCollisions(live[i],live[j]);
         updateAndDrawLeviathanWaves();
@@ -8306,7 +8975,7 @@
       updateAndDrawNogitsuneMechanics();
       updateHakumenMechanics();
 
-      getAllBalls().forEach(ball=>{drawTeamAura(ball);ball.draw();});
+      getAllBalls().forEach(ball=>{drawTeamAura(ball);drawBallModuleUnderlay(ball,ctx);ball.draw();drawBallModuleOverlay(ball,ctx);});
       drawWarriorVesselForeground();
       updateAndDrawRoninHadesEntities();
       // Gravestone trong Last Funeral bị khóa hồi phục: mọi đường hồi HP trực tiếp đều bị chặn ở cuối bước mô phỏng.
