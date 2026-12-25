@@ -1068,6 +1068,102 @@ Game.register({
         phoenixDebt: { group:'magic', index:4, name:'Phoenix Debt', desc:'Lần đầu đáng lẽ bị hạ gục, hồi sinh với HP bằng 20% tổng sát thương đã gây lên địch, bao gồm sát thương bị lá chắn hấp thụ.' }
       }
     }, false);
+    // THAM SỐ VẬN HÀNH RUNE — mọi giá trị gameplay của Rune tập trung tại đây.
+    // Chỉnh từng dòng riêng lẻ; các module runtime đọc trực tiếp cấu hình này.
+    Game.defineValue("RUNE_MECHANICS", {
+      celestialBurst: {
+        openingHpCost: 10, // HP tiêu hao khi bắt đầu trận.
+        damageMultiplier: 1.10, // Hệ số sát thương toàn trận.
+        firstHitBonus: 15 // Sát thương cộng thêm ở đòn đầu tiên.
+      },
+      openingSacrifice: {
+        openingHpCost: 20, // HP tiêu hao khi bắt đầu trận.
+        invulnerabilityDuration: 6.5 // Thời gian bất tử đầu trận, tính bằng giây.
+      },
+      openingSpeed: {
+        bonus: 0.85, // Tỷ lệ tốc độ cộng thêm ban đầu.
+        duration: 5 // Thời gian giảm tốc độ cộng thêm, tính bằng giây.
+      },
+      lifesteal: {
+        healFraction: 0.20, // Tỷ lệ hồi máu theo HP thực tế mục tiêu mất.
+        overflowShieldMultiplier: 1.5 // Hệ số chuyển phần hồi dư thành khiên.
+      },
+      erosion: {
+        maxStacksPerTarget: 40, // Số tầng giảm HP tối đa trên mỗi mục tiêu.
+        maxHpLossPerStack: 1 // HP tối đa bị giảm ở mỗi tầng.
+      },
+      growth: {
+        interval: 3, // Chu kỳ tích lũy Growth, tính bằng giây.
+        speedBonus: 0.30, // Tỷ lệ tốc độ cộng thêm khi kích hoạt.
+        speedDuration: 1, // Thời gian duy trì tốc độ cộng thêm.
+        maxHpGain: 2, // HP tối đa tăng vĩnh viễn mỗi lần.
+        heal: 2 // Lượng HP hồi mỗi lần.
+      },
+      everlasting: {
+        healingBonusPerSecond: 0.02 // Tỷ lệ tăng hiệu quả hồi máu theo mỗi giây trận đấu.
+      },
+      aura: {
+        radiusDiameters: 4, // Bán kính hào quang theo đường kính Ball.
+        healInterval: 1, // Chu kỳ hồi máu, tính bằng giây.
+        healPerTick: 1, // HP hồi cho mỗi đồng minh mỗi nhịp.
+        blockCooldown: 5, // Hồi chiêu chặn đòn, tính bằng giây.
+        shield: 20, // Lượng khiên nhận khi chặn đòn.
+        shieldDuration: 1 // Thời gian tồn tại của khiên chặn đòn.
+      },
+      unyielding: {
+        sharedDamageFraction: 0.50 // Tỷ lệ sát thương chuyển sang đồng minh.
+      },
+      teamBuff: {
+        damageBonus: 0.15, // Tỷ lệ sát thương đồng minh được tăng.
+        incomingDamageMultiplier: 0.85, // Hệ số sát thương nhận vào của đồng minh.
+        deathDamageBonus: 1.30, // Hệ số sát thương sau khi chủ Rune bị hạ.
+        deathDamageDuration: 4, // Thời gian tăng sát thương sau khi chủ Rune bị hạ.
+        deathInvulnerabilityDuration: 3, // Thời gian miễn sát thương sau khi chủ Rune bị hạ.
+        revivalHp: 15, // HP của đồng minh được hồi sinh.
+        revivalInvulnerabilityDuration: 2 // Thời gian bất tử sau khi hồi sinh.
+      },
+      deathPrevention: {
+        cooldown: 6 // Hồi chiêu giữ lại 1 HP, tính bằng giây.
+      },
+      ccResistance: {
+        damageMultiplierWhileControlled: 0, // Hệ số sát thương nhận khi đang bị khống chế cứng.
+        controlDurationMultiplier: 1.5, // Hệ số kéo dài thời gian khống chế.
+        movementThreshold: 0.05 // Ngưỡng tốc độ để xác định trạng thái không thể di chuyển.
+      },
+      firstStrike: {
+        damageMultiplier: 1.55, // Hệ số sát thương của đòn đánh đầu tiên.
+        slowDuration: 0.25, // Thời gian làm chậm của đòn đầu tiên.
+        slowFactor: 0.01 // Hệ số tốc độ còn lại khi bị làm chậm.
+      },
+      moonAegis: {
+        outgoingDamageMultiplier: 0.65, // Hệ số sát thương gây ra.
+        incomingDamageMultiplier: 0.65, // Hệ số sát thương nhận vào.
+        minimumDamage: 1 // Sát thương tối thiểu sau giảm trừ.
+      },
+      cinderField: {
+        cooldown: 1, // Hồi chiêu tạo vùng thiêu đốt.
+        duration: 4, // Thời gian tồn tại vùng thiêu đốt.
+        radiusDiameters: 2, // Bán kính vùng theo đường kính Ball.
+        tickInterval: 0.375, // Chu kỳ gây sát thương.
+        damage: 0.5, // Sát thương mỗi nhịp thông thường.
+        lowHpThreshold: 0.50, // Ngưỡng HP để tăng sát thương.
+        lowHpDamage: 1 // Sát thương mỗi nhịp khi mục tiêu dưới ngưỡng HP.
+      },
+      arcaneBreach: {
+        initialChance: 0.25, // Xác suất xuyên khiên ban đầu.
+        chanceIncrease: 0.25, // Mức tăng xác suất sau mỗi lần trượt.
+        maximumChance: 1 // Xác suất xuyên khiên tối đa.
+      },
+      firstEcho: {
+        healFraction: 1 // Tỷ lệ sát thương đầu tiên chuyển thành hồi máu.
+      },
+      phoenixDebt: {
+        reviveDamageFraction: 0.20 // Tỷ lệ tổng sát thương gây ra chuyển thành HP hồi sinh.
+      },
+      execute: {
+        hpThreshold: 0.16, // Ngưỡng tỷ lệ HP kích hoạt kết liễu.
+      }
+    }, false);
     Game.defineValue("RUNE_LOOKUP", Object.values(Game.state.RUNE_CONFIG).reduce((all,group)=>Object.assign(all,group),{}), false);
     Game.defineValue("runeSelections", { p1:'', p2:'', p3:'', p4:'' }, false);
     Game.defineValue("draftState", null, true);Game.defineValue("draftRuneInterval", null, true);Game.defineValue("draftBreakTimeout", null, true);
@@ -1206,6 +1302,7 @@ Game.register({
     // ================================================================
     // RUNE RUNTIME — mọi cơ chế Rune được gom tại một khu vực riêng.
     // ================================================================
+    const RUNE = Game.state.RUNE_MECHANICS;
     Game.defineValue("runePickerSlot", null, true);
     Game.defineValue("magicRuneBurnZones", [], true);
     Game.defineFunction("getRune", function getRune(slot){
@@ -1269,12 +1366,12 @@ Game.register({
       const rune=Game.state.getRune(ball.side);
       if(!rune)return;
       if(rune.name==='Celestial Burst'){
-        ball.hp=Math.max(1,ball.hp-10);ball.runeCelestialFirstReady=true;
+        ball.hp=Math.max(1,ball.hp-RUNE.celestialBurst.openingHpCost);ball.runeCelestialFirstReady=true;
         Game.state.createFloatingText(ball.x,ball.y-ball.radius-18,'CELESTIAL BURST · −10 HP','#ffb6a4');
       }
       if(rune.name==='Opening Sacrifice'){
-        ball.hp=Math.max(1,ball.hp-20);
-        ball.runeOpeningInvuln=6.5;
+        ball.hp=Math.max(1,ball.hp-RUNE.openingSacrifice.openingHpCost);
+        ball.runeOpeningInvuln=RUNE.openingSacrifice.invulnerabilityDuration;
         Game.state.createFloatingText(ball.x,ball.y-ball.radius-18,'OPENING SACRIFICE · BẤT TỬ','#9bdcff');
       }
     });
@@ -1291,16 +1388,16 @@ Game.register({
         ball.runeDeathCooldown=Math.max(0,(ball.runeDeathCooldown||0)-dt);
         ball.runeMagicCinderCooldown=Math.max(0,(ball.runeMagicCinderCooldown||0)-dt);
         ball.runeFirstStrikeReady=ball.runeFirstStrikeReady!==false;
-        ball.runeGrowthTimer=(ball.runeGrowthTimer??3)-dt;
-        if(ball.runeGrowthTimer<=0){ball.runeGrowthTimer+=3;ball.runeGrowthReady=true;}
+        ball.runeGrowthTimer=(ball.runeGrowthTimer??RUNE.growth.interval)-dt;
+        if(ball.runeGrowthTimer<=0){ball.runeGrowthTimer+=RUNE.growth.interval;ball.runeGrowthReady=true;}
         if(rune.name==='Opening Speed' && ball.runeOpeningSpeed>0){} 
         if(rune.name==='Aura'){
           ball.runeAuraHealTimer=(ball.runeAuraHealTimer||0)+dt;
-          if(ball.runeAuraHealTimer>=1){
-            ball.runeAuraHealTimer-=1;
-            const radius=ball.radius*2*4;
+          if(ball.runeAuraHealTimer>=RUNE.aura.healInterval){
+            ball.runeAuraHealTimer-=RUNE.aura.healInterval;
+            const radius=ball.radius*2*RUNE.aura.radiusDiameters;
             Game.state.getAllBalls().filter(a=>a&&a.team===ball.team&&a.hp>0&&!a.isDead&&Math.hypot(a.x-ball.x,a.y-ball.y)<=radius).forEach(a=>{
-              const before=a.hp;a.hp=Math.min(a.maxHp,a.hp+1*Game.state.wrathHealingScale(a));
+              const before=a.hp;a.hp=Math.min(a.maxHp,a.hp+RUNE.aura.healPerTick*Game.state.wrathHealingScale(a));
               if(a.hp>before)Game.state.createFloatingText(a.x,a.y-a.radius-10,'+1 · AURA','#8ee6a2');
             });
           }
@@ -1313,8 +1410,8 @@ Game.register({
         const zone=Game.state.magicRuneBurnZones[i];zone.timer-=dt;zone.tick=(zone.tick||0)+dt;
         if(zone.target&&zone.target.hp>0&&!zone.target.isDead){zone.x=zone.target.x;zone.y=zone.target.y;}
         if(!zone.owner||zone.owner.hp<=0||zone.owner.isDead||zone.timer<=0){Game.state.magicRuneBurnZones.splice(i,1);continue;}
-        while(zone.tick>=.375){zone.tick-=.375;const foes=Game.state.getAllBalls().filter(b=>b&&b.team!==zone.owner.team&&b.hp>0&&!b.isDead&&Math.hypot(b.x-zone.x,b.y-zone.y)<=zone.radius+b.radius);
-          foes.forEach(target=>{const dmg=target.hp<target.maxHp*.5?1:.5;target.takeDamage(dmg,'Magic • Cinder Field',false,zone.owner);Game.state.createParticles(target.x,target.y,'#fb923c',3,.45);});
+        while(zone.tick>=Game.state.RUNE_MECHANICS.cinderField.tickInterval){zone.tick-=Game.state.RUNE_MECHANICS.cinderField.tickInterval;const foes=Game.state.getAllBalls().filter(b=>b&&b.team!==zone.owner.team&&b.hp>0&&!b.isDead&&Math.hypot(b.x-zone.x,b.y-zone.y)<=zone.radius+b.radius);
+          foes.forEach(target=>{const dmg=target.hp<target.maxHp*Game.state.RUNE_MECHANICS.cinderField.lowHpThreshold?Game.state.RUNE_MECHANICS.cinderField.lowHpDamage:Game.state.RUNE_MECHANICS.cinderField.damage;target.takeDamage(dmg,'Magic • Cinder Field',false,zone.owner);Game.state.createParticles(target.x,target.y,'#fb923c',3,.45);});
         }
       }
     });
@@ -1323,52 +1420,52 @@ Game.register({
       const rune=Game.state.getRune(attacker.side);
       let result=amount;
       if(rune?.name==='Celestial Burst'){
-        result*=1.10;
-        if(attacker.runeCelestialFirstReady){attacker.runeCelestialFirstReady=false;result+=15;Game.state.createFloatingText(target.x,target.y-target.radius-15,'CELESTIAL BURST · +15','#ffb6a4');}
+        result*=RUNE.celestialBurst.damageMultiplier;
+        if(attacker.runeCelestialFirstReady){attacker.runeCelestialFirstReady=false;result+=RUNE.celestialBurst.firstHitBonus;Game.state.createFloatingText(target.x,target.y-target.radius-15,'CELESTIAL BURST · +15','#ffb6a4');}
       }
-      if(rune?.name==='Moon Aegis')result=Math.max(1,result*.65);
+      if(rune?.name==='Moon Aegis')result=Math.max(RUNE.moonAegis.minimumDamage,result*RUNE.moonAegis.outgoingDamageMultiplier);
       if(rune?.name==='First Strike'&&attacker.runeFirstStrikeReady){
         attacker.runeFirstStrikeReady=false;
-        result*=1.55;
-        target.applySlow?.(.25,.01);
+        result*=RUNE.firstStrike.damageMultiplier;
+        target.applySlow?.(RUNE.firstStrike.slowDuration,RUNE.firstStrike.slowFactor);
         Game.state.createFloatingText(target.x,target.y-target.radius-14,'FIRST STRIKE · 55%','#ff7777');
       }
       if(rune?.name==='Growth'&&attacker.runeGrowthReady){
-        attacker.runeGrowthReady=false;attacker.runeGrowthSpeed=1;
-        attacker.maxHp+=2;attacker.hp=Math.min(attacker.maxHp,attacker.hp+2*Game.state.wrathHealingScale(attacker));
+        attacker.runeGrowthReady=false;attacker.runeGrowthSpeed=RUNE.growth.speedDuration;
+        attacker.maxHp+=RUNE.growth.maxHpGain;attacker.hp=Math.min(attacker.maxHp,attacker.hp+RUNE.growth.heal*Game.state.wrathHealingScale(attacker));
         Game.state.createFloatingText(attacker.x,attacker.y-attacker.radius-16,'GROWTH · +2 HP','#f5c46a');
       }
       const buffs=Game.state.getAllBalls().filter(b=>b&&b.team===attacker.team&&b.hp>0&&!b.isDead);
-      if(buffs.some(b=>Game.state.getRune(b.side)?.name==='Team Buff'&&b!==attacker))result*=1.15;
-      buffs.forEach(b=>{if(b.runeTeamDamageTimer>0)result*=1.30;});
+      if(buffs.some(b=>Game.state.getRune(b.side)?.name==='Team Buff'&&b!==attacker))result*=1+RUNE.teamBuff.damageBonus;
+      buffs.forEach(b=>{if(b.runeTeamDamageTimer>0)result*=Game.state.RUNE_MECHANICS.teamBuff.deathDamageBonus;});
       return result;
     });
     Game.defineFunction("runeDamageIncoming", function runeDamageIncoming(target,attacker,amount,source){
       if(!target)return amount;
       if((target.runeOpeningInvuln||0)>0)return 0;
-      if(Game.state.getRune(target.side)?.name==='Moon Aegis')amount=Math.max(1,amount*.65);
+      if(Game.state.getRune(target.side)?.name==='Moon Aegis')amount=Math.max(RUNE.moonAegis.minimumDamage,amount*RUNE.moonAegis.incomingDamageMultiplier);
       if(target.runeUnyieldingActive){
         const allies=Game.state.runeAllies(target);
-        const share=amount*.5;
+        const share=amount*RUNE.unyielding.sharedDamageFraction;
         if(allies.length){allies[0].takeDamage(share,'Unyielding · Chuyển sát thương',false,attacker);}
         return 0;
       }
-      if(target.stunTimer>0||target.drownedTimer>0||Math.hypot(target.vx||0,target.vy||0)<0.05){
-        if(Game.state.getRune(target.side)?.name==='CC Resistance')return 0;
+      if(target.stunTimer>0||target.drownedTimer>0||Math.hypot(target.vx||0,target.vy||0)<RUNE.ccResistance.movementThreshold){
+        if(Game.state.getRune(target.side)?.name==='CC Resistance')return amount*RUNE.ccResistance.damageMultiplierWhileControlled;
       }
       const allies=Game.state.getAllBalls().filter(b=>b&&b.team===target.team&&b.hp>0&&!b.isDead);
       const sourceText=String(source||'').toLowerCase();
       const isPeriodicDamage=['cháy','độc','long hỏa','hỏa vực','thiêu đốt','xuất huyết','bleed','poison','burn','cinder field'].some(tag=>sourceText.includes(tag));
-      const auraOwner=!isPeriodicDamage&&allies.find(b=>Game.state.getRune(b.side)?.name==='Aura'&&b.runeAuraBlockCooldown<=0&&Math.hypot(b.x-target.x,b.y-target.y)<=b.radius*2*4);
+      const auraOwner=!isPeriodicDamage&&allies.find(b=>Game.state.getRune(b.side)?.name==='Aura'&&b.runeAuraBlockCooldown<=0&&Math.hypot(b.x-target.x,b.y-target.y)<=b.radius*2*RUNE.aura.radiusDiameters);
       if(auraOwner&&source!=='Aura · Chặn đòn'){
-        auraOwner.runeAuraBlockCooldown=5;
-        auraOwner.shield=(auraOwner.shield||0)+20;auraOwner.shieldTimer=1;
+        auraOwner.runeAuraBlockCooldown=RUNE.aura.blockCooldown;
+        auraOwner.shield=(auraOwner.shield||0)+RUNE.aura.shield;auraOwner.shieldTimer=RUNE.aura.shieldDuration;
         Game.state.createShockwave(target.x,target.y,48,'#86efac',3);
         Game.state.createFloatingText(target.x,target.y-target.radius-14,'AURA · BLOCK','#9ee6a9');
         Game.state.createFloatingText(auraOwner.x,auraOwner.y-auraOwner.radius-14,'+20 KHIÊN','#9ee6a9');
         return 0;
       }
-      if(allies.some(b=>Game.state.getRune(b.side)?.name==='Team Buff'&&b!==target))amount*=.85;
+      if(allies.some(b=>Game.state.getRune(b.side)?.name==='Team Buff'&&b!==target))amount*=RUNE.teamBuff.incomingDamageMultiplier;
       if(target.runeTeamInvulnTimer>0) return 0;
       return amount;
     });
@@ -1382,7 +1479,7 @@ Game.register({
       const src=String(source||'').toLowerCase();
       if(src==='va chạm'||src.includes('va chạm')||src.includes('collision'))return;
       attacker.runeMagicFirstEchoUsed=true;
-      const heal=Math.min(Math.max(0,attacker.maxHp-attacker.hp),amount);
+      const heal=Math.min(Math.max(0,attacker.maxHp-attacker.hp),amount*RUNE.firstEcho.healFraction);
       attacker.hp+=heal;
       if(heal>0)Game.state.createFloatingText(attacker.x,attacker.y-attacker.radius-18,`FIRST ECHO · +${heal.toFixed(1)} HP`,'#d8b4fe');
     });
@@ -1390,13 +1487,13 @@ Game.register({
       if(!attacker||!target||actualHpLoss<=0)return;
       const rune=Game.state.getRune(attacker.side);
       if(rune?.name==='Lifesteal'&&!attacker.sharedDeathGravestone){
-        const heal=actualHpLoss*.20,missing=Math.max(0,attacker.maxHp-attacker.hp),actual=Math.min(missing,heal);
+        const heal=actualHpLoss*RUNE.lifesteal.healFraction,missing=Math.max(0,attacker.maxHp-attacker.hp),actual=Math.min(missing,heal);
         attacker.hp+=actual;
-        const overflow=Math.max(0,heal-actual)*1.5;
+        const overflow=Math.max(0,heal-actual)*RUNE.lifesteal.overflowShieldMultiplier;
         if(overflow>0){attacker.shield=(attacker.shield||0)+overflow;attacker.shieldTimer=0;}
         if(actual>0||overflow>0)Game.state.createFloatingText(attacker.x,attacker.y-attacker.radius-13,`+${actual.toFixed(1)} HP${overflow>0?` · +${overflow.toFixed(1)} KHIÊN`:''}`,'#f6c65b');
       }
-      if(rune?.name==='Execute'&&target.hp>0&&target.hp/Math.max(1,target.maxHp)<.16&&source!=='Rune Execute'){
+      if(rune?.name==='Execute'&&target.hp>0&&target.hp/Math.max(1,target.maxHp)<RUNE.execute.hpThreshold&&source!=='Rune Execute'){
         const targetRune=Game.state.getRune(target.side);
         const protectedByRune=(targetRune?.name==='Unyielding'&&Game.state.runeIsSupport(target)&&Game.state.runeAllies(target).length>0)
           ||(targetRune?.name==='Death Prevention'&&(target.runeDeathCooldown||0)<=0);
@@ -3744,12 +3841,12 @@ Game.register({
         this.wrathAxeAngle = 0;
         this.wrathAxeVisualTimer = 0;
         // Trạng thái Rune được reset cùng Ball khi khởi tạo/reset round.
-        this.runeFirstStrikeReady=true;this.runeGrowthTimer=3;this.runeGrowthReady=false;
+        this.runeFirstStrikeReady=true;this.runeGrowthTimer=Game.state.RUNE_MECHANICS.growth.interval;this.runeGrowthReady=false;
         this.runeOpeningInvuln=0;this.runeOpeningSpeed=0;this.runeGrowthSpeed=0;
         this.runeAuraHealTimer=0;this.runeAuraBlockCooldown=0;this.runeDeathCooldown=0;
         this.runeUnyieldingActive=false;this.runeTeamDamageTimer=0;this.runeTeamInvulnTimer=0;
         this.runeErosionStacks={};
-        this.runeMagicPierceChance=.25;this.runeMagicCinderCooldown=0;this.runeMagicFirstEchoUsed=false;this.runeMagicPhoenixUsed=false;this.runeMagicDamageDealt=0;
+        this.runeMagicPierceChance=Game.state.RUNE_MECHANICS.arcaneBreach.initialChance;this.runeMagicCinderCooldown=0;this.runeMagicFirstEchoUsed=false;this.runeMagicPhoenixUsed=false;this.runeMagicDamageDealt=0;
 
         this.wardenGuardTimer=0; this.wardenFirstCastTimer=Game.state.SKILL_CONFIG.warden.firstCastDelay; this.wardenHookCooldown=0; this.wardenHook=null; this.wardenTetherTimer=0; this.wardenDash=null; this.wardenDashLastVx=0; this.wardenSuppressTimer=0; this.wardenShieldLockValue=0; this.wardenAegisLockValue=0;
         this.qiSpeedStacks=0; this.qiSpeedTimer=0; this.qiWallDashTimer=0; this.qiWallDashPending=false; this.qiRing=null; this.qiUltStacks=0; this.qiUltDash=null; this.qiWind=null; this.qiBurnTimer=0; this.qiBurnTick=0;
@@ -3842,7 +3939,7 @@ Game.register({
           const old=Number(this._hpValue)||0,next=Number(value)||0;
           if(next>old){
             let gain=next-old;
-            if(Game.state.getRune(this.side)?.name==='Everlasting')gain*=1+Math.max(0,Game.state.simulationTimeMs/1000)*.02;
+            if(Game.state.getRune(this.side)?.name==='Everlasting')gain*=1+Math.max(0,Game.state.simulationTimeMs/1000)*Game.state.RUNE_MECHANICS.everlasting.healingBonusPerSecond;
             const actual=Math.max(0,Math.min(this.maxHp-old,gain));this._hpValue=old+actual;
             if(this.typeKey==='hakumen'&&actual>0)this.hakumenPendingConversions.push({type:'healing',amount:actual,remaining:.25});
             if(this.hakumenMoonlitOwner&&this.hakumenMoonlitTimer>0&&actual>0&&this.hakumenMoonlitOwner.hp>0){
@@ -3894,8 +3991,8 @@ Game.register({
         if(this.typeKey==='warriorvessel'&&this.vesselAwakened)speed*=1.35;
         if(this.seraphForcedTimer>0)speed=this.baseSpeed*Game.state.SKILL_CONFIG.seraphvessel.forcedSpeedMult;
         if((this.typeKey==='warriorvessel'||this.typeKey==='seraphvessel')&&!this.vesselAwakened&&this.vesselSpeedStacks?.length)speed*=1+Math.min(15,this.vesselSpeedStacks.length)*.02;
-        if(this.runeOpeningSpeed>0)speed*=1+.85*Math.max(0,Math.min(1,this.runeOpeningSpeed/5));
-        if(this.runeGrowthSpeed>0)speed*=1.30;
+        if(this.runeOpeningSpeed>0)speed*=1+Game.state.RUNE_MECHANICS.openingSpeed.bonus*Math.max(0,Math.min(1,this.runeOpeningSpeed/Game.state.RUNE_MECHANICS.openingSpeed.duration));
+        if(this.runeGrowthSpeed>0)speed*=1+Game.state.RUNE_MECHANICS.growth.speedBonus;
         if(this.typeKey==='qi'&&this.qiWindPushTimer>0)return Math.hypot(this.vx,this.vy)*(this.leviathanStolenSlowTimer>0?Game.state.SKILL_CONFIG.leviathan.enemySlowFactor:1);
         if (this.typeKey === 'moonshot') {
           if (this.moonshotGun === 1) speed *= Game.state.SKILL_CONFIG.moonshot.gun2SpeedBonus;
@@ -5487,10 +5584,10 @@ Game.register({
         if (this.isHadesUntargetable() || this.isImmuneToDebuffs()) return;
         if (this.typeKey==='aegis') Game.state.applyAegisFear(attacker,duration);
         Game.state.spreadViperPoison(this, attackerHadPoison, 'Choáng',attacker);
-        if(Game.state.getRune(this.side)?.name==='CC Resistance')duration*=1.5;
+        if(Game.state.getRune(this.side)?.name==='CC Resistance')duration*=Game.state.RUNE_MECHANICS.ccResistance.controlDurationMultiplier;
         this.stunTimer = Math.max(this.stunTimer, duration);
         if(attacker&&Game.state.getRune(attacker.side)?.name==='Cinder Field'&&(attacker.runeMagicCinderCooldown||0)<=0){
-          attacker.runeMagicCinderCooldown=1;Game.state.magicRuneBurnZones.push({owner:attacker,target:this,x:this.x,y:this.y,radius:this.radius*4,timer:4,tick:0});
+          attacker.runeMagicCinderCooldown=Game.state.RUNE_MECHANICS.cinderField.cooldown;Game.state.magicRuneBurnZones.push({owner:attacker,target:this,x:this.x,y:this.y,radius:this.radius*2*Game.state.RUNE_MECHANICS.cinderField.radiusDiameters,timer:Game.state.RUNE_MECHANICS.cinderField.duration,tick:0});
           Game.state.createShockwave(this.x,this.y,attacker.radius*8,'#fb923c',2.2);Game.state.createFloatingText(this.x,this.y-this.radius-18,'✧ CINDER FIELD · 4s','#fdba74');
         }
         Game.state.registerStormCC(this,attacker);
@@ -5520,7 +5617,7 @@ Game.register({
         if(enemy){amount=Game.state.runeDamageOutgoing(enemy,this,amount,source);if(enemy.frostbiteStacks?.length)amount*=Math.max(.05,1-enemy.frostbiteStacks.length*Game.state.SKILL_CONFIG.snowy.damageReductionPerStack);}
         if(enemy&&amount>0&&Game.state.getRune(enemy.side)?.name==='Arcane Breach'){
           const hasShield=(this.shield||0)>0||(this.hakumenMoonShield||0)>0||(this.aegisBarrier||0)>0||(this.nogitsuneSoulShield||0)>0||(this.pykeGrayHp||0)>0||(this.bloomReviveShield||0)>0||(this.dragonTempShield||0)>0||(this.dragonPermanentShield||0)>0||(this.roninTempShield||0)>0||(this.roninPermanentShield||0)>0;
-          if(hasShield){const chance=Math.max(.25,Math.min(1,enemy.runeMagicPierceChance||.25));if(Math.random()<chance){bypassShield=true;enemy.runeMagicPierceChance=.25;Game.state.createFloatingText(enemy.x,enemy.y-enemy.radius-18,'ARCANE BREACH · XUYÊN KHIÊN','#d8b4fe');}else enemy.runeMagicPierceChance=Math.min(1,chance+.25);}
+          if(hasShield){const cfg=Game.state.RUNE_MECHANICS.arcaneBreach;const chance=Math.max(cfg.initialChance,Math.min(cfg.maximumChance,enemy.runeMagicPierceChance||cfg.initialChance));if(Math.random()<chance){bypassShield=true;enemy.runeMagicPierceChance=cfg.initialChance;Game.state.createFloatingText(enemy.x,enemy.y-enemy.radius-18,'ARCANE BREACH · XUYÊN KHIÊN','#d8b4fe');}else enemy.runeMagicPierceChance=Math.min(cfg.maximumChance,chance+cfg.chanceIncrease);}
         }
         const warriorSharedActive=!!(enemy&&enemy.typeKey==='warriorvessel'&&Game.state.sharedDeathLinks.some(l=>!l.after&&l.timer>0&&l.owner===enemy));
         if(warriorSharedActive)amount*=1.5;
@@ -5633,7 +5730,7 @@ Game.register({
         if(remainingDmg>0&&enemy&&Game.state.getRune(enemy.side)?.name==='Erosion'){
           this.runeErosionStacks=this.runeErosionStacks||{};
           const erosionKey=enemy.id,used=this.runeErosionStacks[erosionKey]||0;
-          if(used<40){this.runeErosionStacks[erosionKey]=used+1;this.maxHp=Math.max(1,this.maxHp-1);this.hp=Math.min(this.hp,this.maxHp);}
+          if(used<Game.state.RUNE_MECHANICS.erosion.maxStacksPerTarget){this.runeErosionStacks[erosionKey]=used+1;this.maxHp=Math.max(1,this.maxHp-Game.state.RUNE_MECHANICS.erosion.maxHpLossPerStack);this.hp=Math.min(this.hp,this.maxHp);}
         }
         if (remainingDmg > 0 && this.typeKey==='pyke') {
           this._pykeGrayBefore=this.pykeGrayHp||0;
@@ -5672,7 +5769,7 @@ Game.register({
           Game.state.updateHUD();return;
         }
         if(this.hp<=0&&!this.sharedDeathGravestone&&!this.dragonAbsoluteExecuted&&!this.nogitsuneExecutionActive&&Game.state.getRune(this.side)?.name==='Phoenix Debt'&&!this.runeMagicPhoenixUsed){
-          this.runeMagicPhoenixUsed=true;this.hp=Math.min(this.maxHp,Math.max(1,(this.runeMagicDamageDealt||0)*.20));
+          this.runeMagicPhoenixUsed=true;this.hp=Math.min(this.maxHp,Math.max(1,(this.runeMagicDamageDealt||0)*Game.state.RUNE_MECHANICS.phoenixDebt.reviveDamageFraction));
           Game.state.createShockwave(this.x,this.y,125,'#c084fc',6);Game.state.createParticles(this.x,this.y,'#d8b4fe',48,2.0);Game.state.createFloatingText(this.x,this.y-this.radius-24,`PHOENIX DEBT · HỒI SINH ${this.hp.toFixed(1)} HP`,'#e9d5ff');
           Game.state.logMessage(`✧ ${this.name} kích hoạt Phoenix Debt và hồi sinh với ${this.hp.toFixed(1)} HP!`,'magic');Game.state.updateHUD();return;
         }
@@ -5722,7 +5819,7 @@ Game.register({
             Game.state.updateHUD();return;
           }
           if(!this.sharedDeathGravestone&&!this.dragonAbsoluteExecuted&&!this.nogitsuneExecutionActive&&rune?.name==='Death Prevention'&&(this.runeDeathCooldown||0)<=0){
-            this.hp=1;this.runeDeathCooldown=6;
+            this.hp=1;this.runeDeathCooldown=Game.state.RUNE_MECHANICS.deathPrevention.cooldown;
             Game.state.createFloatingText(this.x,this.y-this.radius-20,'DEATH PREVENTION · 1 HP','#9bdcff');
             Game.state.updateHUD();return;
           }
@@ -8864,7 +8961,7 @@ Game.register({
         let a;if(Game.state.isDuoBattleMode()){a=b.team===1?(-Math.PI/2+Math.random()*Math.PI):(Math.PI/2+Math.random()*Math.PI);}else a=Math.random()*Math.PI*2;
         b.vx=Math.cos(a)*b.baseSpeed;b.vy=Math.sin(a)*b.baseSpeed;
         const selectedRune=Game.state.getRune(b.side);
-        if(selectedRune?.name==='Opening Speed')b.runeOpeningSpeed=5;
+        if(selectedRune?.name==='Opening Speed')b.runeOpeningSpeed=Game.state.RUNE_MECHANICS.openingSpeed.duration;
         Game.state.applyRuneOpening(b);
       });
       Game.state.initializeMarionetteLinks(startBalls);
@@ -8903,11 +9000,11 @@ Game.register({
       if(defeatedRune?.name==='Team Buff'){
         const livingAllies=Game.state.runeAllies(loser);
         if(livingAllies.length){
-          livingAllies.forEach(ally=>{ally.runeTeamDamageTimer=4;ally.runeTeamInvulnTimer=3;});
+          livingAllies.forEach(ally=>{ally.runeTeamDamageTimer=Game.state.RUNE_MECHANICS.teamBuff.deathDamageDuration;ally.runeTeamInvulnTimer=Game.state.RUNE_MECHANICS.teamBuff.deathInvulnerabilityDuration;});
           Game.state.logMessage(`✚ TEAM BUFF: đồng minh +30% sát thương trong 4 giây và miễn sát thương trong 3 giây!`,'angel');
         }else{
           const fallen=Game.state.getAllBalls().find(b=>b&&b.team===loser.team&&b!==loser&&b.isDead&&!b.sharedDeathGravestone);
-          if(fallen){fallen.isDead=false;fallen.hp=15;fallen.runeTeamInvulnTimer=2;Game.state.createShockwave(fallen.x,fallen.y,75,'#86efac',4);Game.state.logMessage(`✚ TEAM BUFF hồi sinh ${fallen.name} với 15 HP!`,'angel');}
+          if(fallen){fallen.isDead=false;fallen.hp=Game.state.RUNE_MECHANICS.teamBuff.revivalHp;fallen.runeTeamInvulnTimer=Game.state.RUNE_MECHANICS.teamBuff.revivalInvulnerabilityDuration;Game.state.createShockwave(fallen.x,fallen.y,75,'#86efac',4);Game.state.logMessage(`✚ TEAM BUFF hồi sinh ${fallen.name} với ${Game.state.RUNE_MECHANICS.teamBuff.revivalHp} HP!`,'angel');}
         }
       }
       Game.state.transferStormMarksOnDeath(loser);
@@ -9431,10 +9528,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100000,
   init(api) {
-    api.registerBall({
-      id: "fire",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Fire Ball',  // Tên hiển thị của Ball.
         color: '#f97316',  // Màu chính của thân Ball.
         secondaryColor: '#ef4444',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9444,14 +9539,21 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 3,  // Sát thương gây ra khi va chạm.
         icon: '🔥'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        burnDmgPerTick: 2,
-        burnTickInterval: 500,
-        burnDuration: 2.0,
-        maxBurnStacks: 2,
-        trailLifespan: 3000
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      burnDmgPerTick: 2, // Tham số burn dmg per tick của Ball.
+      burnTickInterval: 500, // Giá trị điều chỉnh cho burn tick interval của Ball.
+      burnDuration: 2.0, // Giá trị điều chỉnh cho burn duration của Ball.
+      maxBurnStacks: 2, // Giá trị điều chỉnh cho max burn stacks của Ball.
+      trailLifespan: 3000, // Giá trị điều chỉnh cho trail lifespan của Ball.
+    };
+
+api.registerBall({
+      id: "fire",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Duy trì sát thương bằng những đợt đốt liên tục, ép đối thủ phải giữ khoảng cách.'},
       details: 'Nội tại: mỗi lần Fire đánh trúng cộng 1 tầng Cháy trên mục tiêu. Mỗi tầng gây sát thương theo nhịp 0,5 giây và duy trì áp lực khi hai Ball tách nhau. Vệt lửa lưu lại trên sân trong 3 giây.'
     });
@@ -9475,10 +9577,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100001,
   init(api) {
-    api.registerBall({
-      id: "ghost",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Ghost Ball',  // Tên hiển thị của Ball.
         color: '#c084fc',  // Màu chính của thân Ball.
         secondaryColor: '#a855f7',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9488,13 +9588,20 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.5,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 15,  // Sát thương gây ra khi va chạm.
         icon: '👻'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        cooldownToGhost: 3.5,
-        ghostDmg: 25,
-        ghostSlowDuration: 1.5,
-        ghostSpeedMult: 1.5
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      cooldownToGhost: 3.5, // Tham số cooldown to ghost của Ball.
+      ghostDmg: 25, // Giá trị điều chỉnh cho ghost dmg của Ball.
+      ghostSlowDuration: 1.5, // Giá trị điều chỉnh cho ghost slow duration của Ball.
+      ghostSpeedMult: 1.5, // Giá trị điều chỉnh cho ghost speed mult của Ball.
+    };
+
+api.registerBall({
+      id: "ghost",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Sát Thủ',desc:'Hóa hồn, áp sát và gây một đòn bùng nổ kèm làm chậm.'},
       details: 'Hồn Lướt: sau 3,5 giây tích nhịp, Ghost hóa hồn, tăng tốc, xuyên áp sát và gây 23 sát thương kèm làm chậm 1,5 giây.'
     });
@@ -9518,10 +9625,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100002,
   init(api) {
-    api.registerBall({
-      id: "assassin",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Assassin Ball',  // Tên hiển thị của Ball.
         color: '#10b981',  // Màu chính của thân Ball.
         secondaryColor: '#059669',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9531,12 +9636,19 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '🗡️'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        throwInterval: 1.5,
-        shurikenDmg: 6,
-        maxStuckShurikens: 3
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      throwInterval: 1.5, // Tham số throw interval của Ball.
+      shurikenDmg: 6, // Giá trị điều chỉnh cho shuriken dmg của Ball.
+      maxStuckShurikens: 3, // Giá trị điều chỉnh cho max stuck shurikens của Ball.
+    };
+
+api.registerBall({
+      id: "assassin",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Sát Thủ',desc:'Tích phi tiêu và tung chuỗi ám sát khi đủ điều kiện.'},
       details: 'Ám khí: mỗi 1,5 giây phóng phi tiêu gây 6 sát thương; có thể tích tối đa 3 phi tiêu bám trên mục tiêu. Bản cân bằng mới: 85 HP, tốc độ 1,15×, sát thương va chạm 0.'
     });
@@ -9560,10 +9672,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100003,
   init(api) {
-    api.registerBall({
-      id: "bear",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Bear Ball',  // Tên hiển thị của Ball.
         color: '#d97706',  // Màu chính của thân Ball.
         secondaryColor: '#78350f',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9573,12 +9683,19 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 7,  // Sát thương gây ra khi va chạm.
         icon: '🐻'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        normalHealInterval: 0.4,
-        lowHpHealInterval: 0.15,
-        lowHpThreshold: 70
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      normalHealInterval: 0.4, // Tham số normal heal interval của Ball.
+      lowHpHealInterval: 0.15, // Giá trị điều chỉnh cho low hp heal interval của Ball.
+      lowHpThreshold: 70, // Giá trị điều chỉnh cho low hp threshold của Ball.
+    };
+
+api.registerBall({
+      id: "bear",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đỡ Đòn',desc:'Sức bền cao, tích trữ khả năng hồi phục và trụ lại trong giao tranh dài.'},
       details: 'Tích trữ hồi phục theo thời gian. Khi đủ lượng hồi dư, chuyển thành sức mạnh cho cú va chạm kế tiếp; tốc độ hồi tăng khi HP thấp.'
     });
@@ -9602,10 +9719,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100004,
   init(api) {
-    api.registerBall({
-      id: "storm",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Storm Ball',  // Tên hiển thị của Ball.
         color: '#38bdf8',  // Màu chính của thân Ball.
         secondaryColor: '#0284c7',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9615,13 +9730,27 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.5,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '⚡'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        movementMarkInterval:10, markDuration:5, markRadiusDiam:3,
-        reCCExtend:2, lightningDamage:15, lightningSlowDuration:2,
-        lightningSlowFactor:.7, lightningRadiusDiam:3, splashMarkChance:.4,
-        deathDoubleChance:.5, strikeInterval:.75
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      movementMarkInterval: 10, // Tham số movement mark interval của Ball.
+      markDuration: 5, // Tham số mark duration của Ball.
+      markRadiusDiam: 3, // Tham số mark radius diam của Ball.
+      reCCExtend: 2, // Giá trị điều chỉnh cho re ccextend của Ball.
+      lightningDamage: 15, // Tham số lightning damage của Ball.
+      lightningSlowDuration: 2, // Tham số lightning slow duration của Ball.
+      lightningSlowFactor: .7, // Giá trị điều chỉnh cho lightning slow factor của Ball.
+      lightningRadiusDiam: 3, // Tham số lightning radius diam của Ball.
+      splashMarkChance: .4, // Tham số splash mark chance của Ball.
+      deathDoubleChance: .5, // Giá trị điều chỉnh cho death double chance của Ball.
+      strikeInterval: .75, // Tham số strike interval của Ball.
+    };
+
+api.registerBall({
+      id: "storm",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Đánh dấu Mắt Bão lên kẻ địch bị khống chế; tái khống chế giáng sét tức thì, dấu hết hạn hoặc mục tiêu bị áp sát sẽ kích hoạt chuỗi sét lan.'},
       details: 'Mỗi lần kẻ địch bị khống chế, Storm đặt một tầng Mắt Bão không thể thanh tẩy. Mắt Bão tồn tại 5 giây sau khi khống chế kết thúc; tái khống chế giáng sét tức thì và gia hạn mọi tầng thêm 2 giây (tối đa 5 giây). Khi có kẻ địch khác áp sát mục tiêu mang dấu, một tầng bị tiêu hao để gọi sét. Mỗi tầng hết hạn gọi một tia sét; các tia hết hạn giáng tuần tự cách nhau 0,75 giây. Sét gây 15 sát thương, làm chậm 30% trong 2 giây, lan trong bán kính 3 đường kính Ball; mỗi kẻ địch phụ trúng sét có 40% nhận thêm một tầng Mắt Bão. Cứ 10 giây di chuyển, Storm tự đánh dấu kẻ địch có HP thấp nhất. Khi mục tiêu mang dấu bị hạ, toàn bộ tầng chuyển sang kẻ địch còn lại; mỗi tầng có 50% cơ hội nhân đôi.'
     });
@@ -9645,10 +9774,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100005,
   init(api) {
-    api.registerBall({
-      id: "wanderer",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Wanderer Ball',  // Tên hiển thị của Ball.
         color: '#818cf8',  // Màu chính của thân Ball.
         secondaryColor: '#4f46e5',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9658,14 +9785,21 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 6,  // Sát thương gây ra khi va chạm.
         icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        shieldCooldown: 6.75,
-        slashCooldown: 0.5,
-        slash12Dmg: 18,
-        slash3Dmg: 23,
-        slashRangeMult: 3.0
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      shieldCooldown: 6.75, // Tham số shield cooldown của Ball.
+      slashCooldown: 0.5, // Giá trị điều chỉnh cho slash cooldown của Ball.
+      slash12Dmg: 18, // Giá trị điều chỉnh cho slash12 dmg của Ball.
+      slash3Dmg: 23, // Giá trị điều chỉnh cho slash3 dmg của Ball.
+      slashRangeMult: 3.0, // Giá trị điều chỉnh cho slash range mult của Ball.
+    };
+
+api.registerBall({
+      id: "wanderer",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Kết hợp khiên, kiếm khí và những nhát chém cận chiến.'},
       details: 'Khiên Kiếm chặn đòn đầu tiên; sau đó Wanderer dùng kiếm khí chém theo nhịp, đòn thứ ba mạnh hơn hai đòn đầu. Mỗi đòn đánh cơ bản trúng địch giảm 1 giây hồi chiêu Khiên Chặn.'
     });
@@ -9689,10 +9823,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100006,
   init(api) {
-    api.registerBall({
-      id: "soul",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Soul Ball',  // Tên hiển thị của Ball.
         color: '#f472b6',  // Màu chính của thân Ball.
         secondaryColor: '#db2777',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9702,18 +9834,25 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🔮'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        orbSpawnInterval: 1.15,
-        orbHeal: 3,
-        orbMaxHpBonus: 1,
-        beamInterval: 2.0,
-        baseBeamDmg: 1,
-        bonusDmgPerSoul: 3,
-        baseBeamAngleDeg: 35,
-        bonusAnglePerSoulDeg: 5,
-        maxBeamAngleDeg: 160
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      orbSpawnInterval: 1.15, // Tham số orb spawn interval của Ball.
+      orbHeal: 3, // Giá trị điều chỉnh cho orb heal của Ball.
+      orbMaxHpBonus: 1, // Giá trị điều chỉnh cho orb max hp bonus của Ball.
+      beamInterval: 2.0, // Giá trị điều chỉnh cho beam interval của Ball.
+      baseBeamDmg: 1, // Giá trị điều chỉnh cho base beam dmg của Ball.
+      bonusDmgPerSoul: 3, // Giá trị điều chỉnh cho bonus dmg per soul của Ball.
+      baseBeamAngleDeg: 35, // Giá trị điều chỉnh cho base beam angle deg của Ball.
+      bonusAnglePerSoulDeg: 5, // Giá trị điều chỉnh cho bonus angle per soul deg của Ball.
+      maxBeamAngleDeg: 160, // Giá trị điều chỉnh cho max beam angle deg của Ball.
+    };
+
+api.registerBall({
+      id: "soul",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Thu thập linh hồn, hồi phục và mở rộng góc tấn công bằng chùm sáng.'},
       details: 'Triệu hồi linh hồn theo chu kỳ để hồi phục và tích số Hồn. Chùm sáng tăng sát thương và góc quét theo số Hồn đã thu thập.'
     });
@@ -9737,10 +9876,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100007,
   init(api) {
-    api.registerBall({
-      id: "marksman",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Marksman Ball',  // Tên hiển thị của Ball.
         color: '#84cc16',  // Màu chính của thân Ball.
         secondaryColor: '#4d7c0f',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9750,15 +9887,22 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '🎯'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        normalShootInterval: 1.0,
-        trapHasteDuration: 3.0,
-        normalBulletDmg: 2,
-        trapSpawnInterval: 2.0,
-        trapStunDuration: 1.0,
-        trapBonusBulletDmg: 25
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      normalShootInterval: 1.0, // Tham số normal shoot interval của Ball.
+      trapHasteDuration: 3.0, // Giá trị điều chỉnh cho trap haste duration của Ball.
+      normalBulletDmg: 2, // Giá trị điều chỉnh cho normal bullet dmg của Ball.
+      trapSpawnInterval: 2.0, // Giá trị điều chỉnh cho trap spawn interval của Ball.
+      trapStunDuration: 1.0, // Giá trị điều chỉnh cho trap stun duration của Ball.
+      trapBonusBulletDmg: 25, // Giá trị điều chỉnh cho trap bonus bullet dmg của Ball.
+    };
+
+api.registerBall({
+      id: "marksman",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Bắn đạn ổn định từ xa, kết hợp bẫy để khóa mục tiêu.'},
       details: 'Bắn đạn tự động mỗi 1 giây; đặt bẫy mỗi 2 giây. Khi đối thủ giẫm bẫy, bị choáng, nhận viên đạn chí mạng 25 sát thương và Marksman tăng 25% tốc độ bắn trong 3 giây (chu kỳ còn 0,75 giây).'
     });
@@ -9782,10 +9926,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100008,
   init(api) {
-    api.registerBall({
-      id: "ninja",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Ninja Ball',  // Tên hiển thị của Ball.
         color: '#e2e8f0',  // Màu chính của thân Ball.
         secondaryColor: '#334155',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9795,15 +9937,22 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🥷'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        stepInterval: 2.0,
-        step1ShurikenDmg: 15,
-        step2DashDmg: 20,
-        step3DashDistMult: 4.5,
-        step3BaseDmg: 25,
-        step3MissingHpPct: 0.4
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      stepInterval: 2.0, // Tham số step interval của Ball.
+      step1ShurikenDmg: 15, // Giá trị điều chỉnh cho step1 shuriken dmg của Ball.
+      step2DashDmg: 20, // Giá trị điều chỉnh cho step2 dash dmg của Ball.
+      step3DashDistMult: 4.5, // Giá trị điều chỉnh cho step3 dash dist mult của Ball.
+      step3BaseDmg: 25, // Giá trị điều chỉnh cho step3 base dmg của Ball.
+      step3MissingHpPct: 0.4, // Giá trị điều chỉnh cho step3 missing hp pct của Ball.
+    };
+
+api.registerBall({
+      id: "ninja",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Sát Thủ',desc:'Chuỗi phi tiêu và lướt áp sát, dồn sát thương theo từng bước.'},
       details: 'Chuỗi ba bước: phi tiêu, đột kích áp sát, rồi lướt chém gây sát thương cơ bản cộng 40% lượng HP mục tiêu đã mất. Bước lướt có trạng thái né đòn.'
     });
@@ -9827,10 +9976,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100009,
   init(api) {
-    api.registerBall({
-      id: "reaper",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Reaper Ball',  // Tên hiển thị của Ball.
         color: '#94a3b8',  // Màu chính của thân Ball.
         secondaryColor: '#475569',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9840,14 +9987,21 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.25,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '💀'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        trailSpawnInterval: 0.2,
-        trailLifespan: 3000,
-        speedBoostMult: 1.6,
-        slashBaseDmg: 12,
-        slashMissingHpPct: 0.35
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      trailSpawnInterval: 0.2, // Tham số trail spawn interval của Ball.
+      trailLifespan: 3000, // Giá trị điều chỉnh cho trail lifespan của Ball.
+      speedBoostMult: 1.6, // Giá trị điều chỉnh cho speed boost mult của Ball.
+      slashBaseDmg: 12, // Giá trị điều chỉnh cho slash base dmg của Ball.
+      slashMissingHpPct: 0.35, // Giá trị điều chỉnh cho slash missing hp pct của Ball.
+    };
+
+api.registerBall({
+      id: "reaper",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Sát Thủ',desc:'Tăng tốc, tạo ảo ảnh và tung nhát chém mạnh theo lượng HP đã mất.'},
       details: 'Tạo ảo ảnh theo vệt di chuyển, tăng tốc khi săn đuổi và tung nhát chém có sát thương tăng theo lượng HP đối thủ đã mất.'
     });
@@ -9871,10 +10025,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100010,
   init(api) {
-    api.registerBall({
-      id: "shen",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Shen Ball',  // Tên hiển thị của Ball.
         color: '#06b6d4',  // Màu chính của thân Ball.
         secondaryColor: '#0e7490',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9884,15 +10036,24 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '⛩️'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        zoneRadiusMult: 4.0,
-        shieldAmount: 5, entryHeal: 4, graceAfterExit: 1.15,
-        shieldDuration: 2,
-        pullBladeInterval: 7,
-        swapCooldown: 4.0,
-        swapDmg: 1
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      zoneRadiusMult: 4.0, // Tham số zone radius mult của Ball.
+      shieldAmount: 5, // Giá trị điều chỉnh cho shield amount của Ball.
+      entryHeal: 4, // Tham số entry heal của Ball.
+      graceAfterExit: 1.15, // Tham số grace after exit của Ball.
+      shieldDuration: 2, // Giá trị điều chỉnh cho shield duration của Ball.
+      pullBladeInterval: 7, // Giá trị điều chỉnh cho pull blade interval của Ball.
+      swapCooldown: 4.0, // Giá trị điều chỉnh cho swap cooldown của Ball.
+      swapDmg: 1, // Giá trị điều chỉnh cho swap dmg của Ball.
+    };
+
+api.registerBall({
+      id: "shen",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Kiếm Hồn tạo vùng bảo hộ, liên kết và hoán đổi vị trí.'},
       details: 'Kiếm Hồn tạo vùng bảo hộ. Khi bước vào vùng, Shen hồi 4 HP, nhận khiên và bất tử trong vùng; khi rời vùng, hiệu lực bất tử còn kéo dài thêm 1,15 giây. Kiếm Hồn còn hỗ trợ hoán đổi vị trí.'
     });
@@ -9916,10 +10077,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100011,
   init(api) {
-    api.registerBall({
-      id: "sound",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Sound Ball',  // Tên hiển thị của Ball.
         color: '#2dd4bf',  // Màu chính của thân Ball.
         secondaryColor: '#0f766e',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9929,11 +10088,18 @@ Game.register({
         speed: Game.state.BASE_SPEED * 0.9,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '🔊'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        minWaveDmg: 2,
-        maxWaveDmg: 21
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      minWaveDmg: 2, // Tham số min wave dmg của Ball.
+      maxWaveDmg: 21, // Giá trị điều chỉnh cho max wave dmg của Ball.
+    };
+
+api.registerBall({
+      id: "sound",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Sóng âm lan rộng, sát thương thay đổi theo nhịp cộng hưởng.'},
       details: 'Phát sóng âm theo nhịp cộng hưởng; sát thương thay đổi theo khoảng cách và cường độ sóng. Sóng không cần khóa mục tiêu trực tiếp.'
     });
@@ -9957,10 +10123,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100012,
   init(api) {
-    api.registerBall({
-      id: "angel",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Angel Ball',  // Tên hiển thị của Ball.
         color: '#fef08a',  // Màu chính của thân Ball.
         secondaryColor: '#eab308',  // Màu phụ dùng cho viền và điểm sáng.
@@ -9970,15 +10134,22 @@ Game.register({
         speed: Game.state.BASE_SPEED * 0.9,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '👼'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        passiveHealInterval: 1.0,
-        passiveHealAmount: 1,
-        collisionSelfHeal: 11,
-        collisionEnemyHeal: 10,
-        healBonusPerMissingHp: 0.013,
-        selfHealShareFromOverheal: 0.25
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      passiveHealInterval: 1.0, // Tham số passive heal interval của Ball.
+      passiveHealAmount: 1, // Giá trị điều chỉnh cho passive heal amount của Ball.
+      collisionSelfHeal: 11, // Giá trị điều chỉnh cho collision self heal của Ball.
+      collisionEnemyHeal: 10, // Giá trị điều chỉnh cho collision enemy heal của Ball.
+      healBonusPerMissingHp: 0.013, // Giá trị điều chỉnh cho heal bonus per missing hp của Ball.
+      selfHealShareFromOverheal: 0.25, // Giá trị điều chỉnh cho self heal share from overheal của Ball.
+    };
+
+api.registerBall({
+      id: "angel",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Hồi phục và chuyển lượng hồi dư thành Phước Thần; một lần cứu đồng minh với 5 HP. Khi có đồng minh còn sống, Angel nhận thêm 30% hiệu quả hồi máu.'},
       details: 'Mỗi giây hồi máu cho đối thủ theo nội tại đặc biệt; khi va chạm, Angel tự hồi 11 HP và hồi 10 HP cho đối thủ. Lượng hồi cho đối thủ được nhân theo HP đã mất của Angel; Angel nhận lại 25% lượng HP thực tế đã hồi cho đối thủ. Hồi dư tạo Phước Thần. Angel nhận thêm 30% hiệu quả hồi máu khi có ít nhất một đồng minh còn sống; mỗi Angel có một lần cứu đồng minh đầu tiên bị hạ gục, hồi sinh với 5 HP.'
     });
@@ -10002,10 +10173,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100013,
   init(api) {
-    api.registerBall({
-      id: "wukong",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Wukong Ball',  // Tên hiển thị của Ball.
         color: '#fb923c',  // Màu chính của thân Ball.
         secondaryColor: '#b45309',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10015,22 +10184,29 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.32,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 7,  // Sát thương gây ra khi va chạm.
         icon: '🐵'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        skillInterval: 2.15,
-        cloneDuration: 3.1,
-        cloneContactDmg: 7,
-        peachHeal: 10,
-        peachImmortalDur: 2.15,
-        sweepSpeedBonus: 1.4,
-        sweepSpeedDur: 2.0,
-        sweepTriggerDiamMult: 2.5,
-        sweepRadiusDiamMult: 2.55,
-        sweepAngleDeg: 150,
-        sweepDmg: 24,
-        staffLengthDiamMult: 1.5,
-        staffDmg: 10
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      skillInterval: 2.15, // Tham số skill interval của Ball.
+      cloneDuration: 3.1, // Giá trị điều chỉnh cho clone duration của Ball.
+      cloneContactDmg: 7, // Giá trị điều chỉnh cho clone contact dmg của Ball.
+      peachHeal: 10, // Giá trị điều chỉnh cho peach heal của Ball.
+      peachImmortalDur: 2.15, // Giá trị điều chỉnh cho peach immortal dur của Ball.
+      sweepSpeedBonus: 1.4, // Giá trị điều chỉnh cho sweep speed bonus của Ball.
+      sweepSpeedDur: 2.0, // Giá trị điều chỉnh cho sweep speed dur của Ball.
+      sweepTriggerDiamMult: 2.5, // Giá trị điều chỉnh cho sweep trigger diam mult của Ball.
+      sweepRadiusDiamMult: 2.55, // Giá trị điều chỉnh cho sweep radius diam mult của Ball.
+      sweepAngleDeg: 150, // Giá trị điều chỉnh cho sweep angle deg của Ball.
+      sweepDmg: 24, // Giá trị điều chỉnh cho sweep dmg của Ball.
+      staffLengthDiamMult: 1.5, // Giá trị điều chỉnh cho staff length diam mult của Ball.
+      staffDmg: 10, // Giá trị điều chỉnh cho staff dmg của Ball.
+    };
+
+api.registerBall({
+      id: "wukong",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Phân thân, đào tiên và Như Ý giúp linh hoạt giữa công và thủ.'},
       details: 'Luân phiên phân thân, Đào Tiên và Như Ý. Đào Tiên hồi máu và cho bất tử ngắn; Như Ý tăng tốc, quét diện rộng và gây sát thương. Mỗi lần tung kỹ năng hồi 3 HP.'
     });
@@ -10054,10 +10230,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100014,
   init(api) {
-    api.registerBall({
-      id: "demon",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Demon Ball',  // Tên hiển thị của Ball.
         color: '#ef4444',  // Màu chính của thân Ball.
         secondaryColor: '#991b1b',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10067,16 +10241,23 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.06,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 6,  // Sát thương gây ra khi va chạm.
         icon: '👿'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        maxRevives: 7,
-        incomingDmgMult: 2.0,
-        reflectBaseMult: 1.0,
-        hpConvertInterval: 0.7,
-        normalShieldGain: 1,
-        lowHpShieldGain: 4,
-        reflectBonusPerShield: 0.06
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      maxRevives: 7, // Tham số max revives của Ball.
+      incomingDmgMult: 2.0, // Giá trị điều chỉnh cho incoming dmg mult của Ball.
+      reflectBaseMult: 1.0, // Giá trị điều chỉnh cho reflect base mult của Ball.
+      hpConvertInterval: 0.7, // Giá trị điều chỉnh cho hp convert interval của Ball.
+      normalShieldGain: 1, // Giá trị điều chỉnh cho normal shield gain của Ball.
+      lowHpShieldGain: 4, // Giá trị điều chỉnh cho low hp shield gain của Ball.
+      reflectBonusPerShield: 0.06, // Giá trị điều chỉnh cho reflect bonus per shield của Ball.
+    };
+
+api.registerBall({
+      id: "demon",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Chấp nhận rủi ro để phản đòn, tích khiên và hồi sinh nhiều lần.'},
       details: 'Nhận sát thương đầu vào gấp đôi, phản đòn dựa trên lượng khiên đang tích trữ. Tích khiên theo thời gian và có tối đa 7 lần hồi sinh.'
     });
@@ -10100,10 +10281,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100015,
   init(api) {
-    api.registerBall({
-      id: "poseidon",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Poseidon Ball',  // Tên hiển thị của Ball.
         color: '#0ea5e9',  // Màu chính của thân Ball.
         secondaryColor: '#0369a1',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10113,15 +10292,22 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '🔱'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        waveTriggerDiam: 3.5,
-        waveRadiusDiam: 4.6,
-        waveDmg: 1,
-        waveSlowDuration: 2.0,
-        waveSlowFactor: 0.75,
-        burstInterval: 4.0
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      waveTriggerDiam: 3.5, // Tham số wave trigger diam của Ball.
+      waveRadiusDiam: 4.6, // Giá trị điều chỉnh cho wave radius diam của Ball.
+      waveDmg: 1, // Giá trị điều chỉnh cho wave dmg của Ball.
+      waveSlowDuration: 2.0, // Giá trị điều chỉnh cho wave slow duration của Ball.
+      waveSlowFactor: 0.75, // Giá trị điều chỉnh cho wave slow factor của Ball.
+      burstInterval: 4.0, // Giá trị điều chỉnh cho burst interval của Ball.
+    };
+
+api.registerBall({
+      id: "poseidon",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Sóng nước đẩy lùi, tích Hải Thần Ấn và thức tỉnh đại dương.'},
       details: 'Sóng Nước đẩy lùi và làm chậm với tầm ảnh hưởng tăng thêm 0,5 đường kính Ball; chuỗi bùng nổ tăng dần sức mạnh, tích Hải Thần Ấn và mở rộng ảnh hưởng đại dương.'
     });
@@ -10145,10 +10331,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100016,
   init(api) {
-    api.registerBall({
-      id: "ronin",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Ronin Ball',  // Tên hiển thị của Ball.
         color: '#a5f3fc',  // Màu chính của thân Ball.
         secondaryColor: '#334155',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10158,26 +10342,33 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        stackInterval: 1,
-        speedPerStack: 0.07,
-        stacksPerDash: 4,
-        dashDistanceDiam: 3,
-        dashDuration: 0.18,
-        scrapeDmg: 2,
-        spinDmg: 20,
-        spinRadiusDiam: 1.65,
-        thrustLengthDiam: 4,
-        thrustDmg: 15,
-        sealsForStorm: 2,
-        stormShield: 15,
-        stormShieldDuration: 3,
-        tornadoDmg: 21,
-        tornadoKnockup: 0.4,
-        tornadoAngleDeg: 30,
-        tornadoSpeedMult: 1.75
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      stackInterval: 1, // Tham số stack interval của Ball.
+      speedPerStack: 0.07, // Giá trị điều chỉnh cho speed per stack của Ball.
+      stacksPerDash: 4, // Giá trị điều chỉnh cho stacks per dash của Ball.
+      dashDistanceDiam: 3, // Giá trị điều chỉnh cho dash distance diam của Ball.
+      dashDuration: 0.18, // Giá trị điều chỉnh cho dash duration của Ball.
+      scrapeDmg: 2, // Giá trị điều chỉnh cho scrape dmg của Ball.
+      spinDmg: 20, // Giá trị điều chỉnh cho spin dmg của Ball.
+      spinRadiusDiam: 1.65, // Giá trị điều chỉnh cho spin radius diam của Ball.
+      thrustLengthDiam: 4, // Giá trị điều chỉnh cho thrust length diam của Ball.
+      thrustDmg: 15, // Giá trị điều chỉnh cho thrust dmg của Ball.
+      sealsForStorm: 2, // Giá trị điều chỉnh cho seals for storm của Ball.
+      stormShield: 15, // Giá trị điều chỉnh cho storm shield của Ball.
+      stormShieldDuration: 3, // Giá trị điều chỉnh cho storm shield duration của Ball.
+      tornadoDmg: 21, // Giá trị điều chỉnh cho tornado dmg của Ball.
+      tornadoKnockup: 0.4, // Giá trị điều chỉnh cho tornado knockup của Ball.
+      tornadoAngleDeg: 30, // Giá trị điều chỉnh cho tornado angle deg của Ball.
+      tornadoSpeedMult: 1.75, // Giá trị điều chỉnh cho tornado speed mult của Ball.
+    };
+
+api.registerBall({
+      id: "ronin",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Tích tốc độ, lướt chém và gọi Cuồng Phong.'},
       details: 'Tích tốc độ theo thời gian, tiêu hao nhịp để lướt chém, tích Ấn Cuồng Phong và triệu hồi lốc xoáy. Thương Phong có bề rộng 0,5 đường kính Ball và tầm dài thêm 1 đường kính Ball. Khiên đã tích có thể tồn tại lâu dài.'
     });
@@ -10201,10 +10392,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100017,
   init(api) {
-    api.registerBall({
-      id: "hades",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Hades Ball',  // Tên hiển thị của Ball.
         color: '#5b2b20',  // Màu chính của thân Ball.
         secondaryColor: '#160d0b',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10214,27 +10403,34 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '👑'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        drainInterval: 1.15,
-        drainHp: 1,
-        cerberusSpeedMult: 1.25,
-        cerberusContactDmg: 0,
-        cerberusMaxHpSteal: 4,
-        cerberusPermanentShield: 4,
-        cerberusSlowFactor: 0.8,
-        cerberusSlowDuration: 3,
-        spearDmg: 0,
-        spearMaxHpSteal: 10,
-        spearPermanentShield: 12,
-        spearSpeedMult: 8.5,
-        cerberusDamageStep: 8,
-        hellDuration: 5.3,
-        hellCooldown: 7.5,
-        hellInterruptedCooldown: 5,
-        hellSpeedMult: 1.3,
-        hellHeal: 18
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      drainInterval: 1.15, // Tham số drain interval của Ball.
+      drainHp: 1, // Giá trị điều chỉnh cho drain hp của Ball.
+      cerberusSpeedMult: 1.25, // Giá trị điều chỉnh cho cerberus speed mult của Ball.
+      cerberusContactDmg: 0, // Giá trị điều chỉnh cho cerberus contact dmg của Ball.
+      cerberusMaxHpSteal: 4, // Giá trị điều chỉnh cho cerberus max hp steal của Ball.
+      cerberusPermanentShield: 4, // Giá trị điều chỉnh cho cerberus permanent shield của Ball.
+      cerberusSlowFactor: 0.8, // Giá trị điều chỉnh cho cerberus slow factor của Ball.
+      cerberusSlowDuration: 3, // Giá trị điều chỉnh cho cerberus slow duration của Ball.
+      spearDmg: 0, // Giá trị điều chỉnh cho spear dmg của Ball.
+      spearMaxHpSteal: 10, // Giá trị điều chỉnh cho spear max hp steal của Ball.
+      spearPermanentShield: 12, // Giá trị điều chỉnh cho spear permanent shield của Ball.
+      spearSpeedMult: 8.5, // Giá trị điều chỉnh cho spear speed mult của Ball.
+      cerberusDamageStep: 8, // Giá trị điều chỉnh cho cerberus damage step của Ball.
+      hellDuration: 5.3, // Giá trị điều chỉnh cho hell duration của Ball.
+      hellCooldown: 7.5, // Giá trị điều chỉnh cho hell cooldown của Ball.
+      hellInterruptedCooldown: 5, // Giá trị điều chỉnh cho hell interrupted cooldown của Ball.
+      hellSpeedMult: 1.3, // Giá trị điều chỉnh cho hell speed mult của Ball.
+      hellHeal: 18, // Giá trị điều chỉnh cho hell heal của Ball.
+    };
+
+api.registerBall({
+      id: "hades",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Cerberus, Thần Thương và Địa Ngục tạo áp lực lâu dài, đánh đổi bằng nhịp hồi chiêu.'},
       details: 'Cerberus đồng hành, tăng sức mạnh theo HP Hades đã mất. Thần Thương tước HP tối đa và trao khiên vĩnh viễn; Địa Ngục tạo vùng áp chế.'
     });
@@ -10258,10 +10454,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100018,
   init(api) {
-    api.registerBall({
-      id: "dragon",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Dragon Ball',  // Tên hiển thị của Ball.
         color: '#d97706',  // Màu chính của thân Ball.
         secondaryColor: '#451a03',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10271,32 +10465,39 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.25,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🐉'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        cleanseInterval: 4,
-        invulnerableDuration: 1.25,
-        form1Seals: 2,
-        form2Seals: 4,
-        form3Seals: 8,
-        attackInterval: 1,
-        form1Damage: 3,
-        form2Damage: 5,
-        form3Damage: 8,
-        burnDuration: 5,
-        burnDamage: 4,
-        burnTick: 0.5,
-        burnRadiusDiam: 3,
-        burnSlowFactor: 0.65,
-        form2Heal: 14,
-        form3Shield: 8888,
-        form3ShieldDuration: 2.5,
-        skySlowFactor: 0.75,
-        skyWindMult: 0.2,
-        groundFireDuration: 1,
-        groundFireDamage: 3,
-        groundFireTick: 0.5,
-        permanentShieldPerAttack: 3
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      cleanseInterval: 4, // Tham số cleanse interval của Ball.
+      invulnerableDuration: 1.25, // Giá trị điều chỉnh cho invulnerable duration của Ball.
+      form1Seals: 2, // Giá trị điều chỉnh cho form1 seals của Ball.
+      form2Seals: 4, // Giá trị điều chỉnh cho form2 seals của Ball.
+      form3Seals: 8, // Giá trị điều chỉnh cho form3 seals của Ball.
+      attackInterval: 1, // Giá trị điều chỉnh cho attack interval của Ball.
+      form1Damage: 3, // Giá trị điều chỉnh cho form1 damage của Ball.
+      form2Damage: 5, // Giá trị điều chỉnh cho form2 damage của Ball.
+      form3Damage: 8, // Giá trị điều chỉnh cho form3 damage của Ball.
+      burnDuration: 5, // Giá trị điều chỉnh cho burn duration của Ball.
+      burnDamage: 4, // Giá trị điều chỉnh cho burn damage của Ball.
+      burnTick: 0.5, // Giá trị điều chỉnh cho burn tick của Ball.
+      burnRadiusDiam: 3, // Giá trị điều chỉnh cho burn radius diam của Ball.
+      burnSlowFactor: 0.65, // Giá trị điều chỉnh cho burn slow factor của Ball.
+      form2Heal: 14, // Giá trị điều chỉnh cho form2 heal của Ball.
+      form3Shield: 8888, // Giá trị điều chỉnh cho form3 shield của Ball.
+      form3ShieldDuration: 2.5, // Giá trị điều chỉnh cho form3 shield duration của Ball.
+      skySlowFactor: 0.75, // Giá trị điều chỉnh cho sky slow factor của Ball.
+      skyWindMult: 0.2, // Giá trị điều chỉnh cho sky wind mult của Ball.
+      groundFireDuration: 1, // Giá trị điều chỉnh cho ground fire duration của Ball.
+      groundFireDamage: 3, // Giá trị điều chỉnh cho ground fire damage của Ball.
+      groundFireTick: 0.5, // Giá trị điều chỉnh cho ground fire tick của Ball.
+      permanentShieldPerAttack: 3, // Giá trị điều chỉnh cho permanent shield per attack của Ball.
+    };
+
+api.registerBall({
+      id: "dragon",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Tích Linh Long, thức tỉnh nhiều tầng và bùng nổ sức mạnh.'},
       details: 'Long Khí định kỳ thanh tẩy trạng thái và tích Linh Long. Đạt các mốc ấn sẽ thức tỉnh ba dạng: Long Hỏa, Kình Phong hồi 14 HP và Bầu Trời với khiên lớn. Sau thức tỉnh lần ba, mỗi 10 Linh Long dư được tiêu hao để cường hóa đòn đánh cơ bản kế tiếp thành tuyệt sát tuyệt đối, bỏ qua mọi hồi sinh.'
     });
@@ -10320,10 +10521,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100019,
   init(api) {
-    api.registerBall({
-      id: "viper",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Viper Ball',  // Tên hiển thị của Ball.
         color: '#0f6b45',  // Màu chính của thân Ball.
         secondaryColor: '#052e25',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10333,22 +10532,29 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 4,  // Sát thương gây ra khi va chạm.
         icon: '🐍'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        poisonTick: 0.5,
-        poisonDuration: 2,
-        poisonDamage: 1,
-        burnStackInterval: 0.75,
-        poisonMissPerStack: 0.045,
-        maxMissChance: 0.75,
-        strikeRangeDiam: 1,
-        strikeDelay: 0.25,
-        strikeCooldown: 0.72,
-        strikeBaseDamage: 2,
-        strikeMissingHpPct: 0.06,
-        strikeBonusStackChance: 0.5,
-        collisionHealPerStack: 1.2
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      poisonTick: 0.5, // Tham số poison tick của Ball.
+      poisonDuration: 2, // Giá trị điều chỉnh cho poison duration của Ball.
+      poisonDamage: 1, // Giá trị điều chỉnh cho poison damage của Ball.
+      burnStackInterval: 0.75, // Giá trị điều chỉnh cho burn stack interval của Ball.
+      poisonMissPerStack: 0.045, // Giá trị điều chỉnh cho poison miss per stack của Ball.
+      maxMissChance: 0.75, // Giá trị điều chỉnh cho max miss chance của Ball.
+      strikeRangeDiam: 1, // Giá trị điều chỉnh cho strike range diam của Ball.
+      strikeDelay: 0.25, // Giá trị điều chỉnh cho strike delay của Ball.
+      strikeCooldown: 0.72, // Giá trị điều chỉnh cho strike cooldown của Ball.
+      strikeBaseDamage: 2, // Giá trị điều chỉnh cho strike base damage của Ball.
+      strikeMissingHpPct: 0.06, // Giá trị điều chỉnh cho strike missing hp pct của Ball.
+      strikeBonusStackChance: 0.5, // Giá trị điều chỉnh cho strike bonus stack chance của Ball.
+      collisionHealPerStack: 1.2, // Giá trị điều chỉnh cho collision heal per stack của Ball.
+    };
+
+api.registerBall({
+      id: "viper",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Sát Thủ',desc:'Độc Chướng cộng dồn, gây sát thương theo thời gian và Nanh Độc.'},
       details: 'Độc Chướng cộng dồn gây sát thương theo thời gian và tăng tỷ lệ khiến đòn đánh trượt. Nanh Độc gây sát thương theo HP đã mất và có thể cộng thêm độc. HP nền: 90.'
     });
@@ -10372,10 +10578,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100020,
   init(api) {
-    api.registerBall({
-      id: "gamber",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Gamber Ball',  // Tên hiển thị của Ball.
         color: '#b8893d',  // Màu chính của thân Ball.
         secondaryColor: '#4b2e16',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10385,25 +10589,40 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🎲'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        skillInterval: 3.75,          // Chuỗi kỹ năng chính: mỗi 3.75 giây.
-        diceRepeatDelay: 0.75,       // Khoảng nghỉ giữa các lần đổ xúc xắc bồi.
-        bonusCastDelay: 0.75,        // Lá bài hiệu ứng 2: tung thêm một chuỗi kỹ năng sau 0,75 giây.
-        healPerCast: 2,              // Hồi máu mỗi khi bắt đầu một lần tung kỹ năng.
-        diceDamagePerPoint: 3,       // Mỗi điểm xúc xắc thắng gây 3 sát thương.
-        enemyDiceDamage: 5,          // Phần 2: sát thương cố định.
-        cardSpeed: 3,              // Tốc độ bay của lá bài (nhân Base Speed).
-        cardLife: 1.65,              // Thời gian tồn tại tối đa của lá bài.
-        cardDamageStun: 5,
-        cardStunDuration: 1,
-        cardDamageBonus: 5,
-        cardDamageCleanse: 5,
-        cardBonusPerStatus: 5,
-        cardSlowDuration: 1.25,
-        cardSlowFactor: 0.55,
-        cardSpreadDeg: 15            // Góc lệch của mỗi lá so với lá giữa.
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      skillInterval: 3.75, // Tham số skill interval của Ball.
+      // Chuỗi kỹ năng chính: mỗi 3.75 giây.
+      diceRepeatDelay: 0.75, // Giá trị điều chỉnh cho dice repeat delay của Ball.
+      // Khoảng nghỉ giữa các lần đổ xúc xắc bồi.
+      bonusCastDelay: 0.75, // Giá trị điều chỉnh cho bonus cast delay của Ball.
+      // Lá bài hiệu ứng 2: tung thêm một chuỗi kỹ năng sau 0,75 giây.
+      healPerCast: 2, // Giá trị điều chỉnh cho heal per cast của Ball.
+      // Hồi máu mỗi khi bắt đầu một lần tung kỹ năng.
+      diceDamagePerPoint: 3, // Giá trị điều chỉnh cho dice damage per point của Ball.
+      // Mỗi điểm xúc xắc thắng gây 3 sát thương.
+      enemyDiceDamage: 5, // Giá trị điều chỉnh cho enemy dice damage của Ball.
+      // Phần 2: sát thương cố định.
+      cardSpeed: 3, // Giá trị điều chỉnh cho card speed của Ball.
+      // Tốc độ bay của lá bài (nhân Base Speed).
+      cardLife: 1.65, // Giá trị điều chỉnh cho card life của Ball.
+      // Thời gian tồn tại tối đa của lá bài.
+      cardDamageStun: 5, // Giá trị điều chỉnh cho card damage stun của Ball.
+      cardStunDuration: 1, // Giá trị điều chỉnh cho card stun duration của Ball.
+      cardDamageBonus: 5, // Giá trị điều chỉnh cho card damage bonus của Ball.
+      cardDamageCleanse: 5, // Giá trị điều chỉnh cho card damage cleanse của Ball.
+      cardBonusPerStatus: 5, // Giá trị điều chỉnh cho card bonus per status của Ball.
+      cardSlowDuration: 1.25, // Giá trị điều chỉnh cho card slow duration của Ball.
+      cardSlowFactor: 0.55, // Giá trị điều chỉnh cho card slow factor của Ball.
+      cardSpreadDeg: 15            // Góc lệch của mỗi lá so với lá giữa.,
+    };
+
+api.registerBall({
+      id: "gamber",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Xúc xắc định mệnh và bài phép tạo chuỗi hiệu ứng khó đoán.'},
       details: 'Xúc xắc định mệnh quyết định hiệu ứng từng lượt. Gamber hồi máu khi bắt đầu lượt, gây sát thương xúc xắc, làm choáng và tung ba lá bài với hiệu ứng ngẫu nhiên.'
     });
@@ -10427,22 +10646,45 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100021,
   init(api) {
-    api.registerBall({
-      id: "moonshot",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Moonshot Ball', color: '#e8edf4', secondaryColor: '#8995a8',  // Tên hiển thị của Ball.
         hp: 95, maxHp: 95, radius: 18, speed: Game.state.BASE_SPEED * 0.85, contactDmg: 5, icon: '🌙'  // Lượng HP khi bắt đầu trận.
-      },
-      skillConfig: {
-        rangeDiameters: 6, gun1RangeBonus: 1.25, fireInterval: 0.24, ammoPerGun: 7,
-        switchDuration: 0.35, switchShield: 100, switchSpeed: 1.5,
-        gun1BaseDamage: 3, gun1MidBonus: 1, gun1FarBonus: 2,
-        gun2BaseDamage: 3, gun2MissingHpDamagePct: 0.02, gun2Heal: 2, gun2HealMissingPct: 0.02,
-        gun2SpeedBonus: 1.2, gun2BulletSpeedBonus: 1.3, gun2HitSpeedBonus: 1.2, gun2HitSpeedDuration: 1.75,
-        gun3BaseDamage: 4, gun3CloseBonus: 2, gun3CloseDiameters: 1, gun3ReturnSpeed: 0.5,
-        gun4Damage: 2, gun4Stun: 0.25, gun4GuardRefresh: 0.25
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      rangeDiameters: 6, // Tham số range diameters của Ball.
+      gun1RangeBonus: 1.25, // Tham số gun1 range bonus của Ball.
+      fireInterval: 0.24, // Tham số fire interval của Ball.
+      ammoPerGun: 7, // Tham số ammo per gun của Ball.
+      switchDuration: 0.35, // Giá trị điều chỉnh cho switch duration của Ball.
+      switchShield: 100, // Tham số switch shield của Ball.
+      switchSpeed: 1.5, // Tham số switch speed của Ball.
+      gun1BaseDamage: 3, // Giá trị điều chỉnh cho gun1 base damage của Ball.
+      gun1MidBonus: 1, // Tham số gun1 mid bonus của Ball.
+      gun1FarBonus: 2, // Tham số gun1 far bonus của Ball.
+      gun2BaseDamage: 3, // Giá trị điều chỉnh cho gun2 base damage của Ball.
+      gun2MissingHpDamagePct: 0.02, // Tham số gun2 missing hp damage pct của Ball.
+      gun2Heal: 2, // Tham số gun2 heal của Ball.
+      gun2HealMissingPct: 0.02, // Tham số gun2 heal missing pct của Ball.
+      gun2SpeedBonus: 1.2, // Giá trị điều chỉnh cho gun2 speed bonus của Ball.
+      gun2BulletSpeedBonus: 1.3, // Tham số gun2 bullet speed bonus của Ball.
+      gun2HitSpeedBonus: 1.2, // Tham số gun2 hit speed bonus của Ball.
+      gun2HitSpeedDuration: 1.75, // Tham số gun2 hit speed duration của Ball.
+      gun3BaseDamage: 4, // Giá trị điều chỉnh cho gun3 base damage của Ball.
+      gun3CloseBonus: 2, // Tham số gun3 close bonus của Ball.
+      gun3CloseDiameters: 1, // Tham số gun3 close diameters của Ball.
+      gun3ReturnSpeed: 0.5, // Tham số gun3 return speed của Ball.
+      gun4Damage: 2, // Giá trị điều chỉnh cho gun4 damage của Ball.
+      gun4Stun: 0.25, // Tham số gun4 stun của Ball.
+      gun4GuardRefresh: 0.25, // Tham số gun4 guard refresh của Ball.
+    };
+
+api.registerBall({
+      id: "moonshot",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Bốn vũ khí luân phiên, tự động nhắm mục tiêu và giữ khoảng cách.'},
       details: 'Luân phiên bốn vũ khí theo thứ tự ngẫu nhiên đầu trận. Mỗi vũ khí có tầm bắn, sát thương và hiệu ứng riêng; chuyển vũ khí tạo nhịp chiến đấu đặc trưng.'
     });
@@ -10466,18 +10708,30 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100022,
   init(api) {
-    api.registerBall({
-      id: "aegis",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Aegis Ball', color: '#f4d98b', secondaryColor: '#8b6428',  // Tên hiển thị của Ball.
         hp: 115, maxHp: 115, radius: 19, speed: Game.state.BASE_SPEED * 1.1, contactDmg: 5, icon: '🛡️'  // Lượng HP khi bắt đầu trận.
-      },
-      skillConfig: {
-        burnDps: 1, burnSecondsPerDamage: 1, slashCooldown: 1.25, slashDamage: 5,
-        slashRangeDiameters: 6, slashAngleDeg: 140, triggerRadiusMult: 2,
-        healBlockDuration: 6, barrierDuration: 2, fearDurationScale: 1
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      burnDps: 1, // Tham số burn dps của Ball.
+      burnSecondsPerDamage: 1, // Tham số burn seconds per damage của Ball.
+      slashCooldown: 1.25, // Tham số slash cooldown của Ball.
+      slashDamage: 5, // Tham số slash damage của Ball.
+      slashRangeDiameters: 6, // Giá trị điều chỉnh cho slash range diameters của Ball.
+      slashAngleDeg: 140, // Tham số slash angle deg của Ball.
+      triggerRadiusMult: 2, // Tham số trigger radius mult của Ball.
+      healBlockDuration: 6, // Giá trị điều chỉnh cho heal block duration của Ball.
+      barrierDuration: 2, // Tham số barrier duration của Ball.
+      fearDurationScale: 1, // Tham số fear duration scale của Ball.
+    };
+
+api.registerBall({
+      id: "aegis",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đỡ Đòn',desc:'Chuyển toàn bộ sát thương nhận vào thành thiêu đốt cộng dồn; phản chế kẻ khống chế, thanh tẩy trạng thái khi va chạm và quét kiếm thần thánh để cấm hồi máu, tước khiên.'},
       details: 'Chuyển sát thương nhận vào thành các lớp tự thiêu 1 DPS; lớp kéo dài theo lượng sát thương đã chuyển. Khống chế cứng kích hoạt Khiếp Đảm. Thánh Kiếm có tầm quét 6 đường kính Ball, góc chém rộng, gây 5 sát thương, cấm hồi HP và tước khiên; nếu va chạm khi chiêu sẵn sàng, Thánh Kiếm được kích hoạt ngay để tránh bỏ lỡ đòn. Hiệu ứng chém vàng-trắng kéo dài 0,82 giây.'
     });
@@ -10501,10 +10755,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100023,
   init(api) {
-    api.registerBall({
-      id: "bloom",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Bloom Ball',  // Tên hiển thị của Ball.
         color: '#f472b6',  // Màu chính của thân Ball.
         secondaryColor: '#7f1d4e',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10514,7 +10766,12 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '🌹'  // Biểu tượng hiển thị trong menu và HUD.
-      },
+      };
+
+api.registerBall({
+      id: "bloom",
+      replace: true,
+stats: BALL_STATS,
       profile: {role:'Hỗ Trợ',desc:'Gieo Hoa Hồng, tích Vạn Hoa để bảo vệ đồng minh và mở khóa những mốc sức mạnh vĩnh viễn.'},
       details: 'Hoa Hồng sinh ra mỗi 0,9 giây. Khi hoa hồi máu cho đồng minh, Bloom tự hồi lượng HP gấp đôi lượng hồi thực tế đồng minh nhận được. Sau 5 giây, hoa có 50% cơ hội thức tỉnh; nếu thất bại sẽ thử lại sau 5 giây, thất bại lần hai thì biến mất. Hoa thường hồi 1 HP và +1 tầng Vạn Hoa; hoa thức tỉnh hồi 3 HP và +2 tầng. Mỗi tầng giảm 1,3% sát thương nhận vào, tối đa 75%. Mốc 15%, 30%, 45% lần lượt mở Khinh Thường Kẻ Yếu, miễn nhiễm 2,25 giây + làm chậm địch 70% trong 1 giây, và một lần hồi sinh với 1 HP + 100 khiên trong 2 giây.'
     });
@@ -10538,10 +10795,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100024,
   init(api) {
-    api.registerBall({
-      id: "cosmos",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Cosmos Ball',  // Tên hiển thị của Ball.
         color: '#6d28d9',  // Màu chính của thân Ball.
         secondaryColor: '#17112f',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10551,7 +10806,12 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '🌌'  // Biểu tượng hiển thị trong menu và HUD.
-      },
+      };
+
+api.registerBall({
+      id: "cosmos",
+      replace: true,
+stats: BALL_STATS,
       profile: {role:'Hỗ Trợ',desc:'Áp đặt Vũ Trụ và Quá Tải; trong Vũ Trụ, hồi 2 HP mỗi 3 giây cho đồng minh.'},
       details: 'HP 111, tốc độ 1,1×, va chạm 1. Miễn nhiễm khống chế cứng, làm chậm, tước HP tối đa và tăng HP tối đa; không thể hồi HP. Mỗi 4,15 giây vận 2,5 giây rồi phát nổ Tinh Vân bán kính 6 đường kính Ball. Địch trúng vụ nổ nhận 5 sát thương và Câm Lặng 2,5 giây. Nếu vụ nổ hụt, Cosmos dựng môi trường Vũ Trụ vĩnh viễn, tạm vô hiệu môi trường khác và Quá Tải toàn bộ địch. Quá Tải kết thúc khi địch va chạm với Cosmos hoặc đồng minh. Trong 2v2, Cosmos chỉ tự giải Quá Tải bằng va chạm khi đồng minh đã chết/không còn đồng minh sống hoặc đồng minh còn sống là Ghost Ball; nếu đồng minh sống là Ball khác Ghost, Cosmos không thể tự giải và cần đồng minh giải. Ball vừa được giải Quá Tải không gây hiệu ứng hay sát thương va chạm trong chính lần va chạm giải hiệu ứng, nhưng Ball va vào để giải vẫn gây sát thương bình thường. Khi Vũ Trụ tan, Cosmos hồi 3 HP.'
     });
@@ -10575,10 +10835,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100025,
   init(api) {
-    api.registerBall({
-      id: "ruby",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Ruby Ball',  // Tên hiển thị của Ball.
         color: '#e00046',  // Màu chính của thân Ball.
         secondaryColor: '#510018',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10588,7 +10846,12 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.25,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '💎'  // Biểu tượng hiển thị trong menu và HUD.
-      },
+      };
+
+api.registerBall({
+      id: "ruby",
+      replace: true,
+stats: BALL_STATS,
       profile: {role:'Hỗ Trợ',desc:'Hào Quang Pha Lê bảo hộ bản thân, Trung Bình Cộng HP và khắc dấu Vụn Vỡ lên kẻ địch.'}
     });
   },
@@ -10611,10 +10874,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100026,
   init(api) {
-    api.registerBall({
-      id: "normal",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Normal Ball',  // Tên hiển thị của Ball.
         color: '#d1d5db',  // Màu chính của thân Ball.
         secondaryColor: '#64748b',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10624,7 +10885,12 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '⚪'  // Biểu tượng hiển thị trong menu và HUD.
-      },
+      };
+
+api.registerBall({
+      id: "normal",
+      replace: true,
+stats: BALL_STATS,
       profile: {role:null,desc:'Ball cơ bản dùng để kiểm thử cân bằng, không có nội tại và không thuộc phân loại vai trò nào.'},
       details: 'Không có nội tại. Ball cơ bản được tạo riêng để thử nghiệm, kiểm tra va chạm và cân bằng thông số.'
     });
@@ -10648,10 +10914,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100027,
   init(api) {
-    api.registerBall({
-      id: "pistoleer",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Pistoleer Ball',  // Tên hiển thị của Ball.
         color: '#9b3d2e',  // Màu chính của thân Ball.
         secondaryColor: '#35130f',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10661,8 +10925,30 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🤠'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { bulletSpeedMult:4, bulletDamage:2, burstInterval:3, burstDuration:1.7, bulletCount:12, bleedDuration:12, bleedBurstDamage:25, ultDuration:3, ultTicks:12, ultDamage:2, ultRangeDiameters:4.85, dashDiameters:4, ultSlowFactor:.20, postUltDelay:.75 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      bulletSpeedMult: 4, // Tham số bullet speed mult của Ball.
+      bulletDamage: 2, // Tham số bullet damage của Ball.
+      burstInterval: 3, // Tham số burst interval của Ball.
+      burstDuration: 1.7, // Tham số burst duration của Ball.
+      bulletCount: 12, // Tham số bullet count của Ball.
+      bleedDuration: 12, // Tham số bleed duration của Ball.
+      bleedBurstDamage: 25, // Tham số bleed burst damage của Ball.
+      ultDuration: 3, // Tham số ult duration của Ball.
+      ultTicks: 12, // Tham số ult ticks của Ball.
+      ultDamage: 2, // Tham số ult damage của Ball.
+      ultRangeDiameters: 4.85, // Tham số ult range diameters của Ball.
+      dashDiameters: 4, // Tham số dash diameters của Ball.
+      ultSlowFactor: .20, // Tham số ult slow factor của Ball.
+      postUltDelay: .75, // Tham số post ult delay của Ball.
+    };
+
+api.registerBall({
+      id: "pistoleer",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Xả loạt đạn kép kiểu cao bồi, tích Sĩ Gái và lướt vào vùng Hỏa Vũ liên hoàn.'},
       details: 'Mỗi 3 giây bắn 12 viên đạn trong 2 giây, xen kẽ hai hàng súng. Mỗi viên gây 2 sát thương, đặt 1 tầng Xuất Huyết trong 12 giây và cộng dồn làm chậm mục tiêu: 10%, 20%, tối đa 25%. Đủ 12 tầng Xuất Huyết sẽ tiêu thụ toàn bộ tầng để gây 25 sát thương bỏ qua khiên. Mỗi viên trúng đích tích 1 tầng Sĩ Gái; đủ 10 tầng lập tức kích hoạt Ulti: lướt 4 đường kính về phía địch gần nhất, rồi xả 12 nhịp đạn trong 3 giây, mỗi nhịp gây 1,5 sát thương trong vùng 4,85 đường kính và làm chậm bản thân cùng địch 75%. Sau Ulti, chờ 0,75 giây mới bắn loạt tiếp theo.'
     });
@@ -10686,19 +10972,37 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100028,
   init(api) {
-    api.registerBall({
-      id: "pyke",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Pyke Ball', color: '#0f766e', secondaryColor: '#071b22',  // Tên hiển thị của Ball.
         hp: 80, maxHp: 80, radius: 18, speed: Game.state.BASE_SPEED * 1.25, contactDmg: 5, icon: '🗡️'  // Lượng HP khi bắt đầu trận.
-      },
-      skillConfig: {
-        grayRatio: 0.30, lowHpGrayRatio: 0.45, lowHpThreshold: 50, grayDuration: 3.5,
-        cycle: 3.25, environmentDuration: 4, speedStartBonus: 0.65, speedEndBonus: 0.10,
-        hookDamage: 10, hookMissingHpRatio: 0.25, knifeDamage: 15, passDamage: 5, passCooldown: 0.65,
-        hookSpeed: 15.5, executeThreshold: 0.03, executeDamage: 9999, entryHeal: 3
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      grayRatio: 0.30, // Tham số gray ratio của Ball.
+      lowHpGrayRatio: 0.45, // Tham số low hp gray ratio của Ball.
+      lowHpThreshold: 50, // Tham số low hp threshold của Ball.
+      grayDuration: 3.5, // Tham số gray duration của Ball.
+      cycle: 3.25, // Giá trị điều chỉnh cho cycle của Ball.
+      environmentDuration: 4, // Tham số environment duration của Ball.
+      speedStartBonus: 0.65, // Tham số speed start bonus của Ball.
+      speedEndBonus: 0.10, // Tham số speed end bonus của Ball.
+      hookDamage: 10, // Giá trị điều chỉnh cho hook damage của Ball.
+      hookMissingHpRatio: 0.25, // Tham số hook missing hp ratio của Ball.
+      knifeDamage: 15, // Tham số knife damage của Ball.
+      passDamage: 5, // Tham số pass damage của Ball.
+      passCooldown: 0.65, // Tham số pass cooldown của Ball.
+      hookSpeed: 15.5, // Giá trị điều chỉnh cho hook speed của Ball.
+      executeThreshold: 0.03, // Tham số execute threshold của Ball.
+      executeDamage: 9999, // Tham số execute damage của Ball.
+      entryHeal: 3, // Tham số entry heal của Ball.
+    };
+
+api.registerBall({
+      id: "pyke",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Sát Thủ',desc:'Tích trữ HP xám rồi biến mất trong Biển Sâu Thẳm; móc kéo mục tiêu, phóng dao và săn đuổi kẻ địch thấp máu từ trạng thái không thể bị nhận diện.'},
       details: 'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
     });
@@ -10722,26 +11026,48 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100029,
   init(api) {
-    api.registerBall({
-      id: "wrath",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Wrath Ball', color: '#354b2b', secondaryColor: '#172316',  // Tên hiển thị của Ball.
         hp: 95, maxHp: 95, radius: 18, speed: Game.state.BASE_SPEED * 1.1, contactDmg: 5, icon: '🪓'  // Lượng HP khi bắt đầu trận.
-      },
-      skillConfig: {
-        rageMax: 100, ragePerSecond: 0, lowHpThreshold: 30, lowHpRagePerSecond: 3,
-        rageOnCollision: 10, rageOnAxeHit: 5, rageDamageRatio: 0.5,
-        rageDamageCap: 1, rageKill: 35,
-        axeRangeDiameters: 2.65, axeCooldown: 1.0, axeBaseDamage: 5,
-        axeRageDamageRatio: 0.55, axeMaxRageCost: 25,
-        axeBaseHeal: 0, axeRageHealRatio: 0.2,
-        axeHealPerRagePerMissingHp: 1, antiHealDuration: 5, antiHealFactor: 0.25,
-        followUpThreshold: 25, followUpDelay: 0.15, followUpRageGain: 5,
-        followUpMaxRageCost: 20,
-        godFormInterval: 12, godFormDuration: 5, godFormCooldown: 12,
-        godFormRage: 10, godFormHealEffect: 0.4
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      rageMax: 100, // Tham số rage max của Ball.
+      ragePerSecond: 0, // Tham số rage per second của Ball.
+      lowHpThreshold: 30, // Tham số low hp threshold của Ball.
+      lowHpRagePerSecond: 3, // Tham số low hp rage per second của Ball.
+      rageOnCollision: 10, // Giá trị điều chỉnh cho rage on collision của Ball.
+      rageOnAxeHit: 5, // Tham số rage on axe hit của Ball.
+      rageDamageRatio: 0.5, // Tham số rage damage ratio của Ball.
+      rageDamageCap: 1, // Giá trị điều chỉnh cho rage damage cap của Ball.
+      rageKill: 35, // Tham số rage kill của Ball.
+      axeRangeDiameters: 2.65, // Giá trị điều chỉnh cho axe range diameters của Ball.
+      axeCooldown: 1.0, // Tham số axe cooldown của Ball.
+      axeBaseDamage: 5, // Tham số axe base damage của Ball.
+      axeRageDamageRatio: 0.55, // Giá trị điều chỉnh cho axe rage damage ratio của Ball.
+      axeMaxRageCost: 25, // Tham số axe max rage cost của Ball.
+      axeBaseHeal: 0, // Giá trị điều chỉnh cho axe base heal của Ball.
+      axeRageHealRatio: 0.2, // Tham số axe rage heal ratio của Ball.
+      axeHealPerRagePerMissingHp: 1, // Giá trị điều chỉnh cho axe heal per rage per missing hp của Ball.
+      antiHealDuration: 5, // Tham số anti heal duration của Ball.
+      antiHealFactor: 0.25, // Tham số anti heal factor của Ball.
+      followUpThreshold: 25, // Giá trị điều chỉnh cho follow up threshold của Ball.
+      followUpDelay: 0.15, // Tham số follow up delay của Ball.
+      followUpRageGain: 5, // Tham số follow up rage gain của Ball.
+      followUpMaxRageCost: 20, // Giá trị điều chỉnh cho follow up max rage cost của Ball.
+      godFormInterval: 12, // Giá trị điều chỉnh cho god form interval của Ball.
+      godFormDuration: 5, // Tham số god form duration của Ball.
+      godFormCooldown: 12, // Tham số god form cooldown của Ball.
+      godFormRage: 10, // Giá trị điều chỉnh cho god form rage của Ball.
+      godFormHealEffect: 0.4, // Tham số god form heal effect của Ball.
+    };
+
+api.registerBall({
+      id: "wrath",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Tích Nộ theo thời gian, va chạm và sát thương; xoay rìu nặng 360° để gây sát thương, giảm hồi phục, tự hồi máu và bước vào Hóa Thần định kỳ.'}
     });
   },
@@ -10764,10 +11090,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100030,
   init(api) {
-    api.registerBall({
-      id: "warden",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Warden Ball',  // Tên hiển thị của Ball.
         color: '#a51f25',  // Màu chính của thân Ball.
         secondaryColor: '#3d1018',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10777,8 +11101,33 @@ Game.register({
         speed: Game.state.BASE_SPEED*.9,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '⛓️'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { openingGuard:2.25, firstCastDelay:3, hookCooldown:1.95, hookSpeed:10.5, hookRangeDiam:10, hookHitboxDiam:.75, hookDamage:10, suppress:1.75, stun:1.25, tether:1, dashSpeed:13, dashDuration:.42, missShield:5, missShieldDuration:2, executeMarkDuration:3.5, executeBonusMissingHp:.25, impactDamage:10 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      openingGuard: 2.25, // Tham số opening guard của Ball.
+      firstCastDelay: 3, // Tham số first cast delay của Ball.
+      hookCooldown: 1.95, // Tham số hook cooldown của Ball.
+      hookSpeed: 10.5, // Tham số hook speed của Ball.
+      hookRangeDiam: 10, // Tham số hook range diam của Ball.
+      hookHitboxDiam: .75, // Tham số hook hitbox diam của Ball.
+      hookDamage: 10, // Tham số hook damage của Ball.
+      suppress: 1.75, // Tham số suppress của Ball.
+      stun: 1.25, // Tham số stun của Ball.
+      tether: 1, // Tham số tether của Ball.
+      dashSpeed: 13, // Tham số dash speed của Ball.
+      dashDuration: .42, // Tham số dash duration của Ball.
+      missShield: 5, // Tham số miss shield của Ball.
+      missShieldDuration: 2, // Tham số miss shield duration của Ball.
+      executeMarkDuration: 3.5, // Tham số execute mark duration của Ball.
+      executeBonusMissingHp: .25, // Tham số execute bonus missing hp của Ball.
+      impactDamage: 10, // Tham số impact damage của Ball.
+    };
+
+api.registerBall({
+      id: "warden",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Hỗ Trợ',desc:'Bảo hộ đồng minh lúc khai trận, phóng xích lưỡi liềm linh hỏa để Đàn Áp và Choáng, sau đó lao theo xích, hoán đổi vị trí đồng minh và đặt Án Tử.'},
       details: 'Khai trận: Warden và đồng minh nhận Bất Tử + Miễn Khống Chế trong 2,25 giây. Sau 3 giây, phóng Xích Linh Hỏa có lưỡi liềm. Móc trúng gây 10 sát thương xuyên khiên, Đàn Áp 1,75 giây (mọi sát thương bỏ qua khiên, không nhận khiên mới) và Choáng 1,25 giây. Sau 1 giây, Warden lao theo xích; khi chạm địch gây 10 sát thương, đặt Án Tử 3,5 giây và đổi chỗ với một đồng minh còn sống. Án Tử không thể xóa/cộng dồn/trượt bởi Độc Chướng; đòn sát thương kế tiếp cộng thêm 25% HP đã mất của mục tiêu. Xích hụt hoặc cú lao bị ngắt sẽ thu hồi và cấp 5 khiên trong 2 giây.'
     });
@@ -10802,10 +11151,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100031,
   init(api) {
-    api.registerBall({
-      id: "qi",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Qi Ball',  // Tên hiển thị của Ball.
         color: '#f28c28',  // Màu chính của thân Ball.
         secondaryColor: '#78350f',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10815,8 +11162,40 @@ Game.register({
         speed: Game.state.BASE_SPEED*1.25,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 7,  // Sát thương gây ra khi va chạm.
         icon: '🌀'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { wallSpeedBonus:.25, speedBonusDuration:2.25, maxSpeedStacks:2, dashDelay:.35, dashDiam:4, dashHitDiam:1, dashDamage:7, slowDuration:.5, slowFactor:.25, ringRadiusDiam:.6, ringDistanceDiam:4, ringDamage:14, burnDamage:1, burnDuration:5, ultStacks:4, ultDashUnits:4, ultDashDamage:7, ultShield:100, ultShieldDuration:3, windWidthDiam:3.25, windLengthDiam:4.5, windSpeedMult:1.75, wallStun:2, wallDamage:18 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      wallSpeedBonus: .25, // Tham số wall speed bonus của Ball.
+      speedBonusDuration: 2.25, // Tham số speed bonus duration của Ball.
+      maxSpeedStacks: 2, // Tham số max speed stacks của Ball.
+      dashDelay: .35, // Tham số dash delay của Ball.
+      dashDiam: 4, // Tham số dash diam của Ball.
+      dashHitDiam: 1, // Tham số dash hit diam của Ball.
+      dashDamage: 7, // Tham số dash damage của Ball.
+      slowDuration: .5, // Tham số slow duration của Ball.
+      slowFactor: .25, // Tham số slow factor của Ball.
+      ringRadiusDiam: .6, // Tham số ring radius diam của Ball.
+      ringDistanceDiam: 4, // Tham số ring distance diam của Ball.
+      ringDamage: 14, // Tham số ring damage của Ball.
+      burnDamage: 1, // Tham số burn damage của Ball.
+      burnDuration: 5, // Tham số burn duration của Ball.
+      ultStacks: 4, // Tham số ult stacks của Ball.
+      ultDashUnits: 4, // Tham số ult dash units của Ball.
+      ultDashDamage: 7, // Tham số ult dash damage của Ball.
+      ultShield: 100, // Tham số ult shield của Ball.
+      ultShieldDuration: 3, // Tham số ult shield duration của Ball.
+      windWidthDiam: 3.25, // Tham số wind width diam của Ball.
+      windLengthDiam: 4.5, // Tham số wind length diam của Ball.
+      windSpeedMult: 1.75, // Tham số wind speed mult của Ball.
+      wallStun: 2, // Tham số wall stun của Ball.
+      wallDamage: 18, // Tham số wall damage của Ball.
+    };
+
+api.registerBall({
+      id: "qi",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Sát Thủ',desc:'Tận dụng va chạm tường để tăng tốc, lướt xuyên mục tiêu và ném Luân Nguyên Tố ngẫu nhiên; tích đủ bốn lần trúng đòn để tung Cuồng Phong.'},
       details: 'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.'
     });
@@ -10840,10 +11219,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100032,
   init(api) {
-    api.registerBall({
-      id: "kitty",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Kitty Ball',  // Tên hiển thị của Ball.
         color: '#b98a62',  // Màu chính của thân Ball.
         secondaryColor: '#704b35',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10853,7 +11230,12 @@ Game.register({
         speed: Game.state.BASE_SPEED*1.15,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '🐈'  // Biểu tượng hiển thị trong menu và HUD.
-      },
+      };
+
+api.registerBall({
+      id: "kitty",
+      replace: true,
+stats: BALL_STATS,
       profile: {role:'Sát Thủ',desc:'Kitty phát hiện kẻ địch trong tầm 3,75 đường kính Ball, nhận 5 Khiên Vĩnh Viễn và tăng 100% tốc độ trong 3 giây để Lao Vào. Khi trúng địch, Kitty gây 3 sát thương, Choáng 2 giây và đặt 1 tầng Mèo Cào vĩnh viễn (tối đa 999 tầng trên mỗi mục tiêu). Dạng 1: sau mỗi lần Lao Vào trúng, Kitty nhận 3 Khiên Vĩnh Viễn cho mỗi tầng Mèo Cào trên mục tiêu. Dạng 2: mỗi tầng Mèo Cào đã có trên mục tiêu tăng 3 sát thương cho cú Lao Vào trúng tiếp theo.'},
       details: 'HP 110 · Va chạm 0 · Tốc độ 1,15×. Khi kẻ địch vào phạm vi 3,75 đường kính Ball, Kitty nhận 5 Khiên Vĩnh Viễn, tăng 100% tốc độ trong 3 giây và tự hướng về mục tiêu. Mỗi mục tiêu có hồi chiêu riêng 1,5 giây. Khi Lao Vào trúng mục tiêu, Kitty kết thúc tăng tốc, gây 3 sát thương và Choáng 2 giây, đồng thời cộng 1 tầng Mèo Cào (tối đa 16 tầng tổng trên mỗi mục tiêu). Mỗi lần hiệu ứng xóa Mèo Cào chỉ loại bỏ 50% số tầng hiện tại, làm tròn lên. Dạng 1: sau khi cộng tầng, Kitty nhận 3 Khiên Vĩnh Viễn cho mỗi tầng Mèo Cào trên mục tiêu. Dạng 2: gây thêm 3 sát thương cho mỗi tầng Mèo Cào đã có trên mục tiêu trước cú Lao Vào đó. Sau va chạm Kitty bật ngược hướng di chuyển để tách khỏi địch. Dấu chân mèo xuất hiện cả khi đi bình thường; lúc trúng địch có dấu chân viền hồng phóng to rồi tan.'
     });
@@ -10877,10 +11259,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100033,
   init(api) {
-    api.registerBall({
-      id: "warriorvessel",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Warrior Vessel Ball',  // Tên hiển thị của Ball.
         color: '#6b7280',  // Màu chính của thân Ball.
         secondaryColor: '#111827',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10890,8 +11270,31 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { awakening:12, awakenedMaxHp:120, collision:10, speedMult:1.35, spearWindup:2.25, spearRangeDiam:4.75, spearDamage:25, spearHeal:12, sharedDeathDuration:7, humanSpeedPerHit:.02, humanSpeedDuration:5, maxHumanSpeedStacks:15, selfDeathChancePerDamage:.0025, funeralMaxHpLoss:20, funeralDamage:20 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      awakening: 12, // Tham số awakening của Ball.
+      awakenedMaxHp: 120, // Tham số awakened max hp của Ball.
+      collision: 10, // Tham số collision của Ball.
+      speedMult: 1.35, // Tham số speed mult của Ball.
+      spearWindup: 2.25, // Tham số spear windup của Ball.
+      spearRangeDiam: 4.75, // Tham số spear range diam của Ball.
+      spearDamage: 25, // Tham số spear damage của Ball.
+      spearHeal: 12, // Tham số spear heal của Ball.
+      sharedDeathDuration: 7, // Tham số shared death duration của Ball.
+      humanSpeedPerHit: .02, // Tham số human speed per hit của Ball.
+      humanSpeedDuration: 5, // Tham số human speed duration của Ball.
+      maxHumanSpeedStacks: 15, // Tham số max human speed stacks của Ball.
+      selfDeathChancePerDamage: .0025, // Tham số self death chance per damage của Ball.
+      funeralMaxHpLoss: 20, // Tham số funeral max hp loss của Ball.
+      funeralDamage: 20, // Tham số funeral damage của Ball.
+    };
+
+api.registerBall({
+      id: "warriorvessel",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Vật chủ chiến binh: thức tỉnh thành Indweller, dùng Death Spear kích hoạt Shared Death và áp đặt Last Funeral.'},
       details: 'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.'
     });
@@ -10915,10 +11318,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100034,
   init(api) {
-    api.registerBall({
-      id: "seraphvessel",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Seraph Vessel Ball',  // Tên hiển thị của Ball.
         color: '#f5e6b8',  // Màu chính của thân Ball.
         secondaryColor: '#9b7d3b',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10928,8 +11329,37 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '✧'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, forcedDuration:4, silenceDuration:2, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:1.5, fearDuration:6, environmentFailChance:.5, failHeal:15 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      awakening: 12, // Tham số awakening của Ball.
+      awakenedMaxHp: 140, // Tham số awakened max hp của Ball.
+      purgeWindup: 2, // Tham số purge windup của Ball.
+      purgeShield: 30, // Tham số purge shield của Ball.
+      pressureDuration: 5, // Tham số pressure duration của Ball.
+      nailInterval: 3.5, // Tham số nail interval của Ball.
+      nailCount: 3, // Tham số nail count của Ball.
+      nailWidthDiam: .35, // Tham số nail width diam của Ball.
+      nailSpeedMult: 2.5, // Tham số nail speed mult của Ball.
+      nailSpreadDeg: 12, // Tham số nail spread deg của Ball.
+      nailDamage: 6, // Tham số nail damage của Ball.
+      forcedSpeedMult: 1.5, // Tham số forced speed mult của Ball.
+      forcedDuration: 4, // Tham số forced duration của Ball.
+      silenceDuration: 2, // Tham số silence duration của Ball.
+      bleedDuration: 10, // Tham số bleed duration của Ball.
+      bleedDps: 1, // Tham số bleed dps của Ball.
+      healingReduction: .25, // Tham số healing reduction của Ball.
+      wallStun: 1.5, // Tham số wall stun của Ball.
+      fearDuration: 6, // Tham số fear duration của Ball.
+      environmentFailChance: .5, // Tham số environment fail chance của Ball.
+      failHeal: 15, // Tham số fail heal của Ball.
+    };
+
+api.registerBall({
+      id: "seraphvessel",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Hỗ Trợ',desc:'Vật chủ thiên sứ: thanh tẩy trạng thái toàn đội, áp đặt Divine Pressure và bắn Divine Nails đẩy đối thủ vào tường.'},
       details: 'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 1,5 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).'
     });
@@ -10953,10 +11383,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100035,
   init(api) {
-    api.registerBall({
-      id: "nogitsune",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Nogitsune Ball',  // Tên hiển thị của Ball.
         color: '#fffdf5',  // Màu chính của thân Ball.
         secondaryColor: '#9b382b',  // Màu phụ dùng cho viền và điểm sáng.
@@ -10966,8 +11394,28 @@ Game.register({
         speed: Game.state.BASE_SPEED*.99,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 9,  // Sát thương gây ra khi va chạm.
         icon: '🦊'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { charmThreshold:.5, foxCycle:2.5, foxCount:3, foxArmDelay:1.25, foxSpeedMult:1.5, foxDamage:2, foxHeal:1, cycleReductionPerDamage:.02, minFoxCycle:.35, executionWaveDamage:5, executionWaveRadius:220, executionWaveDuration:.78 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      charmThreshold: .5, // Tham số charm threshold của Ball.
+      foxCycle: 2.5, // Tham số fox cycle của Ball.
+      foxCount: 3, // Tham số fox count của Ball.
+      foxArmDelay: 1.25, // Tham số fox arm delay của Ball.
+      foxSpeedMult: 1.5, // Tham số fox speed mult của Ball.
+      foxDamage: 2, // Tham số fox damage của Ball.
+      foxHeal: 1, // Tham số fox heal của Ball.
+      cycleReductionPerDamage: .02, // Tham số cycle reduction per damage của Ball.
+      minFoxCycle: .35, // Tham số min fox cycle của Ball.
+      executionWaveDamage: 5, // Tham số execution wave damage của Ball.
+      executionWaveRadius: 220, // Tham số execution wave radius của Ball.
+      executionWaveDuration: .78, // Tham số execution wave duration của Ball.
+    };
+
+api.registerBall({
+      id: "nogitsune",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Hào quang trắng lấp lánh phủ ánh đỏ gỉ sét. Khi kẻ địch xuống dưới 50% HP, Nogitsune đặt Lá Chắn Linh Hồn bằng HP còn lại và tích Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tung Sát Khí kết liễu; Ngọn Lửa Hồ Ly tự săn mục tiêu, phá Lá Chắn Linh Hồn, gây sát thương và hồi máu.'},
       details: 'HP 99, sát thương va chạm 9, tốc độ 0,99×. Chỉ lần đầu mỗi mục tiêu xuống dưới 50% HP, Nogitsune nhận 1 tầng Mị Hoặc theo tên Ball và đặt Lá Chắn Linh Hồn vĩnh viễn bằng HP hiện tại của mục tiêu; hồi lên trên 50% rồi tụt xuống lần nữa không nhận thêm Mị Hoặc từ ngưỡng HP. Lá Chắn Linh Hồn chỉ chặn sát thương từ chính Nogitsune; sát thương của Nogitsune ưu tiên phá lớp chắn này. Khi lớp chắn vỡ, nhận thêm 1 tầng Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tiêu hao chúng để tung Sát Khí: kết liễu chắc chắn mục tiêu, bỏ qua bất tử/miễn sát thương nhưng vẫn cho phép nội tại hồi sinh; sóng Sát Khí gây 5 sát thương lên các địch khác trúng phải. Mỗi 2,5 giây triệu hồi 3 Ngọn Lửa Hồ Ly, quay quanh Nogitsune 1 giây rồi bay tới mục tiêu có Lá Chắn Linh Hồn thấp nhất (nếu chưa có thì chọn địch ít HP nhất), tốc độ 1,5×, mỗi ngọn gây 2 sát thương và hồi Nogitsune 2 HP khi trúng. Mỗi 1 sát thương Nogitsune gây ra (kể cả sát thương bị mọi loại lá chắn hấp thụ) giảm chu kỳ kế tiếp 0,02 giây, tối thiểu 0,35 giây.'
     });
@@ -10991,10 +11439,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100036,
   init(api) {
-    api.registerBall({
-      id: "hakumen",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Hakumen Ball',  // Tên hiển thị của Ball.
         color: '#eaf5ff',  // Màu chính của thân Ball.
         secondaryColor: '#789bc8',  // Màu phụ dùng cho viền và điểm sáng.
@@ -11004,8 +11450,28 @@ Game.register({
         speed: Game.state.BASE_SPEED*1.2,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 2,  // Sát thương gây ra khi va chạm.
         icon: '🌙'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { moonShieldMax:500, passiveShieldPerSecond:3, hpSacrifice:3, hpSacrificeInterval:3, moonStrikeInterval:4.5, moonStrikeConsumeRatio:.5, moonStrikeBaseDamage:5, moonStrikeShieldDamageRatio:3.25, moonStrikeRadiusDiameters:6.15, moonStrikeRestoreBase:5, moonlitDuration:5.5, moonlitHealShare:1 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      moonShieldMax: 500, // Tham số moon shield max của Ball.
+      passiveShieldPerSecond: 3, // Tham số passive shield per second của Ball.
+      hpSacrifice: 3, // Tham số hp sacrifice của Ball.
+      hpSacrificeInterval: 3, // Tham số hp sacrifice interval của Ball.
+      moonStrikeInterval: 4.5, // Tham số moon strike interval của Ball.
+      moonStrikeConsumeRatio: .5, // Tham số moon strike consume ratio của Ball.
+      moonStrikeBaseDamage: 5, // Tham số moon strike base damage của Ball.
+      moonStrikeShieldDamageRatio: 3.25, // Tham số moon strike shield damage ratio của Ball.
+      moonStrikeRadiusDiameters: 6.15, // Tham số moon strike radius diameters của Ball.
+      moonStrikeRestoreBase: 5, // Tham số moon strike restore base của Ball.
+      moonlitDuration: 5.5, // Tham số moonlit duration của Ball.
+      moonlitHealShare: 1, // Tham số moonlit heal share của Ball.
+    };
+
+api.registerBall({
+      id: "hakumen",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Nguyệt Thuẫn vĩnh viễn lấp lánh như pha lê, ưu tiên chặn sát thương và bảo vệ Hakumen khỏi khống chế. Triệu hồi Nguyệt Quang rực rỡ, để lại Trăng Non trên kẻ địch.'},
       details: 'HP 100, sát thương va chạm 2, tốc độ 1,2×. Mỗi giây nhận 1 Nguyệt Thuẫn; mỗi 3 giây có thể hiến 3 HP (không thể tự hiến nếu HP còn 20 trở xuống) để nhận 3 Nguyệt Thuẫn. Hồi HP và khiên vĩnh viễn nhận được chuyển thành Nguyệt Thuẫn sau 0,25 giây; Nguyệt Thuẫn vĩnh viễn tối đa 500 và hấp thụ trước khiên thường. Khi có Nguyệt Thuẫn, Hakumen miễn khống chế và bất động. Mỗi 4,75 giây tiêu hao 50% Nguyệt Thuẫn để giáng Nguyệt Quang trong bán kính 5 đường kính Ball, gây 5 + 150% lượng khiên tiêu hao; hồi 5 Nguyệt Thuẫn cộng sát thương thực tế gây ra. Kẻ địch trúng chiêu nhận Trăng Non 5,5 giây; 75% HP hồi phục của chúng được chia thành Nguyệt Thuẫn cho Hakumen sau 0,25 giây.'
     });
@@ -11029,10 +11495,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100037,
   init(api) {
-    api.registerBall({
-      id: "snowy",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Snowy Ball',  // Tên hiển thị của Ball.
         color: '#dff7ff',  // Màu chính của thân Ball.
         secondaryColor: '#8bd5f2',  // Màu phụ dùng cho viền và điểm sáng.
@@ -11042,8 +11506,24 @@ Game.register({
         speed: Game.state.BASE_SPEED*1.15,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 4,  // Sát thương gây ra khi va chạm.
         icon: '❄️'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { throwInterval:1.5, snowballDamage:4, frostbiteDuration:10, maxFrostbiteStacks:5, slowPerStack:.2, damageReductionPerStack:.1, freezeBreakDelay:3, freezeBreakDamage:10 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      throwInterval: 1.5, // Tham số throw interval của Ball.
+      snowballDamage: 4, // Tham số snowball damage của Ball.
+      frostbiteDuration: 10, // Tham số frostbite duration của Ball.
+      maxFrostbiteStacks: 5, // Tham số max frostbite stacks của Ball.
+      slowPerStack: .2, // Tham số slow per stack của Ball.
+      damageReductionPerStack: .1, // Tham số damage reduction per stack của Ball.
+      freezeBreakDelay: 3, // Tham số freeze break delay của Ball.
+      freezeBreakDamage: 10, // Tham số freeze break damage của Ball.
+    };
+
+api.registerBall({
+      id: "snowy",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Hỗ Trợ',desc:'Ném cầu tuyết vào kẻ địch gây nhiều sát thương nhất. Frostbite cộng dồn làm chậm và giảm sát thương; đủ 5 tầng sẽ đóng băng mục tiêu cho đến khi bị phá vỡ.'}
     });
   },
@@ -11066,10 +11546,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100038,
   init(api) {
-    api.registerBall({
-      id: "plague",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Plague Doctor Ball',  // Tên hiển thị của Ball.
         color: '#090e0b',  // Màu chính của thân Ball.
         secondaryColor: '#22c55e',  // Màu phụ dùng cho viền và điểm sáng.
@@ -11079,8 +11557,25 @@ Game.register({
         speed: Game.state.BASE_SPEED*.85,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '☣️'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { throwInterval:2, baseDamage:4, shieldDamageRatio:.3, plagueDuration:14, maxPlagueStacks:50, missingHpDamagePerStack:.0033, expiryFollowupChance:.35, expiryFollowupDelay:1, projectileSpeed:480 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      throwInterval: 2, // Tham số throw interval của Ball.
+      baseDamage: 4, // Tham số base damage của Ball.
+      shieldDamageRatio: .3, // Tham số shield damage ratio của Ball.
+      plagueDuration: 14, // Tham số plague duration của Ball.
+      maxPlagueStacks: 50, // Tham số max plague stacks của Ball.
+      missingHpDamagePerStack: .0033, // Tham số missing hp damage per stack của Ball.
+      expiryFollowupChance: .35, // Tham số expiry followup chance của Ball.
+      expiryFollowupDelay: 1, // Tham số expiry followup delay của Ball.
+      projectileSpeed: 480, // Tham số projectile speed của Ball.
+    };
+
+api.registerBall({
+      id: "plague",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Xạ Thủ',desc:'Phóng đạn dịch bệnh tự truy đuổi mục tiêu, gây sát thương dựa trên tổng khiên hiện tại. Plague cộng dồn tối đa 20 tầng, bào mòn HP đã mất mỗi giây và khi tự hết hạn sẽ kích hoạt đạn truy kích.'}
     });
   },
@@ -11103,10 +11598,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100039,
   init(api) {
-    api.registerBall({
-      id: "leviathan",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Leviathan Ball',  // Tên hiển thị của Ball.
         color: '#063b58',  // Màu chính của thân Ball.
         secondaryColor: '#021b2a',  // Màu phụ dùng cho viền và điểm sáng.
@@ -11116,8 +11609,27 @@ Game.register({
         speed: Game.state.BASE_SPEED*0.8,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 6,  // Sát thương gây ra khi va chạm.
         icon: '🌊'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { coldDuration:4.5, skillInterval:2, enemySlowFactor:0.5, enemySlowDuration:1, selfSpeedStealCap:0.30, sharkDamage:10, sharkWidthDiameters:2.5, sharkSpeedMultiplier:2, sharkHeal:3, sharkRedirectRangeDiameters:4, sharkBodyLengthDiameters:2 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      coldDuration: 4.5, // Tham số cold duration của Ball.
+      skillInterval: 2, // Tham số skill interval của Ball.
+      enemySlowFactor: 0.5, // Tham số enemy slow factor của Ball.
+      enemySlowDuration: 1, // Tham số enemy slow duration của Ball.
+      selfSpeedStealCap: 0.30, // Tham số self speed steal cap của Ball.
+      sharkDamage: 10, // Tham số shark damage của Ball.
+      sharkWidthDiameters: 2.5, // Tham số shark width diameters của Ball.
+      sharkSpeedMultiplier: 2, // Tham số shark speed multiplier của Ball.
+      sharkHeal: 3, // Tham số shark heal của Ball.
+      sharkRedirectRangeDiameters: 4, // Tham số shark redirect range diameters của Ball.
+      sharkBodyLengthDiameters: 2, // Tham số shark body length diameters của Ball.
+    };
+
+api.registerBall({
+      id: "leviathan",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đỡ Đòn',desc:'Mỗi lần thật sự nhận sát thương tạo Lạnh Giá để chặn đòn kế tiếp; khi Lạnh Giá bị tiêu hao, tích Phẫn Nộ. Tiêu hao Phẫn Nộ để cướp tốc độ toàn bộ địch và phóng Sóng Cá Mập xuyên chiến trường.'},
       details: 'HP 110, tốc độ 0,8×, sát thương va chạm 6. Mỗi lần thực sự nhận sát thương (kể cả sát thương làm tiêu hao khiên và từng tick sát thương theo thời gian), nhận Lạnh Giá 4,5 giây. Lạnh Giá chặn hoàn toàn một lần sát thương kế tiếp rồi biến mất; sát thương bị chặn không được tính là đã nhận sát thương. Khi Lạnh Giá chặn đòn, nhận 1 Phẫn Nộ. Mỗi 4 giây, nếu có Phẫn Nộ, tiêu hao 1 tầng để tung Sóng Cá Mập; lần đầu có Phẫn Nộ sẽ tung ngay. Kỹ năng cướp 50% tốc độ hiện tại của mọi địch trong 1 giây, cộng lượng tốc độ cướp được cho Leviathan nhưng giới hạn tối đa +30% tốc độ nền. Sóng Cá Mập rộng 2,5 đường kính Ball, lao theo đường thẳng tới tường với tốc độ 2× Leviathan, xuyên nhiều mục tiêu. Gây 10 sát thương cộng chênh lệch HP: 100% nếu Leviathan nhiều HP hơn, 50% nếu ít HP hơn (sát thương thêm tối thiểu 1). Mỗi mục tiêu trúng đòn hồi Leviathan 3 HP. Mục tiêu trong phạm vi 4 đường kính Ball khi trúng sóng bị lệch vector vận tốc theo hướng sóng.'
     });
@@ -11141,10 +11653,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100040,
   init(api) {
-    api.registerBall({
-      id: "raven",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Raven Ball',  // Tên hiển thị của Ball.
         color: '#17191d',  // Màu chính của thân Ball.
         secondaryColor: '#9ca3af',  // Màu phụ dùng cho viền và điểm sáng.
@@ -11154,8 +11664,31 @@ Game.register({
         speed: Game.state.BASE_SPEED*.95,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🪶'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { knifeInterval:3, knifeSpeed:500, knifeDamage:3, knifeSlowDuration:1.5, knifeSlowFactor:.7, woundDuration:4, maxWoundStacks:4, graveRadiusDiameters:2, graveHeal:20, reviveHp:40, deathHeal:10, selfHeal:10, selfHealInterval:3, allyDrain:5, allyDrainInterval:1 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      knifeInterval: 3, // Tham số knife interval của Ball.
+      knifeSpeed: 500, // Tham số knife speed của Ball.
+      knifeDamage: 3, // Tham số knife damage của Ball.
+      knifeSlowDuration: 1.5, // Tham số knife slow duration của Ball.
+      knifeSlowFactor: .7, // Tham số knife slow factor của Ball.
+      woundDuration: 4, // Tham số wound duration của Ball.
+      maxWoundStacks: 4, // Tham số max wound stacks của Ball.
+      graveRadiusDiameters: 2, // Tham số grave radius diameters của Ball.
+      graveHeal: 20, // Tham số grave heal của Ball.
+      reviveHp: 40, // Tham số revive hp của Ball.
+      deathHeal: 10, // Tham số death heal của Ball.
+      selfHeal: 10, // Tham số self heal của Ball.
+      selfHealInterval: 3, // Tham số self heal interval của Ball.
+      allyDrain: 5, // Tham số ally drain của Ball.
+      allyDrainInterval: 1, // Tham số ally drain interval của Ball.
+    };
+
+api.registerBall({
+      id: "raven",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Hỗ Trợ',desc:'Để lại Nấm Mồ vĩnh viễn khi đồng minh gục ngã; Raven có thể chạm mộ để hồi sinh đồng minh. Nấm Mồ thanh tẩy ngẫu nhiên trạng thái và phong ấn nội tại kẻ địch. Raven phóng chuỗi dao bạc xuyên thấu, gây Vết Sâu và làm chậm.'}
     });
   },
@@ -11178,10 +11711,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100041,
   init(api) {
-    api.registerBall({
-      id: "marionette",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Marionette Ball',  // Tên hiển thị của Ball.
         color: '#1769aa',  // Màu chính của thân Ball.
         secondaryColor: '#8ab9d8',  // Màu phụ dùng cho viền và điểm sáng.
@@ -11191,8 +11722,28 @@ Game.register({
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🧿'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: { shieldInterval:3, shieldAmount:6, watchInterval:6, watchRadiusDiameters:6, pullSpeedMult:2.35, gearInterval:2, gearDamage:5, gearRadiusDiameters:3.25, gearHaste:1, gearHasteMult:1.3, puppetDamageReduction:.15, puppetMinHp:10 },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      shieldInterval: 3, // Tham số shield interval của Ball.
+      shieldAmount: 6, // Tham số shield amount của Ball.
+      watchInterval: 6, // Tham số watch interval của Ball.
+      watchRadiusDiameters: 6, // Tham số watch radius diameters của Ball.
+      pullSpeedMult: 2.35, // Tham số pull speed mult của Ball.
+      gearInterval: 2, // Tham số gear interval của Ball.
+      gearDamage: 5, // Tham số gear damage của Ball.
+      gearRadiusDiameters: 3.25, // Tham số gear radius diameters của Ball.
+      gearHaste: 1, // Tham số gear haste của Ball.
+      gearHasteMult: 1.3, // Tham số gear haste mult của Ball.
+      puppetDamageReduction: .15, // Tham số puppet damage reduction của Ball.
+      puppetMinHp: 10, // Tham số puppet min hp của Ball.
+    };
+
+api.registerBall({
+      id: "marionette",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Hỗ Trợ',desc:'Liên kết một đồng minh thành Con Rối Vô Tri: bảo vệ khỏi tử vong, khống chế và làm chậm; cấp khiên, kéo đồng minh khỏi đòn nhắm tới và kích hoạt bánh răng gây sát thương.'},
       details: 'HP 110, sát thương va chạm 5, tốc độ 1,00×. Liên kết một đồng minh thành Con Rối Vô Tri: khi Marionette còn sống, đồng minh có HP tối thiểu 10, không thể chết, miễn nhiễm khống chế/bất động/làm chậm và giảm 15% sát thương nhận vào. Mỗi 3 giây cấp 6 khiên. Vùng Quan Sát bán kính 6 đường kính Ball phát hiện đòn đánh nhắm vào Con Rối và kéo Con Rối về Marionette với tốc độ 2,35×; vùng đóng lại 6 giây. Mỗi 2 giây bánh răng quanh cả hai gây 5 sát thương trong bán kính 3,25 đường kính Ball và tăng 30% tốc độ trong 1 giây.'
     });
@@ -11216,10 +11767,8 @@ Game.register({
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
   priority: 100042,
   init(api) {
-    api.registerBall({
-      id: "oniTengu",
-      replace: true,
-      stats: {
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
         name: 'Oni Tengu Ball',  // Tên hiển thị của Ball.
         color: '#8f1724',  // Màu chính của thân Ball.
         secondaryColor: '#b8b9bd',  // Màu phụ dùng cho viền và điểm sáng.
@@ -11229,25 +11778,47 @@ Game.register({
         speed: Game.state.BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 8,  // Sát thương gây ra khi va chạm.
         icon: '👺'  // Biểu tượng hiển thị trong menu và HUD.
-      },
-      skillConfig: {
-        auraRadiusDiameters: 3.5,       // Bán kính vùng Sát Khí tính theo đường kính Ball.
-        slashAngleDegrees: 125,         // Góc quạt của mỗi nhát chém.
-        slashRadiusDiameters: 4,        // Tầm chém tính theo đường kính Ball.
-        slashDamage: 3,                 // Sát thương trực tiếp của mỗi nhát chém.
-        auraCooldown: 4,                // Thời gian Sát Khí biến mất sau khi kích hoạt (giây).
-        auraHeal: 2,                    // HP hồi khi một vùng Sát Khí được kích hoạt.
-        statusDuration: 6,              // Thời gian tồn tại mỗi tầng Viêm Hỏa / Vô Hồn (giây).
-        statusTickInterval: 0.4,        // Chu kỳ sát thương theo thời gian (giây).
-        flameCurrentHpRatio: 0.02,      // Mỗi tầng Viêm Hỏa gây 1% HP hiện tại mỗi nhịp.
-        soulMissingHpRatio: 0.02,       // Mỗi tầng Vô Hồn gây 1% HP đã mất mỗi nhịp.
-        karmaMaxHpBonus: 2,             // Mỗi tầng Oan Nghiệp tăng vĩnh viễn 2 HP tối đa.
-        karmaHeal: 2,                   // Mỗi tầng Oan Nghiệp hồi ngay 2 HP.
-        karmaSlowFactor: 0.7,           // Combo làm chậm địch còn 70% tốc độ (giảm 30%).
-        karmaSlowDuration: 1.25,        // Thời gian làm chậm toàn bộ địch (giây).
-        karmaReapplyChance: 0.4,        // Xác suất 40% tái áp dụng ngẫu nhiên một loại Nghiệp.
-        slashEffectDuration: 0.24      // Thời lượng hiển thị vệt chém (giây).
-      },
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      auraRadiusDiameters: 3.5, // Tham số aura radius diameters của Ball.
+      // Bán kính vùng Sát Khí tính theo đường kính Ball.
+      slashAngleDegrees: 125, // Giá trị điều chỉnh cho slash angle degrees của Ball.
+      // Góc quạt của mỗi nhát chém.
+      slashRadiusDiameters: 4, // Giá trị điều chỉnh cho slash radius diameters của Ball.
+      // Tầm chém tính theo đường kính Ball.
+      slashDamage: 3, // Giá trị điều chỉnh cho slash damage của Ball.
+      // Sát thương trực tiếp của mỗi nhát chém.
+      auraCooldown: 4, // Giá trị điều chỉnh cho aura cooldown của Ball.
+      // Thời gian Sát Khí biến mất sau khi kích hoạt (giây).
+      auraHeal: 2, // Giá trị điều chỉnh cho aura heal của Ball.
+      // HP hồi khi một vùng Sát Khí được kích hoạt.
+      statusDuration: 6, // Giá trị điều chỉnh cho status duration của Ball.
+      // Thời gian tồn tại mỗi tầng Viêm Hỏa / Vô Hồn (giây).
+      statusTickInterval: 0.4, // Giá trị điều chỉnh cho status tick interval của Ball.
+      // Chu kỳ sát thương theo thời gian (giây).
+      flameCurrentHpRatio: 0.02, // Giá trị điều chỉnh cho flame current hp ratio của Ball.
+      // Mỗi tầng Viêm Hỏa gây 1% HP hiện tại mỗi nhịp.
+      soulMissingHpRatio: 0.02, // Giá trị điều chỉnh cho soul missing hp ratio của Ball.
+      // Mỗi tầng Vô Hồn gây 1% HP đã mất mỗi nhịp.
+      karmaMaxHpBonus: 2, // Giá trị điều chỉnh cho karma max hp bonus của Ball.
+      // Mỗi tầng Oan Nghiệp tăng vĩnh viễn 2 HP tối đa.
+      karmaHeal: 2, // Giá trị điều chỉnh cho karma heal của Ball.
+      // Mỗi tầng Oan Nghiệp hồi ngay 2 HP.
+      karmaSlowFactor: 0.7, // Giá trị điều chỉnh cho karma slow factor của Ball.
+      // Combo làm chậm địch còn 70% tốc độ (giảm 30%).
+      karmaSlowDuration: 1.25, // Giá trị điều chỉnh cho karma slow duration của Ball.
+      // Thời gian làm chậm toàn bộ địch (giây).
+      karmaReapplyChance: 0.4, // Giá trị điều chỉnh cho karma reapply chance của Ball.
+      // Xác suất 40% tái áp dụng ngẫu nhiên một loại Nghiệp.
+      slashEffectDuration: 0.24      // Thời lượng hiển thị vệt chém (giây).,
+    };
+
+api.registerBall({
+      id: "oniTengu",
+      replace: true,
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {role:'Đấu Sĩ',desc:'Sát Khí chia thành Vùng Lửa và Vùng Hồn cố định theo trục dọc. Kẻ địch bước vào một nửa sẽ bị Oni Tengu chém, nhận Viêm Hỏa hoặc Vô Hồn; hai loại Nghiệp trên Oni kết hợp để hồi Sát Khí, làm chậm toàn bộ địch và cường hóa nhát chém kế tiếp.'},
       details: 'Nội tại Sát Khí: quanh thân có vùng bán kính 3,5 đường kính Ball, chia làm hai nửa trái/phải cố định theo trục dọc; vị trí Vùng Lửa được chọn ngẫu nhiên khi vào trận. Địch bước vào Vùng Lửa bị chém 3 sát thương, nhận 1 tầng Viêm Hỏa (mỗi tầng tồn tại riêng 6 giây, mỗi 0,4 giây gây 1% HP hiện tại); Oni nhận 1 Viêm Nghiệp vĩnh viễn. Địch bước vào Vùng Hồn bị chém 3 sát thương, nhận 1 tầng Vô Hồn (mỗi tầng tồn tại riêng 6 giây, mỗi 0,4 giây gây 1% HP đã mất); Oni nhận 1 Oan Nghiệp vĩnh viễn, tăng 2 HP tối đa và hồi 2 HP. Khi một vùng kích hoạt, Sát Khí biến mất 4 giây và Oni hồi 2 HP. Có đồng thời ít nhất 1 Viêm Nghiệp và 1 Oan Nghiệp thì tiêu hao mỗi loại 1 tầng, lập tức hồi Sát Khí, có 40% tái áp dụng ngẫu nhiên một loại Nghiệp, làm chậm toàn bộ địch 30% trong 1,25 giây và hướng Oni về phía mục tiêu; nhát chém kế tiếp áp dụng thêm hiệu ứng còn lại để mục tiêu nhận cả Viêm Hỏa lẫn Vô Hồn. Viêm Hỏa/Vô Hồn có thể bị thanh tẩy; hai loại Nghiệp trên Oni không thể bị địch xóa.'
     });
@@ -11311,47 +11882,47 @@ Game.register({
   priority: 300100,
   init(api) {
     const CONFIG = Object.freeze({
-      visionDiameters: 4.5,
-      skillCooldown: 4,
-      arrowInterval: 0.4,
-      arrowDamage: 1,
-      arrowCooldownReduction: 0.25,
-      arrowSpeedMult: 8,
-      cannonShots: 3,
-      cannonShotInterval: 0.45,
-      cannonDamage: 6,
-      cannonHitChainBonus: 2,
-      cannonSpeedMult: 3,
-      cannonLockedSpeedMult: 3.5,
-      cannonRadiusDiameters: 0.65,
-      cannonExplosionDiameters: 2,
-      cannonWallSlowDuration: 0.7,
-      cannonWallSlowFactor: 0.6,
-      skill2Shield: 5,
-      skill2Heal: 15,
-      cannonBonusCap: 99,
-      flameBaseDamage: 10,
-      flameBonusDamage: 2,
-      flameWindup: 1,
-      flameWidthDiameters: 5,
-      flameSpeedMult: 2,
-      flameDuration: 3,
-      flameDurationPerUpgrade: 0.3,
-      flameShieldDrainInterval: 0.75,
-      flameShieldDrainFraction: 0.15,
-      burnDuration: 3,
-      burnTick: 0.375,
-      burnDamage: 1,
-      hitHealThreshold: 8,
-      hitHealFraction: 0.01,
-      archerHp: 20,
-      archerContactDamage: 1,
-      archerSpeedMult: 1.12,
-      archerShotInterval: 0.95,
-      archerDamage: 2,
-      archerBonusDamage: 3,
-      archerBonusChance: 0.5,
-      archerArrowSpeedMult: 8
+      visionDiameters: 4.5, // Tham số vision diameters của Ball.
+      skillCooldown: 4, // Giá trị điều chỉnh cho skill cooldown của Ball.
+      arrowInterval: 0.4, // Giá trị điều chỉnh cho arrow interval của Ball.
+      arrowDamage: 1, // Giá trị điều chỉnh cho arrow damage của Ball.
+      arrowCooldownReduction: 0.25, // Giá trị điều chỉnh cho arrow cooldown reduction của Ball.
+      arrowSpeedMult: 8, // Giá trị điều chỉnh cho arrow speed mult của Ball.
+      cannonShots: 3, // Giá trị điều chỉnh cho cannon shots của Ball.
+      cannonShotInterval: 0.45, // Giá trị điều chỉnh cho cannon shot interval của Ball.
+      cannonDamage: 6, // Giá trị điều chỉnh cho cannon damage của Ball.
+      cannonHitChainBonus: 2, // Giá trị điều chỉnh cho cannon hit chain bonus của Ball.
+      cannonSpeedMult: 3, // Giá trị điều chỉnh cho cannon speed mult của Ball.
+      cannonLockedSpeedMult: 3.5, // Giá trị điều chỉnh cho cannon locked speed mult của Ball.
+      cannonRadiusDiameters: 0.65, // Giá trị điều chỉnh cho cannon radius diameters của Ball.
+      cannonExplosionDiameters: 2, // Giá trị điều chỉnh cho cannon explosion diameters của Ball.
+      cannonWallSlowDuration: 0.7, // Giá trị điều chỉnh cho cannon wall slow duration của Ball.
+      cannonWallSlowFactor: 0.6, // Giá trị điều chỉnh cho cannon wall slow factor của Ball.
+      skill2Shield: 5, // Giá trị điều chỉnh cho skill2 shield của Ball.
+      skill2Heal: 15, // Giá trị điều chỉnh cho skill2 heal của Ball.
+      cannonBonusCap: 99, // Giá trị điều chỉnh cho cannon bonus cap của Ball.
+      flameBaseDamage: 10, // Giá trị điều chỉnh cho flame base damage của Ball.
+      flameBonusDamage: 2, // Giá trị điều chỉnh cho flame bonus damage của Ball.
+      flameWindup: 1, // Giá trị điều chỉnh cho flame windup của Ball.
+      flameWidthDiameters: 5, // Giá trị điều chỉnh cho flame width diameters của Ball.
+      flameSpeedMult: 2, // Giá trị điều chỉnh cho flame speed mult của Ball.
+      flameDuration: 3, // Giá trị điều chỉnh cho flame duration của Ball.
+      flameDurationPerUpgrade: 0.3, // Giá trị điều chỉnh cho flame duration per upgrade của Ball.
+      flameShieldDrainInterval: 0.75, // Giá trị điều chỉnh cho flame shield drain interval của Ball.
+      flameShieldDrainFraction: 0.15, // Giá trị điều chỉnh cho flame shield drain fraction của Ball.
+      burnDuration: 3, // Giá trị điều chỉnh cho burn duration của Ball.
+      burnTick: 0.375, // Giá trị điều chỉnh cho burn tick của Ball.
+      burnDamage: 1, // Giá trị điều chỉnh cho burn damage của Ball.
+      hitHealThreshold: 8, // Giá trị điều chỉnh cho hit heal threshold của Ball.
+      hitHealFraction: 0.01, // Giá trị điều chỉnh cho hit heal fraction của Ball.
+      archerHp: 20, // Giá trị điều chỉnh cho archer hp của Ball.
+      archerContactDamage: 1, // Giá trị điều chỉnh cho archer contact damage của Ball.
+      archerSpeedMult: 1.12, // Giá trị điều chỉnh cho archer speed mult của Ball.
+      archerShotInterval: 0.95, // Giá trị điều chỉnh cho archer shot interval của Ball.
+      archerDamage: 2, // Giá trị điều chỉnh cho archer damage của Ball.
+      archerBonusDamage: 3, // Giá trị điều chỉnh cho archer bonus damage của Ball.
+      archerBonusChance: 0.5, // Giá trị điều chỉnh cho archer bonus chance của Ball.
+      archerArrowSpeedMult: 8, // Giá trị điều chỉnh cho archer arrow speed mult của Ball.
     });
 
     const states = new WeakMap();
@@ -12122,27 +12693,32 @@ Game.register({
       }
     };
 
-    api.registerBall({
+        // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
+    const BALL_STATS = {
+        name: "Castle Ball", // Tham số name của Ball.
+        color: "#858d92", // Tham số color của Ball.
+        secondaryColor: "#343b40", // Tham số secondary color của Ball.
+        hp: 120, // Tham số hp của Ball.
+        maxHp: 120, // Tham số max hp của Ball.
+        radius: 18, // Tham số radius của Ball.
+        speed: Game.state.BASE_SPEED * 0.85, // Tham số speed của Ball.
+        contactDmg: 5, // Tham số contact dmg của Ball.
+        icon: "🏰" // Tham số icon của Ball.
+      };
+    // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
+    const BALL_SKILL_CONFIG = {
+      visionDiameters: CONFIG.visionDiameters, // Tham số vision diameters của Ball.
+      skillCooldown: CONFIG.skillCooldown, // Giá trị điều chỉnh cho skill cooldown của Ball.
+      cannonDamage: CONFIG.cannonDamage, // Giá trị điều chỉnh cho cannon damage của Ball.
+      cannonShots: CONFIG.cannonShots, // Giá trị điều chỉnh cho cannon shots của Ball.
+      flameDamage: CONFIG.flameBaseDamage, // Giá trị điều chỉnh cho flame damage của Ball.
+      archerShotInterval: CONFIG.archerShotInterval, // Giá trị điều chỉnh cho archer shot interval của Ball.
+    };
+
+api.registerBall({
       id: "castle",
-      stats: {
-        name: "Castle Ball",
-        color: "#858d92",
-        secondaryColor: "#343b40",
-        hp: 120,
-        maxHp: 120,
-        radius: 18,
-        speed: Game.state.BASE_SPEED * 0.85,
-        contactDmg: 5,
-        icon: "🏰"
-      },
-      skillConfig: {
-        visionDiameters: CONFIG.visionDiameters,
-        skillCooldown: CONFIG.skillCooldown,
-        cannonDamage: CONFIG.cannonDamage,
-        cannonShots: CONFIG.cannonShots,
-        flameDamage: CONFIG.flameBaseDamage,
-        archerShotInterval: CONFIG.archerShotInterval
-      },
+stats: BALL_STATS,
+skillConfig: BALL_SKILL_CONFIG,
       profile: {
         role: "Pháo Đài · Pháo Kích · Hỏa Long",
         desc: "Pháo đài cơ động chậm, liên tục quan sát chiến trường, luân phiên đại bác, gia cố thành lũy và triệu hồi Rồng Lửa. Khi không còn hồi sinh hợp lệ, Castle hóa thành Archer Ball."
