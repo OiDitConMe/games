@@ -11302,6 +11302,907 @@ Game.register({
      Không sửa CORE và BOOT. Module mới nên dùng priority từ 300000 trở lên để chạy sau các module Ball có sẵn.
      =================================================================== -->
 <!-- ===== [NEW MODULES SLOT - PASTE BELOW] ===== -->
+<!-- ===== [MODULE: ball.castle] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library, arena.ball_module_api, arena.engine, arena.vfx) ===== -->
+<script data-game-module="ball.castle">
+Game.register({
+  id: "ball.castle",
+  version: "1.0.0",
+  requires: ["core", "arena.balls.data", "arena.balls.skills", "arena.ball_profiles", "arena.hud_library", "arena.ball_module_api", "arena.engine", "arena.vfx"],
+  priority: 300100,
+  init(api) {
+    const CONFIG = Object.freeze({
+      visionDiameters: 4.5,
+      skillCooldown: 4,
+      arrowInterval: 0.4,
+      arrowDamage: 1,
+      arrowCooldownReduction: 0.25,
+      arrowSpeedMult: 8,
+      cannonShots: 3,
+      cannonShotInterval: 0.45,
+      cannonDamage: 6,
+      cannonHitChainBonus: 2,
+      cannonSpeedMult: 3,
+      cannonLockedSpeedMult: 3.5,
+      cannonRadiusDiameters: 0.65,
+      cannonExplosionDiameters: 2,
+      cannonWallSlowDuration: 0.7,
+      cannonWallSlowFactor: 0.6,
+      skill2Shield: 5,
+      skill2Heal: 15,
+      cannonBonusCap: 99,
+      flameBaseDamage: 10,
+      flameBonusDamage: 2,
+      flameWindup: 1,
+      flameWidthDiameters: 5,
+      flameSpeedMult: 2,
+      flameDuration: 3,
+      flameDurationPerUpgrade: 0.3,
+      flameShieldDrainInterval: 0.75,
+      flameShieldDrainFraction: 0.15,
+      burnDuration: 3,
+      burnTick: 0.375,
+      burnDamage: 1,
+      hitHealThreshold: 8,
+      hitHealFraction: 0.01,
+      archerHp: 20,
+      archerContactDamage: 1,
+      archerSpeedMult: 1.12,
+      archerShotInterval: 0.95,
+      archerDamage: 2,
+      archerBonusDamage: 3,
+      archerBonusChance: 0.5,
+      archerArrowSpeedMult: 8
+    });
+
+    const states = new WeakMap();
+    const projectiles = [];
+    const fireLanes = [];
+    const explosions = [];
+    const burningTargets = new Set();
+    const damageSnapshots = new WeakMap();
+    const originalStunMethods = new WeakMap();
+    const SHIELD_FIELDS = [
+      "shield", "aegisBarrier", "hakumenMoonShield", "nogitsuneSoulShield",
+      "pykeGrayHp", "bloomReviveShield", "dragonTempShield", "dragonPermanentShield",
+      "roninTempShield", "roninPermanentShield"
+    ];
+
+    const engine = () => Game.state.BALL_MODULE_API;
+    const alive = ball => !!ball && ball.hp > 0 && !ball.isDead;
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const opponents = owner => engine().getOpponents(owner).filter(alive);
+    const farthestEnemy = owner => {
+      const list = opponents(owner);
+      if (!list.length) return null;
+      return list.reduce((best, item) => distance(owner, item) > distance(owner, best) ? item : best);
+    };
+    const nearestEnemy = owner => {
+      const list = opponents(owner);
+      if (!list.length) return null;
+      return list.reduce((best, item) => distance(owner, item) < distance(owner, best) ? item : best);
+    };
+    const shieldTotal = ball => SHIELD_FIELDS.reduce((sum, key) => sum + Math.max(0, Number(ball?.[key]) || 0), 0);
+    const arena = () => ({ width: Game.state.canvas?.width || 440, height: Game.state.canvas?.height || 440 });
+    const baseSpeed = () => Number(Game.state.BASE_SPEED) || 1;
+    const setText = (ball, text, color = "#d8d8d8") => engine().floatingText(ball.x, ball.y - ball.radius - 18, text, color);
+
+    function createState(ball) {
+      const state = {
+        ball,
+        skillTimer: CONFIG.skillCooldown,
+        arrowTimer: 0,
+        cannonSequence: null,
+        cannonBonus: 0,
+        cannonUpgrade: 0,
+        flameUpgrade: 0,
+        flameDurationUpgrade: 0,
+        windupTimer: 0,
+        breathLane: null,
+        savedBaseSpeed: ball.baseSpeed,
+        savedAngle: Math.atan2(ball.vy || 0, ball.vx || 1),
+        transformed: false,
+        archerTimer: CONFIG.archerShotInterval,
+        lastHudTimer: 0
+      };
+      states.set(ball, state);
+      return state;
+    }
+
+    function restoreStunMethod(ball) {
+      const original = originalStunMethods.get(ball);
+      if (original) {
+        ball.applyStun = original;
+        originalStunMethods.delete(ball);
+      }
+    }
+
+    function beginWindup(ball, state) {
+      state.windupTimer = CONFIG.flameWindup;
+      state.savedBaseSpeed = ball.baseSpeed;
+      state.savedAngle = Math.atan2(ball.vy || 0, ball.vx || 1);
+      ball.baseSpeed = 0;
+      ball.vx = 0;
+      ball.vy = 0;
+      if (!originalStunMethods.has(ball)) {
+        const original = ball.applyStun;
+        originalStunMethods.set(ball, original);
+        ball.applyStun = function castleWindupStunGuard(duration, attacker) {
+          const s = states.get(this);
+          if (s && (s.windupTimer > 0 || s.breathLane)) return;
+          return original.call(this, duration, attacker);
+        };
+      }
+      ball.stunTimer = 0;
+      ball.drownedTimer = 0;
+      setText(ball, "🐉 RỒNG LỬA · TỤ LỰC", "#ff9b55");
+      engine().particles(ball.x, ball.y, "#77736d", 16, 0.9);
+    }
+
+    function finishBreath(ball, state) {
+      if (!state.breathLane) return;
+      state.breathLane = null;
+      ball.baseSpeed = state.savedBaseSpeed || baseSpeed() * 0.85;
+      const mag = Math.hypot(ball.vx || 0, ball.vy || 0);
+      if (mag > 0.001) {
+        ball.vx = ball.vx / mag * ball.baseSpeed;
+        ball.vy = ball.vy / mag * ball.baseSpeed;
+      } else {
+        ball.vx = Math.cos(state.savedAngle || 0) * ball.baseSpeed;
+        ball.vy = Math.sin(state.savedAngle || 0) * ball.baseSpeed;
+      }
+      restoreStunMethod(ball);
+      engine().floatingText(ball.x, ball.y - ball.radius - 18, "🔥 PHUN LỬA HOÀN TẤT", "#ffb35d");
+    }
+
+    function rayLengthToWall(x, y, ux, uy) {
+      const { width, height } = arena();
+      const tx = ux > 0 ? (width - x) / ux : ux < 0 ? -x / ux : Infinity;
+      const ty = uy > 0 ? (height - y) / uy : uy < 0 ? -y / uy : Infinity;
+      return Math.max(0, Math.min(tx > 0 ? tx : Infinity, ty > 0 ? ty : Infinity));
+    }
+
+    function beginFireLane(ball, state) {
+      const target = farthestEnemy(ball);
+      if (!target) {
+        state.windupTimer = 0;
+        ball.baseSpeed = state.savedBaseSpeed || baseSpeed() * 0.85;
+        ball.vx = Math.cos(state.savedAngle || 0) * ball.baseSpeed;
+        ball.vy = Math.sin(state.savedAngle || 0) * ball.baseSpeed;
+        restoreStunMethod(ball);
+        engine().floatingText(ball.x, ball.y - ball.radius - 18, "🐉 KHÔNG CÓ MỤC TIÊU", "#c5cbd0");
+        return;
+      }
+      const dx = target.x - ball.x;
+      const dy = target.y - ball.y;
+      const mag = Math.hypot(dx, dy) || 1;
+      const ux = dx / mag;
+      const uy = dy / mag;
+      const length = rayLengthToWall(ball.x, ball.y, ux, uy);
+      const lane = {
+        owner: ball,
+        x: ball.x,
+        y: ball.y,
+        ux,
+        uy,
+        length,
+        progress: 0,
+        previousProgress: 0,
+        width: ball.radius * 2 * CONFIG.flameWidthDiameters,
+        speed: baseSpeed() * CONFIG.flameSpeedMult,
+        damage: CONFIG.flameBaseDamage + state.flameUpgrade,
+        duration: CONFIG.flameDuration + state.flameDurationUpgrade,
+        remaining: 0,
+        deployed: false,
+        hitIds: new Set(),
+        targetTimers: new Map(),
+        phase: Math.random() * Math.PI * 2
+      };
+      fireLanes.push(lane);
+      state.breathLane = lane;
+      const travelTime = length / Math.max(0.001, lane.speed * 60);
+      engine().log(`🐉 ${ball.name} triệu hồi Rồng Lửa, phun dải dung nham rộng ${CONFIG.flameWidthDiameters} đường kính Ball!`, "castle");
+      if (travelTime <= 0.001) {
+        lane.progress = lane.length;
+        lane.deployed = true;
+        lane.remaining = lane.duration;
+        finishBreath(ball, state);
+      }
+    }
+
+    function applySkillTwo(ball, state) {
+      ball.shield = (ball.shield || 0) + CONFIG.skill2Shield;
+      ball.shieldTimer = 0;
+      engine().heal(ball, CONFIG.skill2Heal);
+      state.cannonUpgrade = Math.min(CONFIG.cannonBonusCap, state.cannonUpgrade + 1);
+      state.flameUpgrade += CONFIG.flameBonusDamage;
+      state.flameDurationUpgrade += CONFIG.flameDurationPerUpgrade;
+      setText(ball, `🛡 +5 KHIÊN · +${state.cannonUpgrade} ĐẠN`, "#d7e2e8");
+      engine().particles(ball.x, ball.y, "#b8c5cc", 24, 1.1);
+      engine().shockwave(ball.x, ball.y, ball.radius * 3.2, "#cbd5dc", 3.2);
+      engine().log(`🏰 ${ball.name} gia cố thành lũy: +5 khiên vĩnh viễn, hồi 15 HP, đại bác +1 (tối đa +99), Rồng Lửa +2 sát thương và +0,3 giây lưu lửa.`, "castle");
+      engine().updateHUD();
+    }
+
+    function startCannonSequence(ball, state) {
+      const target = farthestEnemy(ball);
+      if (!target) return;
+      state.cannonSequence = {
+        remaining: CONFIG.cannonShots,
+        timer: 0,
+        chainBonus: 0,
+        hitFlags: [false, false, false],
+        targetId: target.id,
+        shotIndex: 0
+      };
+      engine().log(`💣 ${ball.name} nạp đại bác: chuỗi 3 phát đang khai hỏa!`, "castle");
+    }
+
+    function fireCannonball(ball, state, sequence) {
+      const target = farthestEnemy(ball);
+      if (!target) return false;
+      const index = sequence.shotIndex;
+      const locked = index === 2;
+      const dx = target.x - ball.x;
+      const dy = target.y - ball.y;
+      const mag = Math.hypot(dx, dy) || 1;
+      const speed = baseSpeed() * (locked ? CONFIG.cannonLockedSpeedMult : CONFIG.cannonSpeedMult);
+      const radius = ball.radius * CONFIG.cannonRadiusDiameters;
+      projectiles.push({
+        kind: "cannon",
+        owner: ball,
+        target,
+        locked,
+        x: ball.x + dx / mag * (ball.radius + radius + 2),
+        y: ball.y + dy / mag * (ball.radius + radius + 2),
+        vx: dx / mag * speed,
+        vy: dy / mag * speed,
+        speed,
+        radius,
+        damage: CONFIG.cannonDamage + state.cannonUpgrade,
+        baseDamage: CONFIG.cannonDamage + state.cannonUpgrade,
+        chain: sequence,
+        shotIndex: index,
+        life: 4.5,
+        color: "#090b0d"
+      });
+      sequence.shotIndex++;
+      sequence.remaining--;
+      return true;
+    }
+
+    function fireHomingArrow(owner, target, damage, kind) {
+      if (!owner || !target) return;
+      const dx = target.x - owner.x;
+      const dy = target.y - owner.y;
+      const mag = Math.hypot(dx, dy) || 1;
+      const speed = baseSpeed() * (kind === "archer" ? CONFIG.archerArrowSpeedMult : CONFIG.arrowSpeedMult);
+      projectiles.push({
+        kind,
+        owner,
+        target,
+        x: owner.x + dx / mag * (owner.radius + 3),
+        y: owner.y + dy / mag * (owner.radius + 3),
+        vx: dx / mag * speed,
+        vy: dy / mag * speed,
+        speed,
+        radius: kind === "archer" ? 3.2 : 2.4,
+        damage,
+        life: 3
+      });
+    }
+
+    function makeExplosion(projectile, directTarget, wallImpact = false) {
+      const owner = projectile.owner;
+      const radius = owner.radius * 2 * CONFIG.cannonExplosionDiameters;
+      const hit = new Set();
+      if (directTarget) hit.add(directTarget);
+      const foes = opponents(owner);
+      for (const enemy of foes) {
+        if (hit.has(enemy) || distance(projectile, enemy) > radius + enemy.radius) continue;
+        engine().damage(enemy, projectile.damage, "Castle • Đại Bác Nổ", owner);
+        if (wallImpact) engine().slow(enemy, CONFIG.cannonWallSlowDuration, CONFIG.cannonWallSlowFactor, owner);
+        hit.add(enemy);
+      }
+      explosions.push({ owner, x: projectile.x, y: projectile.y, radius, timer: 0.42, maxTimer: 0.42, phase: Math.random() * Math.PI * 2 });
+      engine().shockwave(projectile.x, projectile.y, radius, "#b7b0a7", 5.2);
+      engine().particles(projectile.x, projectile.y, "#17191c", 30, 2.1);
+      engine().particles(projectile.x, projectile.y, "#f36b2e", 24, 2.4);
+      engine().particles(projectile.x, projectile.y, "#ffbd68", 12, 1.8);
+      engine().floatingText(projectile.x, projectile.y - 16, wallImpact ? "💥 ĐẠI BÁC · NỔ TƯỜNG" : "💥 ĐẠI BÁC · PHÁT NỔ", "#ffb36b");
+    }
+
+    function resolveCannonHit(projectile, target) {
+      if (!alive(target)) return;
+      const priorHits = projectile.chain ? projectile.chain.hitFlags.slice(0, projectile.shotIndex).filter(Boolean).length : 0;
+      projectile.damage = projectile.baseDamage + priorHits * CONFIG.cannonHitChainBonus;
+      engine().damage(target, projectile.damage, "Castle • Đại Bác", projectile.owner);
+      if (projectile.chain) projectile.chain.hitFlags[projectile.shotIndex] = true;
+      makeExplosion(projectile, target, false);
+    }
+
+    function updateProjectile(projectile, dt) {
+      projectile.life -= dt;
+      if (projectile.life <= 0 || !alive(projectile.owner)) return false;
+      if (projectile.kind === "cannon") {
+        if (projectile.locked && !alive(projectile.target)) projectile.target = nearestEnemy(projectile.owner);
+        if (projectile.locked && alive(projectile.target)) {
+          const dx = projectile.target.x - projectile.x;
+          const dy = projectile.target.y - projectile.y;
+          const mag = Math.hypot(dx, dy) || 1;
+          projectile.vx = dx / mag * projectile.speed;
+          projectile.vy = dy / mag * projectile.speed;
+        }
+        projectile.x += projectile.vx * dt * 60;
+        projectile.y += projectile.vy * dt * 60;
+        const hit = opponents(projectile.owner).find(enemy => distance(projectile, enemy) <= projectile.radius + enemy.radius);
+        if (hit) {
+          resolveCannonHit(projectile, hit);
+          return false;
+        }
+        const { width, height } = arena();
+        if (projectile.x - projectile.radius <= 0 || projectile.y - projectile.radius <= 0 || projectile.x + projectile.radius >= width || projectile.y + projectile.radius >= height) {
+          const priorHits = projectile.chain ? projectile.chain.hitFlags.slice(0, projectile.shotIndex).filter(Boolean).length : 0;
+          projectile.damage = projectile.baseDamage + priorHits * CONFIG.cannonHitChainBonus;
+          makeExplosion(projectile, null, true);
+          return false;
+        }
+        return true;
+      }
+
+      let target = projectile.target;
+      if (!alive(target) || target.team === projectile.owner.team) target = nearestEnemy(projectile.owner);
+      if (!target) return true;
+      projectile.target = target;
+      const dx = target.x - projectile.x;
+      const dy = target.y - projectile.y;
+      const mag = Math.hypot(dx, dy) || 1;
+      projectile.vx = dx / mag * projectile.speed;
+      projectile.vy = dy / mag * projectile.speed;
+      projectile.x += projectile.vx * dt * 60;
+      projectile.y += projectile.vy * dt * 60;
+      if (distance(projectile, target) <= projectile.radius + target.radius + projectile.speed * dt * 60) {
+        engine().damage(target, projectile.damage, projectile.kind === "archer" ? "Archer • Mũi Tên" : "Castle • Tầm Nhìn", projectile.owner);
+        if (projectile.kind === "vision") {
+          const state = states.get(projectile.owner);
+          if (state) state.skillTimer = Math.max(0, state.skillTimer - CONFIG.arrowCooldownReduction);
+        }
+        engine().particles(target.x, target.y, projectile.kind === "archer" ? "#b6e68a" : "#d9e2e8", 5, 0.65);
+        engine().floatingText(target.x, target.y - target.radius - 12, `-${projectile.damage}`, projectile.kind === "archer" ? "#c7efa1" : "#e5edf2");
+        return false;
+      }
+      return true;
+    }
+
+    function laneCoordinates(lane, target) {
+      const dx = target.x - lane.x;
+      const dy = target.y - lane.y;
+      const along = dx * lane.ux + dy * lane.uy;
+      const across = Math.abs(dx * lane.uy - dy * lane.ux);
+      return { along, across };
+    }
+
+    function reduceShieldPool(target, fraction) {
+      const pools = SHIELD_FIELDS.map(key => ({ key, value: Math.max(0, Number(target[key]) || 0) }));
+      const total = pools.reduce((sum, item) => sum + item.value, 0);
+      if (total <= 0) return 0;
+      // Erode each tracked shield layer by 15%; mirrored sub-layers keep their ratio.
+      for (const item of pools) target[item.key] = item.value * (1 - fraction);
+      return total * fraction;
+    }
+
+    function refreshBurn(target, owner) {
+      let burn = target._castleBurnState;
+      if (!burn) {
+        burn = { timer: CONFIG.burnDuration, tick: CONFIG.burnTick, owner };
+        Object.defineProperty(target, "_castleBurnState", { value: burn, configurable: true, writable: true });
+      }
+      burn.timer = CONFIG.burnDuration;
+      burn.owner = owner;
+      burningTargets.add(target);
+    }
+
+    function updateFireLanes(dt, balls) {
+      for (let i = fireLanes.length - 1; i >= 0; i--) {
+        const lane = fireLanes[i];
+        if (!alive(lane.owner)) {
+          fireLanes.splice(i, 1);
+          continue;
+        }
+        lane.previousProgress = lane.progress;
+        if (!lane.deployed) {
+          lane.progress = Math.min(lane.length, lane.progress + lane.speed * dt * 60);
+          for (const enemy of opponents(lane.owner)) {
+            if (lane.hitIds.has(enemy.id)) continue;
+            const { along, across } = laneCoordinates(lane, enemy);
+            if (along >= Math.max(0, lane.previousProgress - enemy.radius) && along <= lane.progress + enemy.radius && across <= lane.width / 2 + enemy.radius) {
+              lane.hitIds.add(enemy.id);
+              engine().damage(enemy, lane.damage, "Castle • Rồng Lửa", lane.owner);
+              engine().particles(enemy.x, enemy.y, "#ff7138", 13, 1.15);
+              engine().floatingText(enemy.x, enemy.y - enemy.radius - 15, `🔥 -${lane.damage}`, "#ff9a4c");
+              refreshBurn(enemy, lane.owner);
+            }
+          }
+          if (lane.progress >= lane.length - 0.001) {
+            lane.progress = lane.length;
+            lane.deployed = true;
+            lane.remaining = lane.duration;
+            const state = states.get(lane.owner);
+            if (state && state.breathLane === lane) finishBreath(lane.owner, state);
+          }
+        } else {
+          lane.remaining -= dt;
+          for (const enemy of opponents(lane.owner)) {
+            const { along, across } = laneCoordinates(lane, enemy);
+            const inside = along >= -enemy.radius && along <= lane.length + enemy.radius && across <= lane.width / 2 + enemy.radius;
+            if (!inside) continue;
+            refreshBurn(enemy, lane.owner);
+            let timers = lane.targetTimers.get(enemy.id);
+            if (!timers) {
+              timers = { shield: CONFIG.flameShieldDrainInterval };
+              lane.targetTimers.set(enemy.id, timers);
+            }
+            timers.shield -= dt;
+            if (timers.shield <= 0) {
+              timers.shield += CONFIG.flameShieldDrainInterval;
+              const drained = reduceShieldPool(enemy, CONFIG.flameShieldDrainFraction);
+              if (drained > 0) {
+                engine().floatingText(enemy.x, enemy.y + enemy.radius + 12, "−15% KHIÊN", "#ff9870");
+                engine().particles(enemy.x, enemy.y, "#f97345", 5, 0.55);
+                engine().updateHUD();
+              }
+            }
+          }
+          if (lane.remaining <= 0) fireLanes.splice(i, 1);
+        }
+      }
+
+      for (const target of [...burningTargets]) {
+        const burn = target._castleBurnState;
+        if (!burn || !alive(target)) {
+          burningTargets.delete(target);
+          continue;
+        }
+        burn.timer -= dt;
+        burn.tick -= dt;
+        while (burn.tick <= 0 && burn.timer > 0) {
+          burn.tick += CONFIG.burnTick;
+          engine().damage(target, CONFIG.burnDamage, "Castle • Thiêu Rụi", burn.owner);
+          engine().particles(target.x, target.y, "#f97345", 3, 0.4);
+        }
+        if (burn.timer <= 0) {
+          delete target._castleBurnState;
+          burningTargets.delete(target);
+        }
+      }
+    }
+
+    function updateCastle(ball, state, dt) {
+      if (!alive(ball)) return;
+      state.skillTimer = Math.max(0, state.skillTimer - dt);
+      const visionRadius = ball.radius * 2 * CONFIG.visionDiameters;
+      const nearby = opponents(ball).filter(enemy => distance(ball, enemy) <= visionRadius);
+      state.arrowTimer -= dt;
+      if (nearby.length && state.arrowTimer <= 0) {
+        const target = nearby.reduce((best, item) => distance(ball, item) < distance(ball, best) ? item : best);
+        fireHomingArrow(ball, target, CONFIG.arrowDamage, "vision");
+        state.arrowTimer = CONFIG.arrowInterval;
+      }
+
+      if (state.windupTimer > 0) {
+        state.windupTimer = Math.max(0, state.windupTimer - dt);
+        ball.stunTimer = 0;
+        ball.drownedTimer = 0;
+        if (state.windupTimer <= 0) beginFireLane(ball, state);
+      }
+
+      if (state.cannonSequence) {
+        const sequence = state.cannonSequence;
+        sequence.timer -= dt;
+        while (sequence.remaining > 0 && sequence.timer <= 0) {
+          if (!fireCannonball(ball, state, sequence)) {
+            state.cannonSequence = null;
+            break;
+          }
+          sequence.timer += CONFIG.cannonShotInterval;
+        }
+        if (sequence.remaining <= 0) state.cannonSequence = null;
+      }
+
+      if (!state.windupTimer && !state.breathLane && !state.cannonSequence && state.skillTimer <= 0) {
+        const skill = 1 + Math.floor(Math.random() * 3);
+        state.skillTimer = CONFIG.skillCooldown;
+        if (skill === 1) startCannonSequence(ball, state);
+        else if (skill === 2) applySkillTwo(ball, state);
+        else beginWindup(ball, state);
+      }
+    }
+
+    function updateArcher(ball, state, dt) {
+      if (!alive(ball)) return;
+      state.archerTimer -= dt;
+      if (state.archerTimer > 0) return;
+      state.archerTimer += CONFIG.archerShotInterval;
+      const target = nearestEnemy(ball);
+      if (!target) return;
+      const damage = Math.random() < CONFIG.archerBonusChance ? CONFIG.archerBonusDamage : CONFIG.archerDamage;
+      fireHomingArrow(ball, target, damage, "archer");
+    }
+
+    function updateProjectiles(dt) {
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        if (!updateProjectile(projectiles[i], dt)) projectiles.splice(i, 1);
+      }
+      for (let i = explosions.length - 1; i >= 0; i--) {
+        explosions[i].timer -= dt;
+        if (explosions[i].timer <= 0) explosions.splice(i, 1);
+      }
+    }
+
+    function transformIntoArcher(ball, state) {
+      if (state.transformed) return;
+      state.transformed = true;
+      state.windupTimer = 0;
+      state.breathLane = null;
+      state.cannonSequence = null;
+      restoreStunMethod(ball);
+      ball.typeKey = "castle_archer";
+      ball.name = "Archer Ball";
+      if (Game.state.matchStats?.[ball.id]) Game.state.matchStats[ball.id].name = "Archer Ball";
+      ball.color = "#a8d77b";
+      ball.secondaryColor = "#426b32";
+      ball.icon = "🏹";
+      ball.maxHp = CONFIG.archerHp;
+      ball.hp = CONFIG.archerHp;
+      ball.baseSpeed = baseSpeed() * CONFIG.archerSpeedMult;
+      ball.contactDmg = CONFIG.archerContactDamage;
+      ball.shield = 0;
+      ball.shieldTimer = 0;
+      for (const key of SHIELD_FIELDS) if (key !== "shield") ball[key] = 0;
+      ball.side = "castle_archer_no_rune";
+      ball.isDead = false;
+      ball.stunTimer = 0;
+      ball.drownedTimer = 0;
+      ball.slowTimer = 0;
+      ball.slowFactor = 1;
+      ball.burnTimer = 0;
+      ball.burnStacks = 0;
+      const moveAngle = Math.atan2(ball.vy || 0, ball.vx || 1);
+      ball.vx = Math.cos(moveAngle) * ball.baseSpeed;
+      ball.vy = Math.sin(moveAngle) * ball.baseSpeed;
+      ball.runeOpeningSpeed = 0;
+      ball.runeGrowthSpeed = 0;
+      for (const key of Object.keys(ball)) {
+        if (!key.startsWith("rune")) continue;
+        if (typeof ball[key] === "number") ball[key] = 0;
+        else if (typeof ball[key] === "boolean") ball[key] = false;
+      }
+      state.archerTimer = CONFIG.archerShotInterval;
+      engine().shockwave(ball.x, ball.y, ball.radius * 4.4, "#b7e58c", 5);
+      engine().particles(ball.x, ball.y, "#b5df86", 42, 1.8);
+      engine().particles(ball.x, ball.y, "#e4f5c8", 20, 1.25);
+      engine().floatingText(ball.x, ball.y - ball.radius - 25, "🏹 CASTLE SỤP ĐỔ · ARCHER XUẤT HIỆN", "#c8ed9c");
+      engine().log("🏹 Castle Ball đã gục lần đầu và không còn hồi sinh hợp lệ. Archer Ball tiếp tục chiến đấu với 20 HP, tốc độ 1,12X và không sử dụng Rune.", "castle");
+      engine().updateHUD();
+    }
+
+    function drawFireLane(ctx, lane) {
+      const endX = lane.x + lane.ux * (lane.deployed ? lane.length : lane.progress);
+      const endY = lane.y + lane.uy * (lane.deployed ? lane.length : lane.progress);
+      const half = lane.width / 2;
+      const px = -lane.uy * half;
+      const py = lane.ux * half;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(lane.x + px, lane.y + py);
+      ctx.lineTo(endX + px, endY + py);
+      ctx.lineTo(endX - px, endY - py);
+      ctx.lineTo(lane.x - px, lane.y - py);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(113, 20, 16, 0.23)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(180, 39, 23, 0.32)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      const flicker = 0.5 + 0.5 * Math.sin((Game.state.globalTick || 0) * 0.22 + lane.phase);
+      ctx.globalAlpha = 0.18 + flicker * 0.12;
+      ctx.fillStyle = "#ef4227";
+      ctx.fill();
+      ctx.globalAlpha = 0.75;
+      const glowRadius = lane.width * (0.32 + flicker * 0.08);
+      const glow = ctx.createRadialGradient(endX, endY, 1, endX, endY, glowRadius);
+      glow.addColorStop(0, `rgba(255, 226, 112, ${0.42 + flicker * 0.18})`);
+      glow.addColorStop(0.35, `rgba(255, 112, 37, ${0.3 + flicker * 0.12})`);
+      glow.addColorStop(1, "rgba(150, 25, 16, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(endX, endY, glowRadius, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `rgba(255, ${90 + Math.floor(flicker * 60)}, 35, ${0.22 + flicker * 0.22})`;
+      ctx.lineWidth = 1.3;
+      const length = Math.hypot(endX - lane.x, endY - lane.y);
+      for (let i = 1; i < 10; i++) {
+        const t = i / 10;
+        const cx = lane.x + lane.ux * length * t;
+        const cy = lane.y + lane.uy * length * t;
+        ctx.beginPath();
+        ctx.moveTo(cx - lane.uy * half * 0.55, cy + lane.ux * half * 0.55);
+        ctx.lineTo(cx + lane.uy * half * 0.55, cy - lane.ux * half * 0.55);
+        ctx.stroke();
+      }
+      // Bóng Rồng đen đổ trên mặt sân, chỉ là bóng chứ không có mô hình rồng 3D.
+      if (!lane.deployed) {
+        const shadowX = lane.x + lane.ux * lane.progress;
+        const shadowY = lane.y + lane.uy * lane.progress;
+        ctx.translate(shadowX, shadowY);
+        ctx.rotate(Math.atan2(lane.uy, lane.ux));
+        ctx.globalAlpha = 0.38 + flicker * 0.08;
+        ctx.fillStyle = "#08090a";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, lane.width * 0.72, lane.width * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-lane.width * 0.12, 0);
+        ctx.quadraticCurveTo(-lane.width * 0.55, -lane.width * 0.62, -lane.width * 0.82, -lane.width * 0.32);
+        ctx.quadraticCurveTo(-lane.width * 0.55, -lane.width * 0.12, -lane.width * 0.22, lane.width * 0.05);
+        ctx.quadraticCurveTo(-lane.width * 0.55, lane.width * 0.12, -lane.width * 0.82, lane.width * 0.32);
+        ctx.quadraticCurveTo(-lane.width * 0.48, lane.width * 0.55, -lane.width * 0.12, lane.width * 0.12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(lane.width * 0.1, 0);
+        ctx.lineTo(lane.width * 0.6, -lane.width * 0.1);
+        ctx.lineTo(lane.width * 0.76, 0);
+        ctx.lineTo(lane.width * 0.6, lane.width * 0.1);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawCannonball(ctx, projectile) {
+      const r = projectile.radius;
+      ctx.save();
+      const gradient = ctx.createRadialGradient(projectile.x - r * 0.35, projectile.y - r * 0.42, 1, projectile.x, projectile.y, r * 1.2);
+      gradient.addColorStop(0, "#73777b");
+      gradient.addColorStop(0.22, "#292d31");
+      gradient.addColorStop(0.72, "#080a0c");
+      gradient.addColorStop(1, "#000000");
+      ctx.fillStyle = gradient;
+      ctx.shadowColor = "rgba(0,0,0,.8)";
+      ctx.shadowBlur = 9;
+      ctx.beginPath();
+      ctx.arc(projectile.x, projectile.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(255,255,255,.62)";
+      ctx.beginPath();
+      ctx.ellipse(projectile.x - r * 0.34, projectile.y - r * 0.4, r * 0.2, r * 0.11, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, projectile) {
+      const angle = Math.atan2(projectile.vy, projectile.vx);
+      ctx.save();
+      ctx.translate(projectile.x, projectile.y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = projectile.kind === "archer" ? "#d8f4b4" : "#e6edf1";
+      ctx.fillStyle = projectile.kind === "archer" ? "#a8d77b" : "#cbd5dc";
+      ctx.lineWidth = projectile.kind === "archer" ? 2 : 1.5;
+      ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(5, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(1, -3); ctx.lineTo(1, 3); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-9, -3); ctx.moveTo(-6, 0); ctx.lineTo(-9, 3); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawExplosion(ctx, item) {
+      const q = Math.max(0, item.timer / item.maxTimer);
+      const radius = item.radius * (1.15 - q * 0.3);
+      ctx.save();
+      ctx.globalAlpha = 0.22 * q;
+      const smoke = ctx.createRadialGradient(item.x, item.y, 1, item.x, item.y, radius * 1.1);
+      smoke.addColorStop(0, "#77736e");
+      smoke.addColorStop(0.6, "#333638");
+      smoke.addColorStop(1, "rgba(20,22,24,0)");
+      ctx.fillStyle = smoke;
+      ctx.beginPath(); ctx.arc(item.x, item.y, radius * 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.65 * q;
+      ctx.strokeStyle = "#f97336";
+      ctx.lineWidth = 2 + q * 3;
+      ctx.beginPath(); ctx.arc(item.x, item.y, radius * (1 - q * 0.35), 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 7; i++) {
+        const a = item.phase + i * Math.PI * 2 / 7;
+        const len = radius * (0.35 + (1 - q) * 0.25);
+        ctx.strokeStyle = i % 2 ? "#ffb35c" : "#ff6a2b";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(item.x + Math.cos(a) * radius * 0.25, item.y + Math.sin(a) * radius * 0.25);
+        ctx.lineTo(item.x + Math.cos(a) * len, item.y + Math.sin(a) * len);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const runtime = {
+      init(ball) {
+        createState(ball);
+        ball.castleWindup = 0;
+        ball.castleBurnImmune = false;
+      },
+      updateFrame(balls, dt) {
+        for (const ball of balls) {
+          if (!ball) continue;
+          const state = states.get(ball);
+          if (!state) continue;
+          if (ball.typeKey === "castle") updateCastle(ball, state, dt);
+          else if (ball.typeKey === "castle_archer") updateArcher(ball, state, dt);
+        }
+        updateProjectiles(dt);
+        updateFireLanes(dt, balls);
+      },
+      drawUnder(ball, ctx) {
+        if (!ctx || !ball) return;
+        for (const lane of fireLanes) if (lane.owner === ball) drawFireLane(ctx, lane);
+        if (ball.typeKey === "castle" && alive(ball)) {
+          const radius = ball.radius * 2 * CONFIG.visionDiameters;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(ball.x, ball.y, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(190,198,202,.22)";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([5, 6]); ctx.stroke(); ctx.setLineDash([]);
+          const glow = ctx.createRadialGradient(ball.x, ball.y, radius * 0.72, ball.x, ball.y, radius);
+          glow.addColorStop(0, "rgba(180,190,195,0)");
+          glow.addColorStop(1, "rgba(170,182,190,.045)");
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(ball.x, ball.y, radius, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      },
+      drawOverlay(ball, ctx) {
+        if (!ctx || !ball) return;
+        for (const projectile of projectiles) {
+          if (projectile.owner !== ball) continue;
+          if (projectile.kind === "cannon") drawCannonball(ctx, projectile);
+          else drawArrow(ctx, projectile);
+        }
+        for (const item of explosions) if (item.owner === ball) drawExplosion(ctx, item);
+        if (ball.typeKey === "castle" && alive(ball)) {
+          const r = ball.radius;
+          const pulse = 0.5 + 0.5 * Math.sin((Game.state.globalTick || 0) * 0.1);
+          ctx.save();
+          ctx.translate(ball.x, ball.y);
+          ctx.fillStyle = "#858d92";
+          ctx.strokeStyle = "#343b40";
+          ctx.lineWidth = 2;
+          ctx.fillRect(-r * 0.66, -r * 0.38, r * 1.32, r * 0.95);
+          ctx.strokeRect(-r * 0.66, -r * 0.38, r * 1.32, r * 0.95);
+          ctx.fillRect(-r * 0.9, -r * 0.72, r * 0.48, r * 0.42);
+          ctx.fillRect(-r * 0.22, -r * 0.88, r * 0.44, r * 0.58);
+          ctx.fillRect(r * 0.42, -r * 0.72, r * 0.48, r * 0.42);
+          ctx.strokeRect(-r * 0.9, -r * 0.72, r * 0.48, r * 0.42);
+          ctx.strokeRect(-r * 0.22, -r * 0.88, r * 0.44, r * 0.58);
+          ctx.strokeRect(r * 0.42, -r * 0.72, r * 0.48, r * 0.42);
+          ctx.fillStyle = "#252b30";
+          ctx.fillRect(-r * 0.18, r * 0.05, r * 0.36, r * 0.52);
+          ctx.fillStyle = `rgba(225,232,235,${0.18 + pulse * 0.18})`;
+          ctx.fillRect(-r * 0.52, -r * 0.25, r * 0.14, r * 0.16);
+          ctx.fillRect(r * 0.38, -r * 0.25, r * 0.14, r * 0.16);
+          ctx.restore();
+          const state = states.get(ball);
+          if (state) {
+            ctx.save();
+            ctx.font = "bold 9px system-ui";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#e4e9ec";
+            ctx.shadowColor = "#15191c";
+            ctx.shadowBlur = 5;
+            ctx.fillText(`💣 +${state.cannonUpgrade} · 🔥 +${state.flameUpgrade}`, ball.x, ball.y + r + 12);
+            ctx.restore();
+          }
+        } else if (ball.typeKey === "castle_archer" && alive(ball)) {
+          ctx.save();
+          ctx.translate(ball.x, ball.y);
+          ctx.strokeStyle = "#355d2b";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(0, 0, ball.radius * 0.72, -1.05, 1.05); ctx.stroke();
+          ctx.strokeStyle = "#e4f4c8";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(-ball.radius * 0.3, -ball.radius * 0.68); ctx.lineTo(-ball.radius * 0.3, ball.radius * 0.68); ctx.stroke();
+          ctx.restore();
+        }
+      },
+      getState(ball) {
+        const state = states.get(ball);
+        if (!state) return null;
+        return {
+          skillTimer: state.skillTimer,
+          cannonUpgrade: state.cannonUpgrade,
+          flameUpgrade: state.flameUpgrade,
+          flameDurationUpgrade: state.flameDurationUpgrade,
+          transformed: state.transformed,
+          archer: ball.typeKey === "castle_archer"
+        };
+      }
+    };
+
+    api.registerBall({
+      id: "castle",
+      stats: {
+        name: "Castle Ball",
+        color: "#858d92",
+        secondaryColor: "#343b40",
+        hp: 120,
+        maxHp: 120,
+        radius: 18,
+        speed: Game.state.BASE_SPEED * 0.85,
+        contactDmg: 5,
+        icon: "🏰"
+      },
+      skillConfig: {
+        visionDiameters: CONFIG.visionDiameters,
+        skillCooldown: CONFIG.skillCooldown,
+        cannonDamage: CONFIG.cannonDamage,
+        cannonShots: CONFIG.cannonShots,
+        flameDamage: CONFIG.flameBaseDamage,
+        archerShotInterval: CONFIG.archerShotInterval
+      },
+      profile: {
+        role: "Pháo Đài · Pháo Kích · Hỏa Long",
+        desc: "Pháo đài cơ động chậm, liên tục quan sát chiến trường, luân phiên đại bác, gia cố thành lũy và triệu hồi Rồng Lửa. Khi không còn hồi sinh hợp lệ, Castle hóa thành Archer Ball."
+      },
+      details: "Tầm Nhìn 4,5 đường kính Ball. Mỗi 4 giây ngẫu nhiên dùng một trong ba kỹ năng: chuỗi 3 phát đại bác; gia cố 5 khiên vĩnh viễn, hồi 15 HP và nâng cấp đại bác/Rồng Lửa; hoặc tụ lực 1 giây rồi phun dải lửa rộng 5 đường kính Ball tới mép sân. Mũi tên tự động trong Tầm Nhìn gây 1 sát thương mỗi 0,4 giây và giảm 0,25 giây hồi kỹ năng khi trúng. Nhận một đòn trên 8 sát thương sẽ hồi 1% HP tối đa. Khi chết lần đầu và không còn hồi sinh hợp lệ, biến thành Archer Ball với 20 HP, tốc độ 1,12X, không dùng Rune; Archer bắn mỗi 0,95 giây gây 2 sát thương, có 50% cơ hội gây 3.",
+      runtime
+    });
+
+    // Hồi 1% HP tối đa sau một đòn thực sự gây hao hụt HP hoặc khiên, nếu đòn gốc > 8.
+    api.hooks.before("Ball.takeDamage", context => {
+      const ball = context.receiver;
+      if (!ball || ball.typeKey !== "castle" || !states.has(ball)) return;
+      const stack = damageSnapshots.get(ball) || [];
+      stack.push({ amount: Number(context.args?.[0]) || 0, defense: Math.max(0, ball.hp) + shieldTotal(ball) });
+      damageSnapshots.set(ball, stack);
+    });
+    api.hooks.after("Ball.takeDamage", context => {
+      const ball = context.receiver;
+      if (!ball || !states.has(ball)) return;
+      const stack = damageSnapshots.get(ball);
+      const snapshot = stack?.pop();
+      if (ball.typeKey !== "castle" || !snapshot || snapshot.amount <= CONFIG.hitHealThreshold) return;
+      const after = Math.max(0, ball.hp) + shieldTotal(ball);
+      if (after < snapshot.defense - 0.0001 && ball.hp > 0) {
+        engine().heal(ball, ball.maxHp * CONFIG.hitHealFraction);
+        engine().floatingText(ball.x, ball.y - ball.radius - 30, "+1% HP · THÀNH LŨY", "#b7e3bd");
+      }
+    });
+
+    // Chuyển hình thái tại đúng điểm endGame được gọi, tức sau các cơ chế hồi sinh hợp lệ trong takeDamage.
+    api.hooks.cancel("endGame", context => {
+      const loser = context.args?.[0];
+      if (!loser || loser.typeKey !== "castle" || loser.hp > 0 || loser.isDead || loser.sharedDeathGravestone) return false;
+      const state = states.get(loser);
+      if (!state || state.transformed || loser.dragonAbsoluteExecuted) return false;
+      const shared = (Game.state.sharedDeathLinks || []).some(link => !link.after && link.timer > 0 && (loser.team === link.teamA || loser.team === link.teamB));
+      if (shared) return false;
+      transformIntoArcher(loser, state);
+      return true;
+    });
+
+    // Miễn nhiễm khống chế cứng trong toàn bộ thời gian tụ lực và phun lửa.
+    api.hooks.before("Ball.update", context => {
+      const ball = context.receiver;
+      const state = ball && states.get(ball);
+      if (!state || ball.typeKey !== "castle" || !(state.windupTimer > 0 || state.breathLane)) return;
+      ball.stunTimer = 0;
+      ball.drownedTimer = 0;
+      ball.snowFreezeUntil = 0;
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.castle] END ===== -->
 
 <!--
      DÁN NGUYÊN BLOCK MODULE MỚI NGAY DƯỚI DÒNG SLOT NÀY.
