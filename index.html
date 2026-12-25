@@ -6565,20 +6565,20 @@ Game.register({
         name: 'Fire Ball',  // Tên hiển thị của Ball.
         color: '#f97316',  // Màu chính của thân Ball.
         secondaryColor: '#ef4444',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 100,  // Lượng HP khi bắt đầu trận.
-        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        hp: 105,  // Lượng HP khi bắt đầu trận.
+        maxHp: 105,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
-        speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 3,  // Sát thương gây ra khi va chạm.
+        speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 4,  // Sát thương gây ra khi va chạm.
         icon: '🔥'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
-      burnDmgPerTick: 2, // Tham số burn dmg per tick của Ball.
+      burnDmgPerTick: 2.35, // Tham số burn dmg per tick của Ball.
       burnTickInterval: 500, // Giá trị điều chỉnh cho burn tick interval của Ball.
       burnDuration: 2.0, // Giá trị điều chỉnh cho burn duration của Ball.
       maxBurnStacks: 2, // Giá trị điều chỉnh cho max burn stacks của Ball.
-      trailLifespan: 3000, // Giá trị điều chỉnh cho trail lifespan của Ball.
+      trailLifespan: 3050, // Giá trị điều chỉnh cho trail lifespan của Ball.
     };
 
 api.registerBall({
@@ -6635,15 +6635,15 @@ Game.register({
         maxHp: 105,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED * 1.5,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 15,  // Sát thương gây ra khi va chạm.
+        contactDmg: 18,  // Sát thương gây ra khi va chạm.
         icon: '👻'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
-      cooldownToGhost: 3.5, // Tham số cooldown to ghost của Ball.
+      cooldownToGhost: 3.25, // Tham số cooldown to ghost của Ball.
       ghostDmg: 25, // Giá trị điều chỉnh cho ghost dmg của Ball.
       ghostSlowDuration: 1.5, // Giá trị điều chỉnh cho ghost slow duration của Ball.
-      ghostSpeedMult: 1.5, // Giá trị điều chỉnh cho ghost speed mult của Ball.
+      ghostSpeedMult: 1.65, // Giá trị điều chỉnh cho ghost speed mult của Ball.
     };
 
 api.registerBall({
@@ -6738,7 +6738,7 @@ Game.register({
         maxHp: 85,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 0,  // Sát thương gây ra khi va chạm.
+        contactDmg: 4,  // Sát thương gây ra khi va chạm.
         icon: '🗡️'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
@@ -6898,8 +6898,8 @@ Game.register({
         name: 'Storm Ball',  // Tên hiển thị của Ball.
         color: '#38bdf8',  // Màu chính của thân Ball.
         secondaryColor: '#0284c7',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 100,  // Lượng HP khi bắt đầu trận.
-        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        hp: 111,  // Lượng HP khi bắt đầu trận.
+        maxHp: 111,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED * 1.5,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
@@ -6911,7 +6911,7 @@ Game.register({
       markDuration: 5, // Tham số mark duration của Ball.
       markRadiusDiam: 3, // Tham số mark radius diam của Ball.
       reCCExtend: 2, // Giá trị điều chỉnh cho re ccextend của Ball.
-      lightningDamage: 15, // Tham số lightning damage của Ball.
+      lightningDamage: 16, // Tham số lightning damage của Ball.
       lightningSlowDuration: 2, // Tham số lightning slow duration của Ball.
       lightningSlowFactor: .7, // Giá trị điều chỉnh cho lightning slow factor của Ball.
       lightningRadiusDiam: 3, // Tham số lightning radius diam của Ball.
@@ -7013,16 +7013,16 @@ Game.register({
         maxHp: 100,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 6,  // Sát thương gây ra khi va chạm.
+        contactDmg: 8,  // Sát thương gây ra khi va chạm.
         icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
-      shieldCooldown: 6.75, // Tham số shield cooldown của Ball.
-      slashCooldown: 0.5, // Giá trị điều chỉnh cho slash cooldown của Ball.
+      shieldCooldown: 6.0, // Tham số shield cooldown của Ball.
+      slashCooldown: 0.4, // Giá trị điều chỉnh cho slash cooldown của Ball.
       slash12Dmg: 18, // Giá trị điều chỉnh cho slash12 dmg của Ball.
-      slash3Dmg: 23, // Giá trị điều chỉnh cho slash3 dmg của Ball.
-      slashRangeMult: 3.0, // Giá trị điều chỉnh cho slash range mult của Ball.
+      slash3Dmg: 24, // Giá trị điều chỉnh cho slash3 dmg của Ball.
+      slashRangeMult: 3.75, // Giá trị điều chỉnh cho slash range mult của Ball.
     };
 
 api.registerBall({
@@ -7112,7 +7112,7 @@ Game.register({
         hp: 100,  // Lượng HP khi bắt đầu trận.
         maxHp: 100,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
-        speed: Game.state.BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
+        speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🔮'  // Biểu tượng hiển thị trong menu và HUD.
       };
@@ -7244,7 +7244,7 @@ Game.register({
       trapHasteDuration: 3.0, // Giá trị điều chỉnh cho trap haste duration của Ball.
       normalBulletDmg: 2, // Giá trị điều chỉnh cho normal bullet dmg của Ball.
       trapSpawnInterval: 2.0, // Giá trị điều chỉnh cho trap spawn interval của Ball.
-      trapStunDuration: 1.0, // Giá trị điều chỉnh cho trap stun duration của Ball.
+      trapStunDuration: 1.30, // Giá trị điều chỉnh cho trap stun duration của Ball.
       trapBonusBulletDmg: 25, // Giá trị điều chỉnh cho trap bonus bullet dmg của Ball.
     };
 
@@ -7561,10 +7561,10 @@ Game.register({
         name: 'Shen Ball',  // Tên hiển thị của Ball.
         color: '#06b6d4',  // Màu chính của thân Ball.
         secondaryColor: '#0e7490',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 100,  // Lượng HP khi bắt đầu trận.
-        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        hp: 105,  // Lượng HP khi bắt đầu trận.
+        maxHp: 105,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
-        speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
+        speed: Game.state.BASE_SPEED * 1.20,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '⛩️'  // Biểu tượng hiển thị trong menu và HUD.
       };
@@ -7572,7 +7572,7 @@ Game.register({
     const BALL_SKILL_CONFIG = {
       zoneRadiusMult: 4.0, // Tham số zone radius mult của Ball.
       shieldAmount: 5, // Giá trị điều chỉnh cho shield amount của Ball.
-      entryHeal: 4, // Tham số entry heal của Ball.
+      entryHeal: 5, // Tham số entry heal của Ball.
       graceAfterExit: 1.15, // Tham số grace after exit của Ball.
       shieldDuration: 2, // Giá trị điều chỉnh cho shield duration của Ball.
       pullBladeInterval: 7, // Giá trị điều chỉnh cho pull blade interval của Ball.
@@ -7730,8 +7730,8 @@ Game.register({
         name: 'Angel Ball',  // Tên hiển thị của Ball.
         color: '#fef08a',  // Màu chính của thân Ball.
         secondaryColor: '#eab308',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 80,  // Lượng HP khi bắt đầu trận.
-        maxHp: 80,  // Giới hạn HP tối đa ban đầu.
+        hp: 85,  // Lượng HP khi bắt đầu trận.
+        maxHp: 85,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED * 0.9,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 0,  // Sát thương gây ra khi va chạm.
@@ -7740,10 +7740,10 @@ Game.register({
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
       passiveHealInterval: 1.0, // Tham số passive heal interval của Ball.
-      passiveHealAmount: 1, // Giá trị điều chỉnh cho passive heal amount của Ball.
+      passiveHealAmount: 0.90, // Giá trị điều chỉnh cho passive heal amount của Ball.
       collisionSelfHeal: 11, // Giá trị điều chỉnh cho collision self heal của Ball.
-      collisionEnemyHeal: 10, // Giá trị điều chỉnh cho collision enemy heal của Ball.
-      healBonusPerMissingHp: 0.013, // Giá trị điều chỉnh cho heal bonus per missing hp của Ball.
+      collisionEnemyHeal: 11, // Giá trị điều chỉnh cho collision enemy heal của Ball.
+      healBonusPerMissingHp: 0.014, // Giá trị điều chỉnh cho heal bonus per missing hp của Ball.
       selfHealShareFromOverheal: 0.25, // Giá trị điều chỉnh cho self heal share from overheal của Ball.
     };
 
@@ -8031,8 +8031,8 @@ Game.register({
         name: 'Poseidon Ball',  // Tên hiển thị của Ball.
         color: '#0ea5e9',  // Màu chính của thân Ball.
         secondaryColor: '#0369a1',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 90,  // Lượng HP khi bắt đầu trận.
-        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        hp: 95,  // Lượng HP khi bắt đầu trận.
+        maxHp: 95,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 0,  // Sát thương gây ra khi va chạm.
@@ -8174,20 +8174,20 @@ Game.register({
       stackInterval: 1, // Tham số stack interval của Ball.
       speedPerStack: 0.07, // Giá trị điều chỉnh cho speed per stack của Ball.
       stacksPerDash: 4, // Giá trị điều chỉnh cho stacks per dash của Ball.
-      dashDistanceDiam: 3, // Giá trị điều chỉnh cho dash distance diam của Ball.
+      dashDistanceDiam: 3.15, // Giá trị điều chỉnh cho dash distance diam của Ball.
       dashDuration: 0.18, // Giá trị điều chỉnh cho dash duration của Ball.
       scrapeDmg: 2, // Giá trị điều chỉnh cho scrape dmg của Ball.
       spinDmg: 20, // Giá trị điều chỉnh cho spin dmg của Ball.
       spinRadiusDiam: 1.65, // Giá trị điều chỉnh cho spin radius diam của Ball.
       thrustLengthDiam: 4, // Giá trị điều chỉnh cho thrust length diam của Ball.
-      thrustDmg: 15, // Giá trị điều chỉnh cho thrust dmg của Ball.
+      thrustDmg: 16, // Giá trị điều chỉnh cho thrust dmg của Ball.
       sealsForStorm: 2, // Giá trị điều chỉnh cho seals for storm của Ball.
       stormShield: 15, // Giá trị điều chỉnh cho storm shield của Ball.
       stormShieldDuration: 3, // Giá trị điều chỉnh cho storm shield duration của Ball.
-      tornadoDmg: 21, // Giá trị điều chỉnh cho tornado dmg của Ball.
+      tornadoDmg: 22, // Giá trị điều chỉnh cho tornado dmg của Ball.
       tornadoKnockup: 0.4, // Giá trị điều chỉnh cho tornado knockup của Ball.
-      tornadoAngleDeg: 30, // Giá trị điều chỉnh cho tornado angle deg của Ball.
-      tornadoSpeedMult: 1.75, // Giá trị điều chỉnh cho tornado speed mult của Ball.
+      tornadoAngleDeg: 35, // Giá trị điều chỉnh cho tornado angle deg của Ball.
+      tornadoSpeedMult: 2.05, // Giá trị điều chỉnh cho tornado speed mult của Ball.
     };
 
 api.registerBall({
@@ -8329,21 +8329,21 @@ Game.register({
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
-      drainInterval: 1.15, // Tham số drain interval của Ball.
+      drainInterval: 1.05, // Tham số drain interval của Ball.
       drainHp: 1, // Giá trị điều chỉnh cho drain hp của Ball.
       cerberusSpeedMult: 1.25, // Giá trị điều chỉnh cho cerberus speed mult của Ball.
       cerberusContactDmg: 0, // Giá trị điều chỉnh cho cerberus contact dmg của Ball.
-      cerberusMaxHpSteal: 4, // Giá trị điều chỉnh cho cerberus max hp steal của Ball.
+      cerberusMaxHpSteal: 5, // Giá trị điều chỉnh cho cerberus max hp steal của Ball.
       cerberusPermanentShield: 4, // Giá trị điều chỉnh cho cerberus permanent shield của Ball.
       cerberusSlowFactor: 0.8, // Giá trị điều chỉnh cho cerberus slow factor của Ball.
       cerberusSlowDuration: 3, // Giá trị điều chỉnh cho cerberus slow duration của Ball.
       spearDmg: 0, // Giá trị điều chỉnh cho spear dmg của Ball.
       spearMaxHpSteal: 10, // Giá trị điều chỉnh cho spear max hp steal của Ball.
-      spearPermanentShield: 12, // Giá trị điều chỉnh cho spear permanent shield của Ball.
+      spearPermanentShield: 10, // Giá trị điều chỉnh cho spear permanent shield của Ball.
       spearSpeedMult: 8.5, // Giá trị điều chỉnh cho spear speed mult của Ball.
       cerberusDamageStep: 8, // Giá trị điều chỉnh cho cerberus damage step của Ball.
-      hellDuration: 5.3, // Giá trị điều chỉnh cho hell duration của Ball.
-      hellCooldown: 7.5, // Giá trị điều chỉnh cho hell cooldown của Ball.
+      hellDuration: 5.35, // Giá trị điều chỉnh cho hell duration của Ball.
+      hellCooldown: 7.0, // Giá trị điều chỉnh cho hell cooldown của Ball.
       hellInterruptedCooldown: 5, // Giá trị điều chỉnh cho hell interrupted cooldown của Ball.
       hellSpeedMult: 1.3, // Giá trị điều chỉnh cho hell speed mult của Ball.
       hellHeal: 18, // Giá trị điều chỉnh cho hell heal của Ball.
@@ -8509,7 +8509,7 @@ Game.register({
       form1Seals: 2, // Giá trị điều chỉnh cho form1 seals của Ball.
       form2Seals: 4, // Giá trị điều chỉnh cho form2 seals của Ball.
       form3Seals: 8, // Giá trị điều chỉnh cho form3 seals của Ball.
-      attackInterval: 1, // Giá trị điều chỉnh cho attack interval của Ball.
+      attackInterval: 0.95, // Giá trị điều chỉnh cho attack interval của Ball.
       form1Damage: 3, // Giá trị điều chỉnh cho form1 damage của Ball.
       form2Damage: 5, // Giá trị điều chỉnh cho form2 damage của Ball.
       form3Damage: 8, // Giá trị điều chỉnh cho form3 damage của Ball.
@@ -8519,13 +8519,13 @@ Game.register({
       burnRadiusDiam: 3, // Giá trị điều chỉnh cho burn radius diam của Ball.
       burnSlowFactor: 0.65, // Giá trị điều chỉnh cho burn slow factor của Ball.
       form2Heal: 14, // Giá trị điều chỉnh cho form2 heal của Ball.
-      form3Shield: 8888, // Giá trị điều chỉnh cho form3 shield của Ball.
+      form3Shield: 100, // Giá trị điều chỉnh cho form3 shield của Ball.
       form3ShieldDuration: 2.5, // Giá trị điều chỉnh cho form3 shield duration của Ball.
       skySlowFactor: 0.75, // Giá trị điều chỉnh cho sky slow factor của Ball.
       skyWindMult: 0.2, // Giá trị điều chỉnh cho sky wind mult của Ball.
       groundFireDuration: 1, // Giá trị điều chỉnh cho ground fire duration của Ball.
-      groundFireDamage: 3, // Giá trị điều chỉnh cho ground fire damage của Ball.
-      groundFireTick: 0.5, // Giá trị điều chỉnh cho ground fire tick của Ball.
+      groundFireDamage: 2, // Giá trị điều chỉnh cho ground fire damage của Ball.
+      groundFireTick: 0.25, // Giá trị điều chỉnh cho ground fire tick của Ball.
       permanentShieldPerAttack: 3, // Giá trị điều chỉnh cho permanent shield per attack của Ball.
     };
 
@@ -9257,7 +9257,7 @@ Game.register({
       fireInterval: 0.24, // Tham số fire interval của Ball.
       ammoPerGun: 7, // Tham số ammo per gun của Ball.
       switchDuration: 0.35, // Giá trị điều chỉnh cho switch duration của Ball.
-      switchShield: 100, // Tham số switch shield của Ball.
+      switchShield: 40, // Tham số switch shield của Ball.
       switchSpeed: 1.5, // Tham số switch speed của Ball.
       gun1BaseDamage: 3, // Giá trị điều chỉnh cho gun1 base damage của Ball.
       gun1MidBonus: 1, // Tham số gun1 mid bonus của Ball.
@@ -9265,8 +9265,8 @@ Game.register({
       gun2BaseDamage: 3, // Giá trị điều chỉnh cho gun2 base damage của Ball.
       gun2MissingHpDamagePct: 0.02, // Tham số gun2 missing hp damage pct của Ball.
       gun2Heal: 2, // Tham số gun2 heal của Ball.
-      gun2HealMissingPct: 0.02, // Tham số gun2 heal missing pct của Ball.
-      gun2SpeedBonus: 1.2, // Giá trị điều chỉnh cho gun2 speed bonus của Ball.
+      gun2HealMissingPct: 0.025, // Tham số gun2 heal missing pct của Ball.
+      gun2SpeedBonus: 1.25, // Giá trị điều chỉnh cho gun2 speed bonus của Ball.
       gun2BulletSpeedBonus: 1.3, // Tham số gun2 bullet speed bonus của Ball.
       gun2HitSpeedBonus: 1.2, // Tham số gun2 hit speed bonus của Ball.
       gun2HitSpeedDuration: 1.75, // Tham số gun2 hit speed duration của Ball.
@@ -9474,19 +9474,19 @@ Game.register({
         // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
     const BALL_STATS = {
         name: 'Aegis Ball', color: '#f4d98b', secondaryColor: '#8b6428',  // Tên hiển thị của Ball.
-        hp: 115, maxHp: 115, radius: 19, speed: Game.state.BASE_SPEED * 1.1, contactDmg: 5, icon: '🛡️'  // Lượng HP khi bắt đầu trận.
+        hp: 115, maxHp: 115, radius: 19, speed: Game.state.BASE_SPEED * 1.15, contactDmg: 6, icon: '🛡️'  // Lượng HP khi bắt đầu trận.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
       burnDps: 1, // Tham số burn dps của Ball.
       burnSecondsPerDamage: 1, // Tham số burn seconds per damage của Ball.
-      slashCooldown: 1.25, // Tham số slash cooldown của Ball.
-      slashDamage: 5, // Tham số slash damage của Ball.
+      slashCooldown: 1.10, // Tham số slash cooldown của Ball.
+      slashDamage: 7, // Tham số slash damage của Ball.
       slashRangeDiameters: 6, // Giá trị điều chỉnh cho slash range diameters của Ball.
       slashAngleDeg: 140, // Tham số slash angle deg của Ball.
       triggerRadiusMult: 2, // Tham số trigger radius mult của Ball.
-      healBlockDuration: 6, // Giá trị điều chỉnh cho heal block duration của Ball.
-      barrierDuration: 2, // Tham số barrier duration của Ball.
+      healBlockDuration: 5.5, // Giá trị điều chỉnh cho heal block duration của Ball.
+      barrierDuration: 4, // Tham số barrier duration của Ball.
       fearDurationScale: 1, // Tham số fear duration scale của Ball.
     };
 
@@ -9699,8 +9699,8 @@ Game.register({
         name: 'Bloom Ball',  // Tên hiển thị của Ball.
         color: '#f472b6',  // Màu chính của thân Ball.
         secondaryColor: '#7f1d4e',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 96,  // Lượng HP khi bắt đầu trận.
-        maxHp: 96,  // Giới hạn HP tối đa ban đầu.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
@@ -9784,7 +9784,7 @@ Game.register({
         hp: 111,  // Lượng HP khi bắt đầu trận.
         maxHp: 111,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
-        speed: Game.state.BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
+        speed: Game.state.BASE_SPEED * 1.11,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '🌌'  // Biểu tượng hiển thị trong menu và HUD.
       };
@@ -9794,7 +9794,7 @@ api.registerBall({
       replace: true,
 stats: BALL_STATS,
       profile: {role:'Hỗ Trợ',desc:'Áp đặt Vũ Trụ và Quá Tải; trong Vũ Trụ, hồi 2 HP mỗi 3 giây cho đồng minh.'},
-      details: 'HP 111, tốc độ 1,1×, va chạm 1. Miễn nhiễm khống chế cứng, làm chậm, tước HP tối đa và tăng HP tối đa; không thể hồi HP. Mỗi 4,15 giây vận 2,5 giây rồi phát nổ Tinh Vân bán kính 6 đường kính Ball. Địch trúng vụ nổ nhận 5 sát thương và Câm Lặng 2,5 giây. Nếu vụ nổ hụt, Cosmos dựng môi trường Vũ Trụ vĩnh viễn, tạm vô hiệu môi trường khác và Quá Tải toàn bộ địch. Quá Tải kết thúc khi địch va chạm với Cosmos hoặc đồng minh. Trong 2v2, Cosmos chỉ tự giải Quá Tải bằng va chạm khi đồng minh đã chết/không còn đồng minh sống hoặc đồng minh còn sống là Ghost Ball; nếu đồng minh sống là Ball khác Ghost, Cosmos không thể tự giải và cần đồng minh giải. Ball vừa được giải Quá Tải không gây hiệu ứng hay sát thương va chạm trong chính lần va chạm giải hiệu ứng, nhưng Ball va vào để giải vẫn gây sát thương bình thường. Khi Vũ Trụ tan, Cosmos hồi 3 HP.'
+      details: 'HP 111, tốc độ 1,11×, va chạm 1. Miễn nhiễm khống chế cứng, làm chậm, tước HP tối đa và tăng HP tối đa; không thể hồi HP. Mỗi 4,15 giây vận 2,5 giây rồi phát nổ Tinh Vân bán kính 6 đường kính Ball. Địch trúng vụ nổ nhận 5 sát thương và Câm Lặng 2,5 giây. Nếu vụ nổ hụt, Cosmos dựng môi trường Vũ Trụ vĩnh viễn, tạm vô hiệu môi trường khác và Quá Tải toàn bộ địch. Quá Tải kết thúc khi địch va chạm với Cosmos hoặc đồng minh. Trong 2v2, Cosmos chỉ tự giải Quá Tải bằng va chạm khi đồng minh đã chết/không còn đồng minh sống hoặc đồng minh còn sống là Ghost Ball; nếu đồng minh sống là Ball khác Ghost, Cosmos không thể tự giải và cần đồng minh giải. Ball vừa được giải Quá Tải không gây hiệu ứng hay sát thương va chạm trong chính lần va chạm giải hiệu ứng, nhưng Ball va vào để giải vẫn gây sát thương bình thường. Khi Vũ Trụ tan, Cosmos hồi 3 HP.'
     });
   
     // Runtime, projectile state và cơ chế đặc biệt thuộc gói ball.cosmos.
@@ -9869,7 +9869,7 @@ Game.register({
         hp: 105,  // Lượng HP khi bắt đầu trận.
         maxHp: 105,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
-        speed: Game.state.BASE_SPEED * 1.25,  // Tốc độ di chuyển nền của Ball.
+        speed: Game.state.BASE_SPEED * 1.10,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 1,  // Sát thương gây ra khi va chạm.
         icon: '💎'  // Biểu tượng hiển thị trong menu và HUD.
       };
@@ -10281,13 +10281,13 @@ Game.register({
         // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
     const BALL_STATS = {
         name: 'Wrath Ball', color: '#354b2b', secondaryColor: '#172316',  // Tên hiển thị của Ball.
-        hp: 95, maxHp: 95, radius: 18, speed: Game.state.BASE_SPEED * 1.1, contactDmg: 5, icon: '🪓'  // Lượng HP khi bắt đầu trận.
+        hp: 95, maxHp: 95, radius: 18, speed: Game.state.BASE_SPEED * 1.10, contactDmg: 5, icon: '🪓'  // Lượng HP khi bắt đầu trận.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
       rageMax: 100, // Tham số rage max của Ball.
       ragePerSecond: 0, // Tham số rage per second của Ball.
-      lowHpThreshold: 30, // Tham số low hp threshold của Ball.
+      lowHpThreshold: 35, // Tham số low hp threshold của Ball.
       lowHpRagePerSecond: 3, // Tham số low hp rage per second của Ball.
       rageOnCollision: 10, // Giá trị điều chỉnh cho rage on collision của Ball.
       rageOnAxeHit: 5, // Tham số rage on axe hit của Ball.
@@ -10295,7 +10295,7 @@ Game.register({
       rageDamageCap: 1, // Giá trị điều chỉnh cho rage damage cap của Ball.
       rageKill: 35, // Tham số rage kill của Ball.
       axeRangeDiameters: 2.65, // Giá trị điều chỉnh cho axe range diameters của Ball.
-      axeCooldown: 1.0, // Tham số axe cooldown của Ball.
+      axeCooldown: 0.75, // Tham số axe cooldown của Ball.
       axeBaseDamage: 5, // Tham số axe base damage của Ball.
       axeRageDamageRatio: 0.55, // Giá trị điều chỉnh cho axe rage damage ratio của Ball.
       axeMaxRageCost: 25, // Tham số axe max rage cost của Ball.
@@ -10312,7 +10312,7 @@ Game.register({
       godFormDuration: 5, // Tham số god form duration của Ball.
       godFormCooldown: 12, // Tham số god form cooldown của Ball.
       godFormRage: 10, // Giá trị điều chỉnh cho god form rage của Ball.
-      godFormHealEffect: 0.4, // Tham số god form heal effect của Ball.
+      godFormHealEffect: 0.40, // Tham số god form heal effect của Ball.
     };
 
 api.registerBall({
@@ -10769,7 +10769,7 @@ Game.register({
         maxHp: 90,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
@@ -10782,7 +10782,7 @@ Game.register({
       spearRangeDiam: 4.75, // Tham số spear range diam của Ball.
       spearDamage: 25, // Tham số spear damage của Ball.
       spearHeal: 12, // Tham số spear heal của Ball.
-      sharedDeathDuration: 7, // Tham số shared death duration của Ball.
+      sharedDeathDuration: 5.85, // Tham số shared death duration của Ball.
       humanSpeedPerHit: .02, // Tham số human speed per hit của Ball.
       humanSpeedDuration: 5, // Tham số human speed duration của Ball.
       maxHumanSpeedStacks: 15, // Tham số max human speed stacks của Ball.
@@ -10828,7 +10828,7 @@ Game.register({
         maxHp: 90,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '✧'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
@@ -10841,7 +10841,7 @@ Game.register({
       nailInterval: 3.5, // Tham số nail interval của Ball.
       nailCount: 3, // Tham số nail count của Ball.
       nailWidthDiam: .35, // Tham số nail width diam của Ball.
-      nailSpeedMult: 2.5, // Tham số nail speed mult của Ball.
+      nailSpeedMult: 2.655, // Tham số nail speed mult của Ball.
       nailSpreadDeg: 12, // Tham số nail spread deg của Ball.
       nailDamage: 6, // Tham số nail damage của Ball.
       forcedSpeedMult: 1.5, // Tham số forced speed mult của Ball.
@@ -10852,7 +10852,7 @@ Game.register({
       healingReduction: .25, // Tham số healing reduction của Ball.
       wallStun: 1.5, // Tham số wall stun của Ball.
       fearDuration: 6, // Tham số fear duration của Ball.
-      environmentFailChance: .5, // Tham số environment fail chance của Ball.
+      environmentFailChance: .55, // Tham số environment fail chance của Ball.
       failHeal: 15, // Tham số fail heal của Ball.
     };
 
@@ -11395,18 +11395,18 @@ Game.register({
         maxHp: 95,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED*.85,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
         icon: '☣️'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
-      throwInterval: 2, // Tham số throw interval của Ball.
+      throwInterval: 1.855, // Tham số throw interval của Ball.
       baseDamage: 4, // Tham số base damage của Ball.
-      shieldDamageRatio: .3, // Tham số shield damage ratio của Ball.
+      shieldDamageRatio: .35, // Tham số shield damage ratio của Ball.
       plagueDuration: 14, // Tham số plague duration của Ball.
       maxPlagueStacks: 50, // Tham số max plague stacks của Ball.
       missingHpDamagePerStack: .0033, // Tham số missing hp damage per stack của Ball.
-      expiryFollowupChance: .35, // Tham số expiry followup chance của Ball.
+      expiryFollowupChance: .365, // Tham số expiry followup chance của Ball.
       expiryFollowupDelay: 1, // Tham số expiry followup delay của Ball.
       projectileSpeed: 480, // Tham số projectile speed của Ball.
     };
@@ -11491,7 +11491,7 @@ Game.register({
         maxHp: 110,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED*0.8,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 6,  // Sát thương gây ra khi va chạm.
+        contactDmg: 8,  // Sát thương gây ra khi va chạm.
         icon: '🌊'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
@@ -11685,18 +11685,18 @@ Game.register({
         name: 'Raven Ball',  // Tên hiển thị của Ball.
         color: '#17191d',  // Màu chính của thân Ball.
         secondaryColor: '#9ca3af',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 100,  // Lượng HP khi bắt đầu trận.
-        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        hp: 110,  // Lượng HP khi bắt đầu trận.
+        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
-        speed: Game.state.BASE_SPEED*.95,  // Tốc độ di chuyển nền của Ball.
+        speed: Game.state.BASE_SPEED*1.20,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
         icon: '🪶'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
-      knifeInterval: 3, // Tham số knife interval của Ball.
+      knifeInterval: 2.5, // Tham số knife interval của Ball.
       knifeSpeed: 500, // Tham số knife speed của Ball.
-      knifeDamage: 3, // Tham số knife damage của Ball.
+      knifeDamage: 4, // Tham số knife damage của Ball.
       knifeSlowDuration: 1.5, // Tham số knife slow duration của Ball.
       knifeSlowFactor: .7, // Tham số knife slow factor của Ball.
       woundDuration: 4, // Tham số wound duration của Ball.
@@ -11704,8 +11704,8 @@ Game.register({
       graveRadiusDiameters: 2, // Tham số grave radius diameters của Ball.
       graveHeal: 20, // Tham số grave heal của Ball.
       reviveHp: 40, // Tham số revive hp của Ball.
-      deathHeal: 10, // Tham số death heal của Ball.
-      selfHeal: 10, // Tham số self heal của Ball.
+      deathHeal: 14, // Tham số death heal của Ball.
+      selfHeal: 14, // Tham số self heal của Ball.
       selfHealInterval: 3, // Tham số self heal interval của Ball.
       allyDrain: 5, // Tham số ally drain của Ball.
       allyDrainInterval: 1, // Tham số ally drain interval của Ball.
@@ -11807,11 +11807,11 @@ Game.register({
         name: 'Marionette Ball',  // Tên hiển thị của Ball.
         color: '#1769aa',  // Màu chính của thân Ball.
         secondaryColor: '#8ab9d8',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 110,  // Lượng HP khi bắt đầu trận.
-        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
+        hp: 115,  // Lượng HP khi bắt đầu trận.
+        maxHp: 115,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        contactDmg: 10,  // Sát thương gây ra khi va chạm.
         icon: '🧿'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
@@ -11822,11 +11822,11 @@ Game.register({
       watchRadiusDiameters: 6, // Tham số watch radius diameters của Ball.
       pullSpeedMult: 2.35, // Tham số pull speed mult của Ball.
       gearInterval: 2, // Tham số gear interval của Ball.
-      gearDamage: 5, // Tham số gear damage của Ball.
+      gearDamage: 8, // Tham số gear damage của Ball.
       gearRadiusDiameters: 3.25, // Tham số gear radius diameters của Ball.
       gearHaste: 1, // Tham số gear haste của Ball.
       gearHasteMult: 1.3, // Tham số gear haste mult của Ball.
-      puppetDamageReduction: .15, // Tham số puppet damage reduction của Ball.
+      puppetDamageReduction: .20, // Tham số puppet damage reduction của Ball.
       puppetMinHp: 10, // Tham số puppet min hp của Ball.
     };
 
@@ -12015,7 +12015,7 @@ Game.register({
       // Góc quạt của mỗi nhát chém.
       slashRadiusDiameters: 4, // Giá trị điều chỉnh cho slash radius diameters của Ball.
       // Tầm chém tính theo đường kính Ball.
-      slashDamage: 3, // Giá trị điều chỉnh cho slash damage của Ball.
+      slashDamage: 4, // Giá trị điều chỉnh cho slash damage của Ball.
       // Sát thương trực tiếp của mỗi nhát chém.
       auraCooldown: 4, // Giá trị điều chỉnh cho aura cooldown của Ball.
       // Thời gian Sát Khí biến mất sau khi kích hoạt (giây).
@@ -12029,9 +12029,9 @@ Game.register({
       // Mỗi tầng Viêm Hỏa gây 1% HP hiện tại mỗi nhịp.
       soulMissingHpRatio: 0.02, // Giá trị điều chỉnh cho soul missing hp ratio của Ball.
       // Mỗi tầng Vô Hồn gây 1% HP đã mất mỗi nhịp.
-      karmaMaxHpBonus: 2, // Giá trị điều chỉnh cho karma max hp bonus của Ball.
+      karmaMaxHpBonus: 3, // Giá trị điều chỉnh cho karma max hp bonus của Ball.
       // Mỗi tầng Oan Nghiệp tăng vĩnh viễn 2 HP tối đa.
-      karmaHeal: 2, // Giá trị điều chỉnh cho karma heal của Ball.
+      karmaHeal: 3, // Giá trị điều chỉnh cho karma heal của Ball.
       // Mỗi tầng Oan Nghiệp hồi ngay 2 HP.
       karmaSlowFactor: 0.7, // Giá trị điều chỉnh cho karma slow factor của Ball.
       // Combo làm chậm địch còn 70% tốc độ (giảm 30%).
