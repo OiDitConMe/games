@@ -10281,7 +10281,7 @@ Game.register({
         // CHỈ SỐ NỀN — chỉnh từng dòng tại đây.
     const BALL_STATS = {
         name: 'Wrath Ball', color: '#354b2b', secondaryColor: '#172316',  // Tên hiển thị của Ball.
-        hp: 95, maxHp: 95, radius: 18, speed: Game.state.BASE_SPEED * 1.10, contactDmg: 5, icon: '🪓'  // Lượng HP khi bắt đầu trận.
+        hp: 100, maxHp: 100, radius: 18, speed: Game.state.BASE_SPEED * 1.12, contactDmg: 5, icon: '🪓'  // Lượng HP khi bắt đầu trận.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
@@ -11281,7 +11281,7 @@ skillConfig: BALL_SKILL_CONFIG,
               const target=enemies.sort((a,b)=>(owner.snowDamageTotals[b.id]||0)-(owner.snowDamageTotals[a.id]||0))[0];
               if(target){
                 const angle=Math.atan2(target.y-owner.y,target.x-owner.x);
-                Game.state.snowyProjectiles.push({owner,target,x:owner.x,y:owner.y,vx:Math.cos(angle)*360/60,vy:Math.sin(angle)*360/60,life:5,trail:[]});
+                Game.state.snowyProjectiles.push({owner,target,x:owner.x,y:owner.y,vx:Math.cos(angle)*1080/60,vy:Math.sin(angle)*1080/60,life:5,trail:[]});
               }
             }
           }
@@ -11685,8 +11685,8 @@ Game.register({
         name: 'Raven Ball',  // Tên hiển thị của Ball.
         color: '#17191d',  // Màu chính của thân Ball.
         secondaryColor: '#9ca3af',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 110,  // Lượng HP khi bắt đầu trận.
-        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
+        hp: 105,  // Lượng HP khi bắt đầu trận.
+        maxHp: 105,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
         speed: Game.state.BASE_SPEED*1.20,  // Tốc độ di chuyển nền của Ball.
         contactDmg: 5,  // Sát thương gây ra khi va chạm.
@@ -11695,8 +11695,8 @@ Game.register({
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
       knifeInterval: 2.5, // Tham số knife interval của Ball.
-      knifeSpeed: 500, // Tham số knife speed của Ball.
-      knifeDamage: 4, // Tham số knife damage của Ball.
+      knifeSpeed: 655, // Tham số knife speed của Ball.
+      knifeDamage: 3.5, // Tham số knife damage của Ball.
       knifeSlowDuration: 1.5, // Tham số knife slow duration của Ball.
       knifeSlowFactor: .7, // Tham số knife slow factor của Ball.
       woundDuration: 4, // Tham số wound duration của Ball.
@@ -12486,7 +12486,7 @@ Game.register({
   priority: 300100,
   init(api) {
     const CONFIG = Object.freeze({
-      visionDiameters: 4.5, // Tham số vision diameters của Ball.
+      visionDiameters: 4.35, // Tham số vision diameters của Ball.
       skillCooldown: 4.5, // Giá trị điều chỉnh cho skill cooldown của Ball.
       arrowInterval: 0.4, // Giá trị điều chỉnh cho arrow interval của Ball.
       arrowDamage: 1, // Giá trị điều chỉnh cho arrow damage của Ball.
