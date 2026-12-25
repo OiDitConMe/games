@@ -1089,35 +1089,35 @@ Game.register({
     // Chỉnh từng dòng riêng lẻ; các module runtime đọc trực tiếp cấu hình này.
     Game.defineValue("RUNE_MECHANICS", {
       celestialBurst: {
-        openingHpCost: 10, // HP tiêu hao khi bắt đầu trận.
-        damageMultiplier: 1.10, // Hệ số sát thương toàn trận.
+        openingHpCost: 9, // HP tiêu hao khi bắt đầu trận.
+        damageMultiplier: 1.12, // Hệ số sát thương toàn trận.
         firstHitBonus: 15 // Sát thương cộng thêm ở đòn đầu tiên.
       },
       openingSacrifice: {
         openingHpCost: 20, // HP tiêu hao khi bắt đầu trận.
-        invulnerabilityDuration: 6.5 // Thời gian bất tử đầu trận, tính bằng giây.
+        invulnerabilityDuration: 6.75 // Thời gian bất tử đầu trận, tính bằng giây.
       },
       openingSpeed: {
         bonus: 0.85, // Tỷ lệ tốc độ cộng thêm ban đầu.
-        duration: 5 // Thời gian giảm tốc độ cộng thêm, tính bằng giây.
+        duration: 6 // Thời gian giảm tốc độ cộng thêm, tính bằng giây.
       },
       lifesteal: {
-        healFraction: 0.20, // Tỷ lệ hồi máu theo HP thực tế mục tiêu mất.
-        overflowShieldMultiplier: 1.5 // Hệ số chuyển phần hồi dư thành khiên.
+        healFraction: 0.22, // Tỷ lệ hồi máu theo HP thực tế mục tiêu mất.
+        overflowShieldMultiplier: 2 // Hệ số chuyển phần hồi dư thành khiên.
       },
       erosion: {
-        maxStacksPerTarget: 40, // Số tầng giảm HP tối đa trên mỗi mục tiêu.
+        maxStacksPerTarget: 45, // Số tầng giảm HP tối đa trên mỗi mục tiêu.
         maxHpLossPerStack: 1 // HP tối đa bị giảm ở mỗi tầng.
       },
       growth: {
         interval: 3, // Chu kỳ tích lũy Growth, tính bằng giây.
-        speedBonus: 0.30, // Tỷ lệ tốc độ cộng thêm khi kích hoạt.
-        speedDuration: 1, // Thời gian duy trì tốc độ cộng thêm.
+        speedBonus: 0.45, // Tỷ lệ tốc độ cộng thêm khi kích hoạt.
+        speedDuration: 2, // Thời gian duy trì tốc độ cộng thêm.
         maxHpGain: 2, // HP tối đa tăng vĩnh viễn mỗi lần.
         heal: 2 // Lượng HP hồi mỗi lần.
       },
       everlasting: {
-        healingBonusPerSecond: 0.02 // Tỷ lệ tăng hiệu quả hồi máu theo mỗi giây trận đấu.
+        healingBonusPerSecond: 0.015 // Tỷ lệ tăng hiệu quả hồi máu theo mỗi giây trận đấu.
       },
       aura: {
         radiusDiameters: 4, // Bán kính hào quang theo đường kính Ball.
@@ -1128,7 +1128,7 @@ Game.register({
         shieldDuration: 1 // Thời gian tồn tại của khiên chặn đòn.
       },
       unyielding: {
-        sharedDamageFraction: 0.50 // Tỷ lệ sát thương chuyển sang đồng minh.
+        sharedDamageFraction: 0.40 // Tỷ lệ sát thương chuyển sang đồng minh.
       },
       teamBuff: {
         damageBonus: 0.15, // Tỷ lệ sát thương đồng minh được tăng.
@@ -1140,7 +1140,7 @@ Game.register({
         revivalInvulnerabilityDuration: 2 // Thời gian bất tử sau khi hồi sinh.
       },
       deathPrevention: {
-        cooldown: 6 // Hồi chiêu giữ lại 1 HP, tính bằng giây.
+        cooldown: 5.85 // Hồi chiêu giữ lại 1 HP, tính bằng giây.
       },
       ccResistance: {
         damageMultiplierWhileControlled: 0, // Hệ số sát thương nhận khi đang bị khống chế cứng.
@@ -1148,12 +1148,12 @@ Game.register({
         movementThreshold: 0.05 // Ngưỡng tốc độ để xác định trạng thái không thể di chuyển.
       },
       firstStrike: {
-        damageMultiplier: 1.55, // Hệ số sát thương của đòn đánh đầu tiên.
-        slowDuration: 0.25, // Thời gian làm chậm của đòn đầu tiên.
+        damageMultiplier: 1.65, // Hệ số sát thương của đòn đánh đầu tiên.
+        slowDuration: 0.35, // Thời gian làm chậm của đòn đầu tiên.
         slowFactor: 0.01 // Hệ số tốc độ còn lại khi bị làm chậm.
       },
       moonAegis: {
-        outgoingDamageMultiplier: 0.65, // Hệ số sát thương gây ra.
+        outgoingDamageMultiplier: 0.70, // Hệ số sát thương gây ra.
         incomingDamageMultiplier: 0.65, // Hệ số sát thương nhận vào.
         minimumDamage: 1 // Sát thương tối thiểu sau giảm trừ.
       },
@@ -1163,7 +1163,7 @@ Game.register({
         radiusDiameters: 2, // Bán kính vùng theo đường kính Ball.
         tickInterval: 0.375, // Chu kỳ gây sát thương.
         damage: 0.5, // Sát thương mỗi nhịp thông thường.
-        lowHpThreshold: 0.50, // Ngưỡng HP để tăng sát thương.
+        lowHpThreshold: 0.60, // Ngưỡng HP để tăng sát thương.
         lowHpDamage: 1 // Sát thương mỗi nhịp khi mục tiêu dưới ngưỡng HP.
       },
       arcaneBreach: {
@@ -1172,10 +1172,10 @@ Game.register({
         maximumChance: 1 // Xác suất xuyên khiên tối đa.
       },
       firstEcho: {
-        healFraction: 1 // Tỷ lệ sát thương đầu tiên chuyển thành hồi máu.
+        healFraction: 1.25 // Tỷ lệ sát thương đầu tiên chuyển thành hồi máu.
       },
       phoenixDebt: {
-        reviveDamageFraction: 0.20 // Tỷ lệ tổng sát thương gây ra chuyển thành HP hồi sinh.
+        reviveDamageFraction: 0.22 // Tỷ lệ tổng sát thương gây ra chuyển thành HP hồi sinh.
       },
       execute: {
         hpThreshold: 0.16, // Ngưỡng tỷ lệ HP kích hoạt kết liễu.
