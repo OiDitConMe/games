@@ -3305,7 +3305,7 @@ Game.register({
 
       get currentSpeed() {
         if (this.typeKey === 'moonshot' && this.moonshotGun === 3 && this.moonshotControlGuardTimer > 0) { /* khẩu 4 không thể bị khống chế */ }
-        else if (this.drownedTimer > 0 || this.stunTimer > 0 || this.cosmosOverloaded) return 0;
+        else if (this.drownedTimer > 0 || this.stunTimer > 0 || this.seraphWallStunPending > 0 || this.cosmosOverloaded) return 0;
         let speed = this.baseSpeed;
         if(this.marionettePullTimer>0&&Game.state.isMarionettePuppetProtected(this))speed=Game.state.BASE_SPEED*Game.state.SKILL_CONFIG.marionette.pullSpeedMult;
         if(this.typeKey==='warriorvessel'&&this.vesselAwakened)speed*=1.35;
@@ -3354,6 +3354,11 @@ Game.register({
           if(this.leviathanSkillTimer>0)this.leviathanSkillTimer=Math.max(0,this.leviathanSkillTimer-Game.state.FIXED_STEP_SECONDS);if(this.leviathanSkillTimer<=0&&(this.leviathanWrath||0)>0)Game.state.castLeviathanSkill(this);
         }
         if(this.cosmosSilenceTimer>0){this.cosmosSilenceTimer=Math.max(0,this.cosmosSilenceTimer-Game.state.FIXED_STEP_SECONDS);if(this.cosmosSilenceTimer<=0&&this.seraphWallStunPending>0){this.stunTimer=Math.max(this.stunTimer||0,this.seraphWallStunPending);this.seraphWallStunPending=0;Game.state.createFloatingText(this.x,this.y-this.radius-18,'CHOÁNG · DIVINE NAIL','#fff1b8');}}
+        if(this.seraphWallStunPending>0){
+        this.seraphWallStunPending=Math.max(0,this.seraphWallStunPending-Game.state.FIXED_STEP_SECONDS);
+        this.vx=0;
+        this.vy=0;
+        }
         if(this.wardenGuardTimer>0)this.wardenGuardTimer=Math.max(0,this.wardenGuardTimer-Game.state.FIXED_STEP_SECONDS);
         if(this.wardenSuppressTimer>0){this.wardenSuppressTimer=Math.max(0,this.wardenSuppressTimer-Game.state.FIXED_STEP_SECONDS);this.shield=Math.min(this.shield||0,this.wardenShieldLockValue||0);this.aegisBarrier=Math.min(this.aegisBarrier||0,this.wardenAegisLockValue||0);if(this.wardenSuppressTimer<=0){this.wardenShieldLockValue=0;this.wardenAegisLockValue=0;}}
         if(this.wardenDeathMark){this.wardenDeathMark.timer-=Game.state.FIXED_STEP_SECONDS;if(this.wardenDeathMark.timer<=0)this.wardenDeathMark=null;}
@@ -3371,11 +3376,6 @@ Game.register({
         if(this.typeKey==='cosmos'){this.stunTimer=0;this.drownedTimer=0;this.slowTimer=0;this.slowFactor=1;}
         if(this.cosmosOverloaded){if(this.typeKey==='warden'&&this.wardenDash)this.finishWardenHook(true);return;}
         if(this.cosmosSilenceTimer>0){Game.state.clearBallModuleStatuses(this);this.burnStacks=0;this.burnTimer=0;this.burnTickTimer=0;this.slowTimer=0;this.slowFactor=1;this.stunTimer=0;this.drownedTimer=0;this.aegisFearedTimer=0;this.viperPoisonStacks=0;this.viperPoisonTimer=0;this.viperPoisonTickTimer=0;this.oceanicMarks=0;this.blessingMarks=0;this.soundHasteStacks=0;this.soundHasteTimer=0;this.roninStacks=0;
-                                                // Divine Nail: choáng ngay cả khi mục tiêu đang chịu Cosmos Silence.
-          if(this.seraphWallStunPending>0){
-            this.seraphWallStunPending=Math.max(0,this.seraphWallStunPending-Game.state.FIXED_STEP_SECONDS);
-            if(this.seraphWallStunPending>0)return;
-          }
           if(this.seraphForcedTimer>0){
             const forcedMag=Math.hypot(this.seraphForcedVx||0,this.seraphForcedVy||0)||1;
             const forcedSpeed=this.baseSpeed*Game.state.SKILL_CONFIG.seraphvessel.forcedSpeedMult;
