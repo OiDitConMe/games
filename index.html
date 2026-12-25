@@ -17,7 +17,7 @@ not a substitute for extended human playtesting or balance review.
 -->
 <!DOCTYPE html>
 <html lang="vi">
-<head>
+<head> 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Physics Ball Arena - Ultra VFX Edition</title>
@@ -3371,6 +3371,11 @@ Game.register({
         if(this.typeKey==='cosmos'){this.stunTimer=0;this.drownedTimer=0;this.slowTimer=0;this.slowFactor=1;}
         if(this.cosmosOverloaded){if(this.typeKey==='warden'&&this.wardenDash)this.finishWardenHook(true);return;}
         if(this.cosmosSilenceTimer>0){Game.state.clearBallModuleStatuses(this);this.burnStacks=0;this.burnTimer=0;this.burnTickTimer=0;this.slowTimer=0;this.slowFactor=1;this.stunTimer=0;this.drownedTimer=0;this.aegisFearedTimer=0;this.viperPoisonStacks=0;this.viperPoisonTimer=0;this.viperPoisonTickTimer=0;this.oceanicMarks=0;this.blessingMarks=0;this.soundHasteStacks=0;this.soundHasteTimer=0;this.roninStacks=0;
+                                                // Divine Nail: choáng ngay cả khi mục tiêu đang chịu Cosmos Silence.
+          if(this.seraphWallStunPending>0){
+            this.seraphWallStunPending=Math.max(0,this.seraphWallStunPending-Game.state.FIXED_STEP_SECONDS);
+            if(this.seraphWallStunPending>0)return;
+          }
           if(this.seraphForcedTimer>0){
             const forcedMag=Math.hypot(this.seraphForcedVx||0,this.seraphForcedVy||0)||1;
             const forcedSpeed=this.baseSpeed*Game.state.SKILL_CONFIG.seraphvessel.forcedSpeedMult;
