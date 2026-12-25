@@ -10279,4 +10279,1042 @@ Game.register({
         form2Seals: 4,
         form3Seals: 8,
         attackInterval: 1,
-        form1Damage: 
+        form1Damage: 3,
+        form2Damage: 5,
+        form3Damage: 8,
+        burnDuration: 5,
+        burnDamage: 4,
+        burnTick: 0.5,
+        burnRadiusDiam: 3,
+        burnSlowFactor: 0.65,
+        form2Heal: 14,
+        form3Shield: 8888,
+        form3ShieldDuration: 2.5,
+        skySlowFactor: 0.75,
+        skyWindMult: 0.2,
+        groundFireDuration: 1,
+        groundFireDamage: 3,
+        groundFireTick: 0.5,
+        permanentShieldPerAttack: 3
+      },
+      profile: {role:'Xạ Thủ',desc:'Tích Linh Long, thức tỉnh nhiều tầng và bùng nổ sức mạnh.'},
+      details: 'Long Khí định kỳ thanh tẩy trạng thái và tích Linh Long. Đạt các mốc ấn sẽ thức tỉnh ba dạng: Long Hỏa, Kình Phong hồi 14 HP và Bầu Trời với khiên lớn. Sau thức tỉnh lần ba, mỗi 10 Linh Long dư được tiêu hao để cường hóa đòn đánh cơ bản kế tiếp thành tuyệt sát tuyệt đối, bỏ qua mọi hồi sinh.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.dragon] END ===== -->
+
+
+<!-- ===== [MODULE: ball.viper] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.viper">
+Game.register({
+  id: "ball.viper",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100019,
+  init(api) {
+    api.registerBall({
+      id: "viper",
+      replace: true,
+      stats: {
+        name: 'Viper Ball',  // Tên hiển thị của Ball.
+        color: '#0f6b45',  // Màu chính của thân Ball.
+        secondaryColor: '#052e25',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 4,  // Sát thương gây ra khi va chạm.
+        icon: '🐍'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: {
+        poisonTick: 0.5,
+        poisonDuration: 2,
+        poisonDamage: 1,
+        burnStackInterval: 0.75,
+        poisonMissPerStack: 0.045,
+        maxMissChance: 0.75,
+        strikeRangeDiam: 1,
+        strikeDelay: 0.25,
+        strikeCooldown: 0.72,
+        strikeBaseDamage: 2,
+        strikeMissingHpPct: 0.06,
+        strikeBonusStackChance: 0.5,
+        collisionHealPerStack: 1.2
+      },
+      profile: {role:'Sát Thủ',desc:'Độc Chướng cộng dồn, gây sát thương theo thời gian và Nanh Độc.'},
+      details: 'Độc Chướng cộng dồn gây sát thương theo thời gian và tăng tỷ lệ khiến đòn đánh trượt. Nanh Độc gây sát thương theo HP đã mất và có thể cộng thêm độc. HP nền: 90.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.viper] END ===== -->
+
+
+<!-- ===== [MODULE: ball.gamber] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.gamber">
+Game.register({
+  id: "ball.gamber",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100020,
+  init(api) {
+    api.registerBall({
+      id: "gamber",
+      replace: true,
+      stats: {
+        name: 'Gamber Ball',  // Tên hiển thị của Ball.
+        color: '#b8893d',  // Màu chính của thân Ball.
+        secondaryColor: '#4b2e16',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🎲'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: {
+        skillInterval: 3.75,          // Chuỗi kỹ năng chính: mỗi 3.75 giây.
+        diceRepeatDelay: 0.75,       // Khoảng nghỉ giữa các lần đổ xúc xắc bồi.
+        bonusCastDelay: 0.75,        // Lá bài hiệu ứng 2: tung thêm một chuỗi kỹ năng sau 0,75 giây.
+        healPerCast: 2,              // Hồi máu mỗi khi bắt đầu một lần tung kỹ năng.
+        diceDamagePerPoint: 3,       // Mỗi điểm xúc xắc thắng gây 3 sát thương.
+        enemyDiceDamage: 5,          // Phần 2: sát thương cố định.
+        cardSpeed: 3,              // Tốc độ bay của lá bài (nhân Base Speed).
+        cardLife: 1.65,              // Thời gian tồn tại tối đa của lá bài.
+        cardDamageStun: 5,
+        cardStunDuration: 1,
+        cardDamageBonus: 5,
+        cardDamageCleanse: 5,
+        cardBonusPerStatus: 5,
+        cardSlowDuration: 1.25,
+        cardSlowFactor: 0.55,
+        cardSpreadDeg: 15            // Góc lệch của mỗi lá so với lá giữa.
+      },
+      profile: {role:'Xạ Thủ',desc:'Xúc xắc định mệnh và bài phép tạo chuỗi hiệu ứng khó đoán.'},
+      details: 'Xúc xắc định mệnh quyết định hiệu ứng từng lượt. Gamber hồi máu khi bắt đầu lượt, gây sát thương xúc xắc, làm choáng và tung ba lá bài với hiệu ứng ngẫu nhiên.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.gamber] END ===== -->
+
+
+<!-- ===== [MODULE: ball.moonshot] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.moonshot">
+Game.register({
+  id: "ball.moonshot",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100021,
+  init(api) {
+    api.registerBall({
+      id: "moonshot",
+      replace: true,
+      stats: {
+        name: 'Moonshot Ball', color: '#e8edf4', secondaryColor: '#8995a8',  // Tên hiển thị của Ball.
+        hp: 95, maxHp: 95, radius: 18, speed: Game.state.BASE_SPEED * 0.85, contactDmg: 5, icon: '🌙'  // Lượng HP khi bắt đầu trận.
+      },
+      skillConfig: {
+        rangeDiameters: 6, gun1RangeBonus: 1.25, fireInterval: 0.24, ammoPerGun: 7,
+        switchDuration: 0.35, switchShield: 100, switchSpeed: 1.5,
+        gun1BaseDamage: 3, gun1MidBonus: 1, gun1FarBonus: 2,
+        gun2BaseDamage: 3, gun2MissingHpDamagePct: 0.02, gun2Heal: 2, gun2HealMissingPct: 0.02,
+        gun2SpeedBonus: 1.2, gun2BulletSpeedBonus: 1.3, gun2HitSpeedBonus: 1.2, gun2HitSpeedDuration: 1.75,
+        gun3BaseDamage: 4, gun3CloseBonus: 2, gun3CloseDiameters: 1, gun3ReturnSpeed: 0.5,
+        gun4Damage: 2, gun4Stun: 0.25, gun4GuardRefresh: 0.25
+      },
+      profile: {role:'Xạ Thủ',desc:'Bốn vũ khí luân phiên, tự động nhắm mục tiêu và giữ khoảng cách.'},
+      details: 'Luân phiên bốn vũ khí theo thứ tự ngẫu nhiên đầu trận. Mỗi vũ khí có tầm bắn, sát thương và hiệu ứng riêng; chuyển vũ khí tạo nhịp chiến đấu đặc trưng.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.moonshot] END ===== -->
+
+
+<!-- ===== [MODULE: ball.aegis] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.aegis">
+Game.register({
+  id: "ball.aegis",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100022,
+  init(api) {
+    api.registerBall({
+      id: "aegis",
+      replace: true,
+      stats: {
+        name: 'Aegis Ball', color: '#f4d98b', secondaryColor: '#8b6428',  // Tên hiển thị của Ball.
+        hp: 115, maxHp: 115, radius: 19, speed: Game.state.BASE_SPEED * 1.1, contactDmg: 5, icon: '🛡️'  // Lượng HP khi bắt đầu trận.
+      },
+      skillConfig: {
+        burnDps: 1, burnSecondsPerDamage: 1, slashCooldown: 1.25, slashDamage: 5,
+        slashRangeDiameters: 6, slashAngleDeg: 140, triggerRadiusMult: 2,
+        healBlockDuration: 6, barrierDuration: 2, fearDurationScale: 1
+      },
+      profile: {role:'Đỡ Đòn',desc:'Chuyển toàn bộ sát thương nhận vào thành thiêu đốt cộng dồn; phản chế kẻ khống chế, thanh tẩy trạng thái khi va chạm và quét kiếm thần thánh để cấm hồi máu, tước khiên.'},
+      details: 'Chuyển sát thương nhận vào thành các lớp tự thiêu 1 DPS; lớp kéo dài theo lượng sát thương đã chuyển. Khống chế cứng kích hoạt Khiếp Đảm. Thánh Kiếm có tầm quét 6 đường kính Ball, góc chém rộng, gây 5 sát thương, cấm hồi HP và tước khiên; nếu va chạm khi chiêu sẵn sàng, Thánh Kiếm được kích hoạt ngay để tránh bỏ lỡ đòn. Hiệu ứng chém vàng-trắng kéo dài 0,82 giây.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.aegis] END ===== -->
+
+
+<!-- ===== [MODULE: ball.bloom] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.bloom">
+Game.register({
+  id: "ball.bloom",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100023,
+  init(api) {
+    api.registerBall({
+      id: "bloom",
+      replace: true,
+      stats: {
+        name: 'Bloom Ball',  // Tên hiển thị của Ball.
+        color: '#f472b6',  // Màu chính của thân Ball.
+        secondaryColor: '#7f1d4e',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 96,  // Lượng HP khi bắt đầu trận.
+        maxHp: 96,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '🌹'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      profile: {role:'Hỗ Trợ',desc:'Gieo Hoa Hồng, tích Vạn Hoa để bảo vệ đồng minh và mở khóa những mốc sức mạnh vĩnh viễn.'},
+      details: 'Hoa Hồng sinh ra mỗi 0,9 giây. Khi hoa hồi máu cho đồng minh, Bloom tự hồi lượng HP gấp đôi lượng hồi thực tế đồng minh nhận được. Sau 5 giây, hoa có 50% cơ hội thức tỉnh; nếu thất bại sẽ thử lại sau 5 giây, thất bại lần hai thì biến mất. Hoa thường hồi 1 HP và +1 tầng Vạn Hoa; hoa thức tỉnh hồi 3 HP và +2 tầng. Mỗi tầng giảm 1,3% sát thương nhận vào, tối đa 75%. Mốc 15%, 30%, 45% lần lượt mở Khinh Thường Kẻ Yếu, miễn nhiễm 2,25 giây + làm chậm địch 70% trong 1 giây, và một lần hồi sinh với 1 HP + 100 khiên trong 2 giây.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.bloom] END ===== -->
+
+
+<!-- ===== [MODULE: ball.cosmos] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.cosmos">
+Game.register({
+  id: "ball.cosmos",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100024,
+  init(api) {
+    api.registerBall({
+      id: "cosmos",
+      replace: true,
+      stats: {
+        name: 'Cosmos Ball',  // Tên hiển thị của Ball.
+        color: '#6d28d9',  // Màu chính của thân Ball.
+        secondaryColor: '#17112f',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 111,  // Lượng HP khi bắt đầu trận.
+        maxHp: 111,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '🌌'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      profile: {role:'Hỗ Trợ',desc:'Áp đặt Vũ Trụ và Quá Tải; trong Vũ Trụ, hồi 2 HP mỗi 3 giây cho đồng minh.'},
+      details: 'HP 111, tốc độ 1,1×, va chạm 1. Miễn nhiễm khống chế cứng, làm chậm, tước HP tối đa và tăng HP tối đa; không thể hồi HP. Mỗi 4,15 giây vận 2,5 giây rồi phát nổ Tinh Vân bán kính 6 đường kính Ball. Địch trúng vụ nổ nhận 5 sát thương và Câm Lặng 2,5 giây. Nếu vụ nổ hụt, Cosmos dựng môi trường Vũ Trụ vĩnh viễn, tạm vô hiệu môi trường khác và Quá Tải toàn bộ địch. Quá Tải kết thúc khi địch va chạm với Cosmos hoặc đồng minh. Trong 2v2, Cosmos chỉ tự giải Quá Tải bằng va chạm khi đồng minh đã chết/không còn đồng minh sống hoặc đồng minh còn sống là Ghost Ball; nếu đồng minh sống là Ball khác Ghost, Cosmos không thể tự giải và cần đồng minh giải. Ball vừa được giải Quá Tải không gây hiệu ứng hay sát thương va chạm trong chính lần va chạm giải hiệu ứng, nhưng Ball va vào để giải vẫn gây sát thương bình thường. Khi Vũ Trụ tan, Cosmos hồi 3 HP.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.cosmos] END ===== -->
+
+
+<!-- ===== [MODULE: ball.ruby] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.ruby">
+Game.register({
+  id: "ball.ruby",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100025,
+  init(api) {
+    api.registerBall({
+      id: "ruby",
+      replace: true,
+      stats: {
+        name: 'Ruby Ball',  // Tên hiển thị của Ball.
+        color: '#e00046',  // Màu chính của thân Ball.
+        secondaryColor: '#510018',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 105,  // Lượng HP khi bắt đầu trận.
+        maxHp: 105,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED * 1.25,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '💎'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      profile: {role:'Hỗ Trợ',desc:'Hào Quang Pha Lê bảo hộ bản thân, Trung Bình Cộng HP và khắc dấu Vụn Vỡ lên kẻ địch.'}
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.ruby] END ===== -->
+
+
+<!-- ===== [MODULE: ball.normal] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.normal">
+Game.register({
+  id: "ball.normal",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100026,
+  init(api) {
+    api.registerBall({
+      id: "normal",
+      replace: true,
+      stats: {
+        name: 'Normal Ball',  // Tên hiển thị của Ball.
+        color: '#d1d5db',  // Màu chính của thân Ball.
+        secondaryColor: '#64748b',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '⚪'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      profile: {role:null,desc:'Ball cơ bản dùng để kiểm thử cân bằng, không có nội tại và không thuộc phân loại vai trò nào.'},
+      details: 'Không có nội tại. Ball cơ bản được tạo riêng để thử nghiệm, kiểm tra va chạm và cân bằng thông số.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.normal] END ===== -->
+
+
+<!-- ===== [MODULE: ball.pistoleer] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.pistoleer">
+Game.register({
+  id: "ball.pistoleer",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100027,
+  init(api) {
+    api.registerBall({
+      id: "pistoleer",
+      replace: true,
+      stats: {
+        name: 'Pistoleer Ball',  // Tên hiển thị của Ball.
+        color: '#9b3d2e',  // Màu chính của thân Ball.
+        secondaryColor: '#35130f',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED * 1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🤠'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { bulletSpeedMult:4, bulletDamage:2, burstInterval:3, burstDuration:1.7, bulletCount:12, bleedDuration:12, bleedBurstDamage:25, ultDuration:3, ultTicks:12, ultDamage:2, ultRangeDiameters:4.85, dashDiameters:4, ultSlowFactor:.20, postUltDelay:.75 },
+      profile: {role:'Xạ Thủ',desc:'Xả loạt đạn kép kiểu cao bồi, tích Sĩ Gái và lướt vào vùng Hỏa Vũ liên hoàn.'},
+      details: 'Mỗi 3 giây bắn 12 viên đạn trong 2 giây, xen kẽ hai hàng súng. Mỗi viên gây 2 sát thương, đặt 1 tầng Xuất Huyết trong 12 giây và cộng dồn làm chậm mục tiêu: 10%, 20%, tối đa 25%. Đủ 12 tầng Xuất Huyết sẽ tiêu thụ toàn bộ tầng để gây 25 sát thương bỏ qua khiên. Mỗi viên trúng đích tích 1 tầng Sĩ Gái; đủ 10 tầng lập tức kích hoạt Ulti: lướt 4 đường kính về phía địch gần nhất, rồi xả 12 nhịp đạn trong 3 giây, mỗi nhịp gây 1,5 sát thương trong vùng 4,85 đường kính và làm chậm bản thân cùng địch 75%. Sau Ulti, chờ 0,75 giây mới bắn loạt tiếp theo.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.pistoleer] END ===== -->
+
+
+<!-- ===== [MODULE: ball.pyke] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.pyke">
+Game.register({
+  id: "ball.pyke",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100028,
+  init(api) {
+    api.registerBall({
+      id: "pyke",
+      replace: true,
+      stats: {
+        name: 'Pyke Ball', color: '#0f766e', secondaryColor: '#071b22',  // Tên hiển thị của Ball.
+        hp: 80, maxHp: 80, radius: 18, speed: Game.state.BASE_SPEED * 1.25, contactDmg: 5, icon: '🗡️'  // Lượng HP khi bắt đầu trận.
+      },
+      skillConfig: {
+        grayRatio: 0.30, lowHpGrayRatio: 0.45, lowHpThreshold: 50, grayDuration: 3.5,
+        cycle: 3.25, environmentDuration: 4, speedStartBonus: 0.65, speedEndBonus: 0.10,
+        hookDamage: 10, hookMissingHpRatio: 0.25, knifeDamage: 15, passDamage: 5, passCooldown: 0.65,
+        hookSpeed: 15.5, executeThreshold: 0.03, executeDamage: 9999, entryHeal: 3
+      },
+      profile: {role:'Sát Thủ',desc:'Tích trữ HP xám rồi biến mất trong Biển Sâu Thẳm; móc kéo mục tiêu, phóng dao và săn đuổi kẻ địch thấp máu từ trạng thái không thể bị nhận diện.'},
+      details: 'HP nền 80. Mỗi đòn nhận vào chuyển 35% sát thương thành HP xám, hoặc 50% khi HP dưới 50. HP xám không tự mất và chỉ được chuyển thành hồi phục khi Pyke vào Biển Sâu. Biển Sâu tồn tại 4 giây; mỗi lần vào hồi thêm 3 HP và Pyke ẩn khỏi nhận diện. Móc kéo gây 10 sát thương + 25% HP đã mất; dao phóng gây 15 sát thương. Khi mục tiêu còn ≤3% HP tối đa, đòn tấn công của Pyke có thể kết liễu bằng 9999 sát thương. Dao có dây nối và được thu hồi bằng cú giật dây.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.pyke] END ===== -->
+
+
+<!-- ===== [MODULE: ball.wrath] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.wrath">
+Game.register({
+  id: "ball.wrath",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100029,
+  init(api) {
+    api.registerBall({
+      id: "wrath",
+      replace: true,
+      stats: {
+        name: 'Wrath Ball', color: '#354b2b', secondaryColor: '#172316',  // Tên hiển thị của Ball.
+        hp: 95, maxHp: 95, radius: 18, speed: Game.state.BASE_SPEED * 1.1, contactDmg: 5, icon: '🪓'  // Lượng HP khi bắt đầu trận.
+      },
+      skillConfig: {
+        rageMax: 100, ragePerSecond: 0, lowHpThreshold: 30, lowHpRagePerSecond: 3,
+        rageOnCollision: 10, rageOnAxeHit: 5, rageDamageRatio: 0.5,
+        rageDamageCap: 1, rageKill: 35,
+        axeRangeDiameters: 2.65, axeCooldown: 1.0, axeBaseDamage: 5,
+        axeRageDamageRatio: 0.55, axeMaxRageCost: 25,
+        axeBaseHeal: 0, axeRageHealRatio: 0.2,
+        axeHealPerRagePerMissingHp: 1, antiHealDuration: 5, antiHealFactor: 0.25,
+        followUpThreshold: 25, followUpDelay: 0.15, followUpRageGain: 5,
+        followUpMaxRageCost: 20,
+        godFormInterval: 12, godFormDuration: 5, godFormCooldown: 12,
+        godFormRage: 10, godFormHealEffect: 0.4
+      },
+      profile: {role:'Đấu Sĩ',desc:'Tích Nộ theo thời gian, va chạm và sát thương; xoay rìu nặng 360° để gây sát thương, giảm hồi phục, tự hồi máu và bước vào Hóa Thần định kỳ.'}
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.wrath] END ===== -->
+
+
+<!-- ===== [MODULE: ball.warden] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.warden">
+Game.register({
+  id: "ball.warden",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100030,
+  init(api) {
+    api.registerBall({
+      id: "warden",
+      replace: true,
+      stats: {
+        name: 'Warden Ball',  // Tên hiển thị của Ball.
+        color: '#a51f25',  // Màu chính của thân Ball.
+        secondaryColor: '#3d1018',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 95,  // Lượng HP khi bắt đầu trận.
+        maxHp: 95,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*.9,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '⛓️'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { openingGuard:2.25, firstCastDelay:3, hookCooldown:1.95, hookSpeed:10.5, hookRangeDiam:10, hookHitboxDiam:.75, hookDamage:10, suppress:1.75, stun:1.25, tether:1, dashSpeed:13, dashDuration:.42, missShield:5, missShieldDuration:2, executeMarkDuration:3.5, executeBonusMissingHp:.25, impactDamage:10 },
+      profile: {role:'Hỗ Trợ',desc:'Bảo hộ đồng minh lúc khai trận, phóng xích lưỡi liềm linh hỏa để Đàn Áp và Choáng, sau đó lao theo xích, hoán đổi vị trí đồng minh và đặt Án Tử.'},
+      details: 'Khai trận: Warden và đồng minh nhận Bất Tử + Miễn Khống Chế trong 2,25 giây. Sau 3 giây, phóng Xích Linh Hỏa có lưỡi liềm. Móc trúng gây 10 sát thương xuyên khiên, Đàn Áp 1,75 giây (mọi sát thương bỏ qua khiên, không nhận khiên mới) và Choáng 1,25 giây. Sau 1 giây, Warden lao theo xích; khi chạm địch gây 10 sát thương, đặt Án Tử 3,5 giây và đổi chỗ với một đồng minh còn sống. Án Tử không thể xóa/cộng dồn/trượt bởi Độc Chướng; đòn sát thương kế tiếp cộng thêm 25% HP đã mất của mục tiêu. Xích hụt hoặc cú lao bị ngắt sẽ thu hồi và cấp 5 khiên trong 2 giây.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.warden] END ===== -->
+
+
+<!-- ===== [MODULE: ball.qi] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.qi">
+Game.register({
+  id: "ball.qi",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100031,
+  init(api) {
+    api.registerBall({
+      id: "qi",
+      replace: true,
+      stats: {
+        name: 'Qi Ball',  // Tên hiển thị của Ball.
+        color: '#f28c28',  // Màu chính của thân Ball.
+        secondaryColor: '#78350f',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*1.25,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 7,  // Sát thương gây ra khi va chạm.
+        icon: '🌀'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { wallSpeedBonus:.25, speedBonusDuration:2.25, maxSpeedStacks:2, dashDelay:.35, dashDiam:4, dashHitDiam:1, dashDamage:7, slowDuration:.5, slowFactor:.25, ringRadiusDiam:.6, ringDistanceDiam:4, ringDamage:14, burnDamage:1, burnDuration:5, ultStacks:4, ultDashUnits:4, ultDashDamage:7, ultShield:100, ultShieldDuration:3, windWidthDiam:3.25, windLengthDiam:4.5, windSpeedMult:1.75, wallStun:2, wallDamage:18 },
+      profile: {role:'Sát Thủ',desc:'Tận dụng va chạm tường để tăng tốc, lướt xuyên mục tiêu và ném Luân Nguyên Tố ngẫu nhiên; tích đủ bốn lần trúng đòn để tung Cuồng Phong.'},
+      details: 'Qi nhận 25% tốc độ trong 2,25 giây sau mỗi lần chạm tường, cộng dồn tối đa 2. Sau 0,35 giây, lướt xuyên 4 đường kính Ball về địch gần nhất; nếu xuyên trúng gây 7 sát thương và làm chậm 75% trong 0,5 giây. Sau lướt ném vòng luân bạc bay 4 đường kính Ball, bán kính 0,6 đường kính Ball, gây 14 sát thương với nguyên tố ngẫu nhiên: Lửa đốt 1 DPS trong 5 giây; Băng gây thêm 1 sát thương và kích hoạt thêm một chuỗi lướt-ném; Đất choáng 1,5 giây, xóa khiên và các tầng trạng thái có thể thanh tẩy. Mỗi vòng trúng tích 1 Luân; đủ 4 kích hoạt Ulti: lướt 4 đường kính Ball, gây 7 sát thương nếu xuyên trúng và nhận 100 khiên trong 3 giây; sau đó tung gió đẩy lùi mạnh, xóa bất tử. Địch bị gió đẩy vào tường nhận 18 sát thương xuyên khiên và Choáng 2 giây.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.qi] END ===== -->
+
+
+<!-- ===== [MODULE: ball.kitty] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.kitty">
+Game.register({
+  id: "ball.kitty",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100032,
+  init(api) {
+    api.registerBall({
+      id: "kitty",
+      replace: true,
+      stats: {
+        name: 'Kitty Ball',  // Tên hiển thị của Ball.
+        color: '#b98a62',  // Màu chính của thân Ball.
+        secondaryColor: '#704b35',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 110,  // Lượng HP khi bắt đầu trận.
+        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 0,  // Sát thương gây ra khi va chạm.
+        icon: '🐈'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      profile: {role:'Sát Thủ',desc:'Kitty phát hiện kẻ địch trong tầm 3,75 đường kính Ball, nhận 5 Khiên Vĩnh Viễn và tăng 100% tốc độ trong 3 giây để Lao Vào. Khi trúng địch, Kitty gây 3 sát thương, Choáng 2 giây và đặt 1 tầng Mèo Cào vĩnh viễn (tối đa 999 tầng trên mỗi mục tiêu). Dạng 1: sau mỗi lần Lao Vào trúng, Kitty nhận 3 Khiên Vĩnh Viễn cho mỗi tầng Mèo Cào trên mục tiêu. Dạng 2: mỗi tầng Mèo Cào đã có trên mục tiêu tăng 3 sát thương cho cú Lao Vào trúng tiếp theo.'},
+      details: 'HP 110 · Va chạm 0 · Tốc độ 1,15×. Khi kẻ địch vào phạm vi 3,75 đường kính Ball, Kitty nhận 5 Khiên Vĩnh Viễn, tăng 100% tốc độ trong 3 giây và tự hướng về mục tiêu. Mỗi mục tiêu có hồi chiêu riêng 1,5 giây. Khi Lao Vào trúng mục tiêu, Kitty kết thúc tăng tốc, gây 3 sát thương và Choáng 2 giây, đồng thời cộng 1 tầng Mèo Cào (tối đa 16 tầng tổng trên mỗi mục tiêu). Mỗi lần hiệu ứng xóa Mèo Cào chỉ loại bỏ 50% số tầng hiện tại, làm tròn lên. Dạng 1: sau khi cộng tầng, Kitty nhận 3 Khiên Vĩnh Viễn cho mỗi tầng Mèo Cào trên mục tiêu. Dạng 2: gây thêm 3 sát thương cho mỗi tầng Mèo Cào đã có trên mục tiêu trước cú Lao Vào đó. Sau va chạm Kitty bật ngược hướng di chuyển để tách khỏi địch. Dấu chân mèo xuất hiện cả khi đi bình thường; lúc trúng địch có dấu chân viền hồng phóng to rồi tan.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.kitty] END ===== -->
+
+
+<!-- ===== [MODULE: ball.warriorvessel] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.warriorvessel">
+Game.register({
+  id: "ball.warriorvessel",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100033,
+  init(api) {
+    api.registerBall({
+      id: "warriorvessel",
+      replace: true,
+      stats: {
+        name: 'Warrior Vessel Ball',  // Tên hiển thị của Ball.
+        color: '#6b7280',  // Màu chính của thân Ball.
+        secondaryColor: '#111827',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '⚔️'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { awakening:12, awakenedMaxHp:120, collision:10, speedMult:1.35, spearWindup:2.25, spearRangeDiam:4.75, spearDamage:25, spearHeal:12, sharedDeathDuration:7, humanSpeedPerHit:.02, humanSpeedDuration:5, maxHumanSpeedStacks:15, selfDeathChancePerDamage:.0025, funeralMaxHpLoss:20, funeralDamage:20 },
+      profile: {role:'Đấu Sĩ',desc:'Vật chủ chiến binh: thức tỉnh thành Indweller, dùng Death Spear kích hoạt Shared Death và áp đặt Last Funeral.'},
+      details: 'HP nền 90. Human Vessel: mỗi lần nhận sát thương HP thực tế, tăng 2% tốc độ trong 5 giây (tối đa 30%); mỗi 1 sát thương có 0,25% xác suất tự gục. Sau 12 giây thức tỉnh Indweller: HP tối đa 120, hồi 30 HP, va chạm 10 và tốc độ 1,35×. Death Spear tích tụ 2,5 giây, chọn mục tiêu gần nhất trong 4,5 đường kính, đâm xuyên mọi kẻ địch trên đường: 20 sát thương mỗi mục tiêu, hồi 7 HP cho Warrior mỗi lần tung đòn và kích hoạt Shared Death 6 giây. Đồng minh được Death Denied; mọi kẻ địch bị Death Mark, cấm hồi máu và sau 6 giây chịu 1 sát thương xuyên khiên mỗi 0,1 giây đến khi chết. Khi Warrior hạ địch, Last Funeral giảm vĩnh viễn 20 HP tối đa của Warrior và gây 20 sát thương lên kẻ địch còn sống.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.warriorvessel] END ===== -->
+
+
+<!-- ===== [MODULE: ball.seraphvessel] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.seraphvessel">
+Game.register({
+  id: "ball.seraphvessel",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100034,
+  init(api) {
+    api.registerBall({
+      id: "seraphvessel",
+      replace: true,
+      stats: {
+        name: 'Seraph Vessel Ball',  // Tên hiển thị của Ball.
+        color: '#f5e6b8',  // Màu chính của thân Ball.
+        secondaryColor: '#9b7d3b',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 90,  // Lượng HP khi bắt đầu trận.
+        maxHp: 90,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '✧'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { awakening:12, awakenedMaxHp:140, purgeWindup:2, purgeShield:30, pressureDuration:5, nailInterval:3.5, nailCount:3, nailWidthDiam:.35, nailSpeedMult:2.5, nailSpreadDeg:12, nailDamage:6, forcedSpeedMult:1.5, forcedDuration:4, silenceDuration:2, bleedDuration:10, bleedDps:1, healingReduction:.25, wallStun:1.5, fearDuration:6, environmentFailChance:.5, failHeal:15 },
+      profile: {role:'Hỗ Trợ',desc:'Vật chủ thiên sứ: thanh tẩy trạng thái toàn đội, áp đặt Divine Pressure và bắn Divine Nails đẩy đối thủ vào tường.'},
+      details: 'HP nền 90. Human Vessel có cùng nội tại tăng tốc và xác suất tự gục như Warrior Vessel. Sau 12 giây thức tỉnh Indweller: HP tối đa 140, hồi 50 HP. Thanh Tẩy đứng yên 2 giây, nhận 30 khiên, chuyển trạng thái bất lợi của đồng minh về bản thân rồi tự thanh tẩy. Divine Pressure kéo dài 5 giây, có 50% xác suất ngăn môi trường đối phương được triệu hồi; mỗi lần ngăn thành công hồi 15 HP cho toàn bộ Seraph đồng minh. Divine Nails mỗi 3,5 giây bắn 3 đinh theo góc ±12°, tốc độ 2,5×, gây 6 sát thương; đẩy mục tiêu theo hướng đinh trong 4 giây kể cả khi đang chịu Cosmos Silence. Khi va tường, mục tiêu chịu Bleed 1 DPS trong 10 giây, giảm 25% hồi máu và Choáng 1,5 giây (Choáng được áp dụng sau khi Cosmos Silence kết thúc). Mục tiêu trúng đinh chịu Sợ Hãi 6 giây: không bị khóa di chuyển, nhưng mỗi lần triệu hồi môi trường có 50% xác suất thất bại (không áp dụng Dragon Ball).'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.seraphvessel] END ===== -->
+
+
+<!-- ===== [MODULE: ball.nogitsune] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.nogitsune">
+Game.register({
+  id: "ball.nogitsune",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100035,
+  init(api) {
+    api.registerBall({
+      id: "nogitsune",
+      replace: true,
+      stats: {
+        name: 'Nogitsune Ball',  // Tên hiển thị của Ball.
+        color: '#fffdf5',  // Màu chính của thân Ball.
+        secondaryColor: '#9b382b',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 99,  // Lượng HP khi bắt đầu trận.
+        maxHp: 99,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*.99,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 9,  // Sát thương gây ra khi va chạm.
+        icon: '🦊'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { charmThreshold:.5, foxCycle:2.5, foxCount:3, foxArmDelay:1.25, foxSpeedMult:1.5, foxDamage:2, foxHeal:1, cycleReductionPerDamage:.02, minFoxCycle:.35, executionWaveDamage:5, executionWaveRadius:220, executionWaveDuration:.78 },
+      profile: {role:'Xạ Thủ',desc:'Hào quang trắng lấp lánh phủ ánh đỏ gỉ sét. Khi kẻ địch xuống dưới 50% HP, Nogitsune đặt Lá Chắn Linh Hồn bằng HP còn lại và tích Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tung Sát Khí kết liễu; Ngọn Lửa Hồ Ly tự săn mục tiêu, phá Lá Chắn Linh Hồn, gây sát thương và hồi máu.'},
+      details: 'HP 99, sát thương va chạm 9, tốc độ 0,99×. Chỉ lần đầu mỗi mục tiêu xuống dưới 50% HP, Nogitsune nhận 1 tầng Mị Hoặc theo tên Ball và đặt Lá Chắn Linh Hồn vĩnh viễn bằng HP hiện tại của mục tiêu; hồi lên trên 50% rồi tụt xuống lần nữa không nhận thêm Mị Hoặc từ ngưỡng HP. Lá Chắn Linh Hồn chỉ chặn sát thương từ chính Nogitsune; sát thương của Nogitsune ưu tiên phá lớp chắn này. Khi lớp chắn vỡ, nhận thêm 1 tầng Mị Hoặc. Đủ 2 tầng cùng loại Ball sẽ tiêu hao chúng để tung Sát Khí: kết liễu chắc chắn mục tiêu, bỏ qua bất tử/miễn sát thương nhưng vẫn cho phép nội tại hồi sinh; sóng Sát Khí gây 5 sát thương lên các địch khác trúng phải. Mỗi 2,5 giây triệu hồi 3 Ngọn Lửa Hồ Ly, quay quanh Nogitsune 1 giây rồi bay tới mục tiêu có Lá Chắn Linh Hồn thấp nhất (nếu chưa có thì chọn địch ít HP nhất), tốc độ 1,5×, mỗi ngọn gây 2 sát thương và hồi Nogitsune 2 HP khi trúng. Mỗi 1 sát thương Nogitsune gây ra (kể cả sát thương bị mọi loại lá chắn hấp thụ) giảm chu kỳ kế tiếp 0,02 giây, tối thiểu 0,35 giây.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.nogitsune] END ===== -->
+
+
+<!-- ===== [MODULE: ball.hakumen] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.hakumen">
+Game.register({
+  id: "ball.hakumen",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100036,
+  init(api) {
+    api.registerBall({
+      id: "hakumen",
+      replace: true,
+      stats: {
+        name: 'Hakumen Ball',  // Tên hiển thị của Ball.
+        color: '#eaf5ff',  // Màu chính của thân Ball.
+        secondaryColor: '#789bc8',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*1.2,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 2,  // Sát thương gây ra khi va chạm.
+        icon: '🌙'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { moonShieldMax:500, passiveShieldPerSecond:3, hpSacrifice:3, hpSacrificeInterval:3, moonStrikeInterval:4.5, moonStrikeConsumeRatio:.5, moonStrikeBaseDamage:5, moonStrikeShieldDamageRatio:3.25, moonStrikeRadiusDiameters:6.15, moonStrikeRestoreBase:5, moonlitDuration:5.5, moonlitHealShare:1 },
+      profile: {role:'Đấu Sĩ',desc:'Nguyệt Thuẫn vĩnh viễn lấp lánh như pha lê, ưu tiên chặn sát thương và bảo vệ Hakumen khỏi khống chế. Triệu hồi Nguyệt Quang rực rỡ, để lại Trăng Non trên kẻ địch.'},
+      details: 'HP 100, sát thương va chạm 2, tốc độ 1,2×. Mỗi giây nhận 1 Nguyệt Thuẫn; mỗi 3 giây có thể hiến 3 HP (không thể tự hiến nếu HP còn 20 trở xuống) để nhận 3 Nguyệt Thuẫn. Hồi HP và khiên vĩnh viễn nhận được chuyển thành Nguyệt Thuẫn sau 0,25 giây; Nguyệt Thuẫn vĩnh viễn tối đa 500 và hấp thụ trước khiên thường. Khi có Nguyệt Thuẫn, Hakumen miễn khống chế và bất động. Mỗi 4,75 giây tiêu hao 50% Nguyệt Thuẫn để giáng Nguyệt Quang trong bán kính 5 đường kính Ball, gây 5 + 150% lượng khiên tiêu hao; hồi 5 Nguyệt Thuẫn cộng sát thương thực tế gây ra. Kẻ địch trúng chiêu nhận Trăng Non 5,5 giây; 75% HP hồi phục của chúng được chia thành Nguyệt Thuẫn cho Hakumen sau 0,25 giây.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.hakumen] END ===== -->
+
+
+<!-- ===== [MODULE: ball.snowy] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.snowy">
+Game.register({
+  id: "ball.snowy",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100037,
+  init(api) {
+    api.registerBall({
+      id: "snowy",
+      replace: true,
+      stats: {
+        name: 'Snowy Ball',  // Tên hiển thị của Ball.
+        color: '#dff7ff',  // Màu chính của thân Ball.
+        secondaryColor: '#8bd5f2',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 95,  // Lượng HP khi bắt đầu trận.
+        maxHp: 95,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*1.15,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 4,  // Sát thương gây ra khi va chạm.
+        icon: '❄️'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { throwInterval:1.5, snowballDamage:4, frostbiteDuration:10, maxFrostbiteStacks:5, slowPerStack:.2, damageReductionPerStack:.1, freezeBreakDelay:3, freezeBreakDamage:10 },
+      profile: {role:'Hỗ Trợ',desc:'Ném cầu tuyết vào kẻ địch gây nhiều sát thương nhất. Frostbite cộng dồn làm chậm và giảm sát thương; đủ 5 tầng sẽ đóng băng mục tiêu cho đến khi bị phá vỡ.'}
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.snowy] END ===== -->
+
+
+<!-- ===== [MODULE: ball.plague] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.plague">
+Game.register({
+  id: "ball.plague",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100038,
+  init(api) {
+    api.registerBall({
+      id: "plague",
+      replace: true,
+      stats: {
+        name: 'Plague Doctor Ball',  // Tên hiển thị của Ball.
+        color: '#090e0b',  // Màu chính của thân Ball.
+        secondaryColor: '#22c55e',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 95,  // Lượng HP khi bắt đầu trận.
+        maxHp: 95,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*.85,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 1,  // Sát thương gây ra khi va chạm.
+        icon: '☣️'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { throwInterval:2, baseDamage:4, shieldDamageRatio:.3, plagueDuration:14, maxPlagueStacks:50, missingHpDamagePerStack:.0033, expiryFollowupChance:.35, expiryFollowupDelay:1, projectileSpeed:480 },
+      profile: {role:'Xạ Thủ',desc:'Phóng đạn dịch bệnh tự truy đuổi mục tiêu, gây sát thương dựa trên tổng khiên hiện tại. Plague cộng dồn tối đa 20 tầng, bào mòn HP đã mất mỗi giây và khi tự hết hạn sẽ kích hoạt đạn truy kích.'}
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.plague] END ===== -->
+
+
+<!-- ===== [MODULE: ball.leviathan] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.leviathan">
+Game.register({
+  id: "ball.leviathan",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100039,
+  init(api) {
+    api.registerBall({
+      id: "leviathan",
+      replace: true,
+      stats: {
+        name: 'Leviathan Ball',  // Tên hiển thị của Ball.
+        color: '#063b58',  // Màu chính của thân Ball.
+        secondaryColor: '#021b2a',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 110,  // Lượng HP khi bắt đầu trận.
+        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*0.8,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 6,  // Sát thương gây ra khi va chạm.
+        icon: '🌊'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { coldDuration:4.5, skillInterval:2, enemySlowFactor:0.5, enemySlowDuration:1, selfSpeedStealCap:0.30, sharkDamage:10, sharkWidthDiameters:2.5, sharkSpeedMultiplier:2, sharkHeal:3, sharkRedirectRangeDiameters:4, sharkBodyLengthDiameters:2 },
+      profile: {role:'Đỡ Đòn',desc:'Mỗi lần thật sự nhận sát thương tạo Lạnh Giá để chặn đòn kế tiếp; khi Lạnh Giá bị tiêu hao, tích Phẫn Nộ. Tiêu hao Phẫn Nộ để cướp tốc độ toàn bộ địch và phóng Sóng Cá Mập xuyên chiến trường.'},
+      details: 'HP 110, tốc độ 0,8×, sát thương va chạm 6. Mỗi lần thực sự nhận sát thương (kể cả sát thương làm tiêu hao khiên và từng tick sát thương theo thời gian), nhận Lạnh Giá 4,5 giây. Lạnh Giá chặn hoàn toàn một lần sát thương kế tiếp rồi biến mất; sát thương bị chặn không được tính là đã nhận sát thương. Khi Lạnh Giá chặn đòn, nhận 1 Phẫn Nộ. Mỗi 4 giây, nếu có Phẫn Nộ, tiêu hao 1 tầng để tung Sóng Cá Mập; lần đầu có Phẫn Nộ sẽ tung ngay. Kỹ năng cướp 50% tốc độ hiện tại của mọi địch trong 1 giây, cộng lượng tốc độ cướp được cho Leviathan nhưng giới hạn tối đa +30% tốc độ nền. Sóng Cá Mập rộng 2,5 đường kính Ball, lao theo đường thẳng tới tường với tốc độ 2× Leviathan, xuyên nhiều mục tiêu. Gây 10 sát thương cộng chênh lệch HP: 100% nếu Leviathan nhiều HP hơn, 50% nếu ít HP hơn (sát thương thêm tối thiểu 1). Mỗi mục tiêu trúng đòn hồi Leviathan 3 HP. Mục tiêu trong phạm vi 4 đường kính Ball khi trúng sóng bị lệch vector vận tốc theo hướng sóng.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.leviathan] END ===== -->
+
+
+<!-- ===== [MODULE: ball.raven] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.raven">
+Game.register({
+  id: "ball.raven",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100040,
+  init(api) {
+    api.registerBall({
+      id: "raven",
+      replace: true,
+      stats: {
+        name: 'Raven Ball',  // Tên hiển thị của Ball.
+        color: '#17191d',  // Màu chính của thân Ball.
+        secondaryColor: '#9ca3af',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED*.95,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🪶'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { knifeInterval:3, knifeSpeed:500, knifeDamage:3, knifeSlowDuration:1.5, knifeSlowFactor:.7, woundDuration:4, maxWoundStacks:4, graveRadiusDiameters:2, graveHeal:20, reviveHp:40, deathHeal:10, selfHeal:10, selfHealInterval:3, allyDrain:5, allyDrainInterval:1 },
+      profile: {role:'Hỗ Trợ',desc:'Để lại Nấm Mồ vĩnh viễn khi đồng minh gục ngã; Raven có thể chạm mộ để hồi sinh đồng minh. Nấm Mồ thanh tẩy ngẫu nhiên trạng thái và phong ấn nội tại kẻ địch. Raven phóng chuỗi dao bạc xuyên thấu, gây Vết Sâu và làm chậm.'}
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.raven] END ===== -->
+
+
+<!-- ===== [MODULE: ball.marionette] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.marionette">
+Game.register({
+  id: "ball.marionette",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100041,
+  init(api) {
+    api.registerBall({
+      id: "marionette",
+      replace: true,
+      stats: {
+        name: 'Marionette Ball',  // Tên hiển thị của Ball.
+        color: '#1769aa',  // Màu chính của thân Ball.
+        secondaryColor: '#8ab9d8',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 110,  // Lượng HP khi bắt đầu trận.
+        maxHp: 110,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 5,  // Sát thương gây ra khi va chạm.
+        icon: '🧿'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: { shieldInterval:3, shieldAmount:6, watchInterval:6, watchRadiusDiameters:6, pullSpeedMult:2.35, gearInterval:2, gearDamage:5, gearRadiusDiameters:3.25, gearHaste:1, gearHasteMult:1.3, puppetDamageReduction:.15, puppetMinHp:10 },
+      profile: {role:'Hỗ Trợ',desc:'Liên kết một đồng minh thành Con Rối Vô Tri: bảo vệ khỏi tử vong, khống chế và làm chậm; cấp khiên, kéo đồng minh khỏi đòn nhắm tới và kích hoạt bánh răng gây sát thương.'},
+      details: 'HP 110, sát thương va chạm 5, tốc độ 1,00×. Liên kết một đồng minh thành Con Rối Vô Tri: khi Marionette còn sống, đồng minh có HP tối thiểu 10, không thể chết, miễn nhiễm khống chế/bất động/làm chậm và giảm 15% sát thương nhận vào. Mỗi 3 giây cấp 6 khiên. Vùng Quan Sát bán kính 6 đường kính Ball phát hiện đòn đánh nhắm vào Con Rối và kéo Con Rối về Marionette với tốc độ 2,35×; vùng đóng lại 6 giây. Mỗi 2 giây bánh răng quanh cả hai gây 5 sát thương trong bán kính 3,25 đường kính Ball và tăng 30% tốc độ trong 1 giây.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.marionette] END ===== -->
+
+
+<!-- ===== [MODULE: ball.oniTengu] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="ball.oniTengu">
+Game.register({
+  id: "ball.oniTengu",
+  version: '1.0.0',
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library"],
+  priority: 100042,
+  init(api) {
+    api.registerBall({
+      id: "oniTengu",
+      replace: true,
+      stats: {
+        name: 'Oni Tengu Ball',  // Tên hiển thị của Ball.
+        color: '#8f1724',  // Màu chính của thân Ball.
+        secondaryColor: '#b8b9bd',  // Màu phụ dùng cho viền và điểm sáng.
+        hp: 100,  // Lượng HP khi bắt đầu trận.
+        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        radius: 18,  // Bán kính va chạm và kích thước thân Ball.
+        speed: Game.state.BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 8,  // Sát thương gây ra khi va chạm.
+        icon: '👺'  // Biểu tượng hiển thị trong menu và HUD.
+      },
+      skillConfig: {
+        auraRadiusDiameters: 3.5,       // Bán kính vùng Sát Khí tính theo đường kính Ball.
+        slashAngleDegrees: 125,         // Góc quạt của mỗi nhát chém.
+        slashRadiusDiameters: 4,        // Tầm chém tính theo đường kính Ball.
+        slashDamage: 3,                 // Sát thương trực tiếp của mỗi nhát chém.
+        auraCooldown: 4,                // Thời gian Sát Khí biến mất sau khi kích hoạt (giây).
+        auraHeal: 2,                    // HP hồi khi một vùng Sát Khí được kích hoạt.
+        statusDuration: 6,              // Thời gian tồn tại mỗi tầng Viêm Hỏa / Vô Hồn (giây).
+        statusTickInterval: 0.4,        // Chu kỳ sát thương theo thời gian (giây).
+        flameCurrentHpRatio: 0.02,      // Mỗi tầng Viêm Hỏa gây 1% HP hiện tại mỗi nhịp.
+        soulMissingHpRatio: 0.02,       // Mỗi tầng Vô Hồn gây 1% HP đã mất mỗi nhịp.
+        karmaMaxHpBonus: 2,             // Mỗi tầng Oan Nghiệp tăng vĩnh viễn 2 HP tối đa.
+        karmaHeal: 2,                   // Mỗi tầng Oan Nghiệp hồi ngay 2 HP.
+        karmaSlowFactor: 0.7,           // Combo làm chậm địch còn 70% tốc độ (giảm 30%).
+        karmaSlowDuration: 1.25,        // Thời gian làm chậm toàn bộ địch (giây).
+        karmaReapplyChance: 0.4,        // Xác suất 40% tái áp dụng ngẫu nhiên một loại Nghiệp.
+        slashEffectDuration: 0.24      // Thời lượng hiển thị vệt chém (giây).
+      },
+      profile: {role:'Đấu Sĩ',desc:'Sát Khí chia thành Vùng Lửa và Vùng Hồn cố định theo trục dọc. Kẻ địch bước vào một nửa sẽ bị Oni Tengu chém, nhận Viêm Hỏa hoặc Vô Hồn; hai loại Nghiệp trên Oni kết hợp để hồi Sát Khí, làm chậm toàn bộ địch và cường hóa nhát chém kế tiếp.'},
+      details: 'Nội tại Sát Khí: quanh thân có vùng bán kính 3,5 đường kính Ball, chia làm hai nửa trái/phải cố định theo trục dọc; vị trí Vùng Lửa được chọn ngẫu nhiên khi vào trận. Địch bước vào Vùng Lửa bị chém 3 sát thương, nhận 1 tầng Viêm Hỏa (mỗi tầng tồn tại riêng 6 giây, mỗi 0,4 giây gây 1% HP hiện tại); Oni nhận 1 Viêm Nghiệp vĩnh viễn. Địch bước vào Vùng Hồn bị chém 3 sát thương, nhận 1 tầng Vô Hồn (mỗi tầng tồn tại riêng 6 giây, mỗi 0,4 giây gây 1% HP đã mất); Oni nhận 1 Oan Nghiệp vĩnh viễn, tăng 2 HP tối đa và hồi 2 HP. Khi một vùng kích hoạt, Sát Khí biến mất 4 giây và Oni hồi 2 HP. Có đồng thời ít nhất 1 Viêm Nghiệp và 1 Oan Nghiệp thì tiêu hao mỗi loại 1 tầng, lập tức hồi Sát Khí, có 40% tái áp dụng ngẫu nhiên một loại Nghiệp, làm chậm toàn bộ địch 30% trong 1,25 giây và hướng Oni về phía mục tiêu; nhát chém kế tiếp áp dụng thêm hiệu ứng còn lại để mục tiêu nhận cả Viêm Hỏa lẫn Vô Hồn. Viêm Hỏa/Vô Hồn có thể bị thanh tẩy; hai loại Nghiệp trên Oni không thể bị địch xóa.'
+    });
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.oniTengu] END ===== -->
+
+<!-- ===== [MODULE: arena.ball_registry.finalize] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library) ===== -->
+<script data-game-module="arena.ball_registry.finalize">
+Game.register({
+  id: 'arena.ball_registry.finalize', version: '1.0.0',
+  requires: ['core', 'arena.balls.data', 'arena.balls.skills', 'arena.ball_profiles', 'arena.hud_library'],
+  priority: 200000,
+  init(api) {
+    const orders = {"BALL_TYPES":["fire","ghost","assassin","bear","storm","wanderer","soul","marksman","ninja","reaper","shen","sound","angel","wukong","demon","poseidon","ronin","hades","dragon","viper","gamber","moonshot","aegis","bloom","cosmos","ruby","normal","pistoleer","pyke","wrath","warden","qi","kitty","warriorvessel","seraphvessel","nogitsune","hakumen","snowy","plague","leviathan","raven","marionette","oniTengu"],"SKILL_CONFIG":["fire","ghost","assassin","bear","storm","wanderer","soul","marksman","ninja","reaper","shen","sound","angel","wukong","demon","poseidon","ronin","hades","leviathan","dragon","viper","pistoleer","gamber","moonshot","pyke","aegis","wrath","warden","qi","warriorvessel","seraphvessel","nogitsune","snowy","raven","marionette","plague","hakumen","oniTengu"],"BALL_LIBRARY":["fire","ghost","assassin","bear","storm","wanderer","soul","marksman","ninja","reaper","shen","sound","angel","wukong","demon","poseidon","ronin","hades","dragon","viper","gamber","moonshot","bloom","cosmos","ruby","normal","pistoleer","aegis","pyke","wrath","warden","qi","kitty","warriorvessel","seraphvessel","hakumen","nogitsune","snowy","plague","leviathan","raven","marionette","oniTengu"],"BALL_SKILL_DETAILS":["fire","ghost","assassin","bear","storm","wanderer","soul","marksman","ninja","reaper","shen","sound","angel","wukong","demon","poseidon","ronin","hades","dragon","viper","gamber","moonshot","aegis","bloom","cosmos","normal","pistoleer","warden","kitty","qi","warriorvessel","seraphvessel","hakumen","leviathan","nogitsune","oniTengu","marionette","pyke"]};
+    for (const [name, keys] of Object.entries(orders)) {
+      const target = api.state[name];
+      const entries = [];
+      for (const key of keys) if (Object.prototype.hasOwnProperty.call(target, key)) entries.push([key, target[key]]);
+      for (const key of Object.keys(target)) if (!keys.includes(key)) entries.push([key, target[key]]);
+      for (const key of Object.keys(target)) delete target[key];
+      for (const [key, value] of entries) target[key] = value;
+    }
+    api.state.populateBallSelectorOptions();
+    api.state.renderSelectedBallInfo(api.state.p1Select.value);
+    api.state.updateKittyFormUi();
+    // Rune loadout is intentionally not forced at startup: both primary selectors
+    // begin on the original empty placeholder, and the original game renders it
+    // only after a selection event.
+    api.state.renderTestPanel();
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: arena.ball_registry.finalize] END ===== -->
+
+<!-- ===================================================================
+     ĐIỂM DÁN MODULE MỚI — CHỈ DÁN THÊM MODULE Ở ĐÂY.
+     Dùng ID duy nhất. Muốn cập nhật module cũ: thay toàn bộ block cùng ID.
+     Không sửa CORE và BOOT. Module mới nên dùng priority từ 300000 trở lên để chạy sau các module Ball có sẵn.
+     =================================================================== -->
+<!-- ===== [NEW MODULES SLOT - PASTE BELOW] ===== -->
+
+<!--
+     DÁN NGUYÊN BLOCK MODULE MỚI NGAY DƯỚI DÒNG SLOT NÀY.
+     Mỗi module phải có ID duy nhất và đăng ký bằng Game.register({...}).
+     Không đặt module mới sau BOOT.
+-->
+
+<!-- ===== [CORE BOOT - LOCKED] ===== -->
+<script>
+Game.boot();
+</script>
+<!-- ===== [CORE BOOT - LOCKED END] ===== -->
+
+</body>
+</html>
+ 
