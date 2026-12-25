@@ -3659,6 +3659,8 @@ Game.register({
       }
 
       takeDamage(amount, source, bypassShield = false, attacker=null) {
+        // Ball đang bị Snowy đóng băng không thể gây sát thương.
+        if (attacker && attacker.snowFreezeUntil > Game.state.simulationTimeMs) return;
         const marionetteOwner=this.marionetteLinkedBy;
         const marionetteProtected=!!(marionetteOwner&&marionetteOwner.hp>0&&!marionetteOwner.isDead&&!this.isHadesUntargetable());
         if(marionetteProtected&&this.dragonAbsoluteExecuted){this.dragonAbsoluteExecuted=false;this.hp=Math.max(Game.state.SKILL_CONFIG.marionette.puppetMinHp,this.hp);Game.state.createFloatingText(this.x,this.y-this.radius-18,'CON RỐI VÔ TRI · KHÔNG THỂ GỤC','#9bdcff');Game.state.updateHUD();return;}
