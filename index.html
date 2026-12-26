@@ -12516,17 +12516,17 @@ Game.register({
   init(api) {
     const CONFIG = Object.freeze({
       healInterval: 0.5,
-      healPerFrozenEnemy: 1,
+      healPerFrozenEnemy: 2,
       healCarryFraction: 0.5,
-      triggerRangeDiameters: 4.25,
+      triggerRangeDiameters: 4.20,
       anchorRangeDiameters: 5,
       anchorArcDegrees: 110,
       anchorCooldown: 0.6,
-      anchorDamage: 5,
+      anchorDamage: 2,
       maxHpPerHit: 5,
       frostbiteBonusPerStack: 0.03,
       critPerFreeze: 0.10,
-      critDamageBonus: 0.50,
+      critDamageBonus: 0.55,
       frostbiteFallbackDuration: 10,
       frostbiteFallbackMaxStacks: 5
     });
@@ -12971,12 +12971,12 @@ function drawAnchor(context,owner,state) {
       name:"Krampus Ball",
       color:"#cbd3d8",
       secondaryColor:"#59636c",
-      hp:110,
-      maxHp:110,
+      hp:100,
+      maxHp:100,
       radius:18,
-      speed:Game.state.BASE_SPEED*1.15,
-      contactDmg:5,
-      icon:"⛓"
+      speed:Game.state.BASE_SPEED*1.10,
+      contactDmg:3,
+      icon:"🐻‍❄️"
     };
 
     api.registerBall({
