@@ -12698,7 +12698,7 @@ Game.register({
 
     function startAnchorSwing(owner,target,state) {
       const angle=Math.atan2(target.y-owner.y,target.x-owner.x);
-      state.swing={angle,elapsed:0,duration:.28};
+      state.swing={angle,elapsed:0,duration:.48};
       state.anchorCooldown=CONFIG.anchorCooldown;
 
       // Một nhát neo quét trúng TẤT CẢ mục tiêu nằm trong hình quạt.
@@ -12744,80 +12744,182 @@ Game.register({
       }
     }
 
-    function drawAnchor(context,owner,state) {
-      if(!state.swing) return;
-      const progress=Math.min(1,state.swing.elapsed/state.swing.duration);
-      const sweep=Math.sin(progress*Math.PI);
-      const angle=state.swing.angle;
-      const r=owner.radius;
-      const startX=owner.x+Math.cos(angle-0.9)*r*.78;
-      const startY=owner.y+Math.sin(angle-0.9)*r*.78;
-      const anchorAngle=angle+0.58-sweep*1.16;
-      const length=r*4.1;
-      const endX=startX+Math.cos(anchorAngle)*length;
-      const endY=startY+Math.sin(anchorAngle)*length;
+    
+function drawAnchor(context,owner,state) {
+  if(!state.swing) return;
 
-      // Xích gồm nhiều mắt nối; độ võng thay đổi theo chuyển động tạo cảm giác có quán tính.
-      const links=[];
-      const count=13;
-      for(let i=0;i<=count;i++) {
-        const t=i/count;
-        const sag=Math.sin(t*Math.PI)*r*(.12+sweep*.42);
-        links.push({
-          x:startX+(endX-startX)*t+Math.cos(angle+Math.PI/2)*sag,
-          y:startY+(endY-startY)*t+Math.sin(angle+Math.PI/2)*sag
-        });
-      }
+  const progress=Math.min(1,state.swing.elapsed/state.swing.duration);
+  const r=owner.radius;
+  const angle=state.swing.angle;
 
-      context.save();
-      context.lineCap="round";
-      context.lineJoin="round";
-      context.strokeStyle="#111820";
-      context.lineWidth=Math.max(2,r*.105);
-      context.beginPath();
-      context.moveTo(links[0].x,links[0].y);
-      for(let i=1;i<links.length;i++) context.lineTo(links[i].x,links[i].y);
-      context.stroke();
-      context.strokeStyle="#9aa5ad";
-      context.lineWidth=Math.max(.8,r*.035);
-      context.beginPath();
-      context.moveTo(links[0].x,links[0].y);
-      for(let i=1;i<links.length;i++) context.lineTo(links[i].x,links[i].y);
-      context.stroke();
+  // Chuyển động có gia tốc và quán tính.
+  const launch=1-Math.pow(1-progress,2.2);
+  const recoil=Math.sin(progress*Math.PI);
+  const settle=Math.sin(progress*Math.PI*3.2)*Math.pow(1-progress,1.5);
 
-      for(let i=1;i<count;i++) {
-        const p=links[i];
-        context.fillStyle=i%2?"#4b5660":"#77838c";
-        context.beginPath();
-        context.arc(p.x,p.y,r*.065,0,Math.PI*2);
-        context.fill();
-      }
+  // Điểm nối xích trên thân Krampus.
+  const startX=owner.x+Math.cos(angle-0.9)*r*.78;
+  const startY=owner.y+Math.sin(angle-0.9)*r*.78;
 
-      // Mỏ neo kim loại tối, có thân, vòng xích và hai ngạnh cong.
-      context.translate(endX,endY);
-      context.rotate(anchorAngle);
-      context.fillStyle="#171d23";
-      context.strokeStyle="#a6b0b7";
-      context.lineWidth=Math.max(1.2,r*.075);
-      context.beginPath();
-      context.moveTo(-r*.18,-r*.16);
-      context.lineTo(r*.62,-r*.16);
-      context.lineTo(r*.62,r*.12);
-      context.lineTo(r*.18,r*.12);
-      context.lineTo(r*.18,r*.67);
-      context.quadraticCurveTo(-r*.08,r*.8,-r*.22,r*.53);
-      context.lineTo(-r*.5,r*.28);
-      context.quadraticCurveTo(-r*.63,r*.12,-r*.45,r*.04);
-      context.quadraticCurveTo(-r*.25,r*.02,-r*.12,r*.26);
-      context.lineTo(-r*.12,-r*.16);
-      context.closePath();
-      context.fill();
-      context.stroke();
-      context.beginPath();
-      context.arc(-r*.04,-r*.02,r*.18,0,Math.PI*2);
-      context.stroke();
-      context.restore();
-    }
+  // Mỏ neo vung rộng và đi xa hơn.
+  const anchorAngle=angle+0.92-launch*1.85+settle*.12;
+  const length=r*6.2;
+
+  const endX=startX+Math.cos(anchorAngle)*length;
+  const endY=startY+Math.sin(anchorAngle)*length;
+
+  // Tạo đường xích có độ võng và sóng truyền dọc dây.
+  const links=[];
+  const count=32;
+
+  for(let i=0;i<=count;i++) {
+    const t=i/count;
+
+    // Độ võng tự nhiên của sợi xích.
+    const sag=Math.sin(t*Math.PI)*r*(.12+recoil*.48);
+
+    // Sóng dao động truyền từ đầu dây về phía mỏ neo.
+    const waveA=Math.sin(t* Math.PI*4.5-progress*13)*recoil;
+    const waveB=Math.sin(t* Math.PI*8-progress*19)*recoil*.32;
+    const wave=(waveA+waveB)*r*.24;
+
+    // Cuối cú vung, dây còn rung nhẹ rồi dừng.
+    const vibration=settle*Math.sin(t*Math.PI*6)*r*.13;
+
+    const offset=sag+wave+vibration;
+    const perpendicular=anchorAngle+Math.PI/2;
+
+    links.push({
+      x:startX+(endX-startX)*t+Math.cos(perpendicular)*offset,
+      y:startY+(endY-startY)*t+Math.sin(perpendicular)*offset
+    });
+  }
+
+  context.save();
+  context.lineCap="round";
+  context.lineJoin="round";
+
+  // Bóng đổ tạo cảm giác xích có độ dày.
+  context.strokeStyle="#05090d";
+  context.lineWidth=r*.27;
+  context.beginPath();
+  context.moveTo(links[0].x,links[0].y);
+  for(let i=1;i<links.length;i++) {
+    context.lineTo(links[i].x,links[i].y);
+  }
+  context.stroke();
+
+  // Thân xích kim loại tối.
+  context.strokeStyle="#29333b";
+  context.lineWidth=r*.19;
+  context.beginPath();
+  context.moveTo(links[0].x,links[0].y);
+  for(let i=1;i<links.length;i++) {
+    context.lineTo(links[i].x,links[i].y);
+  }
+  context.stroke();
+
+  // Ánh kim chạy dọc thân xích.
+  context.strokeStyle="#aab5bd";
+  context.lineWidth=r*.055;
+  context.beginPath();
+  context.moveTo(links[0].x,links[0].y);
+  for(let i=1;i<links.length;i++) {
+    context.lineTo(links[i].x,links[i].y);
+  }
+  context.stroke();
+
+  // Các mắt xích nổi rõ, xoay luân phiên.
+  for(let i=1;i<count;i+=2) {
+    const p=links[i];
+    const next=links[Math.min(i+1,count)];
+    const prev=links[Math.max(i-1,0)];
+    const linkAngle=Math.atan2(next.y-prev.y,next.x-prev.x);
+
+    context.save();
+    context.translate(p.x,p.y);
+    context.rotate(linkAngle+(i%4===1?Math.PI/2:0));
+
+    context.fillStyle="#252e35";
+    context.strokeStyle="#080d12";
+    context.lineWidth=r*.045;
+
+    context.beginPath();
+    context.ellipse(0,0,r*.105,r*.19,0,0,Math.PI*2);
+    context.fill();
+    context.stroke();
+
+    context.strokeStyle="#9caab3";
+    context.lineWidth=r*.035;
+    context.beginPath();
+    context.ellipse(0,0,r*.065,r*.145,0,0,Math.PI*2);
+    context.stroke();
+
+    context.restore();
+  }
+
+  // Vẽ mỏ neo lớn, nặng và có độ dày kim loại.
+  context.translate(endX,endY);
+  context.rotate(anchorAngle);
+
+  const scale=1+recoil*.12;
+  context.scale(scale,scale);
+
+  // Bóng đổ.
+  context.fillStyle="#05090d";
+  context.beginPath();
+  context.moveTo(-r*.24,-r*.27);
+  context.lineTo(r*.85,-r*.27);
+  context.lineTo(r*.85,r*.13);
+  context.lineTo(r*.30,r*.13);
+  context.lineTo(r*.30,r*.88);
+  context.quadraticCurveTo(r*.05,r*1.08,-r*.23,r*.82);
+  context.lineTo(-r*.76,r*.40);
+  context.quadraticCurveTo(-r*.96,r*.17,-r*.70,r*.03);
+  context.quadraticCurveTo(-r*.40,-r*.03,-r*.22,r*.30);
+  context.closePath();
+  context.fill();
+
+  // Thân neo kim loại.
+  context.fillStyle="#252e36";
+  context.strokeStyle="#aeb9c1";
+  context.lineWidth=r*.085;
+
+  context.beginPath();
+  context.moveTo(-r*.18,-r*.25);
+  context.lineTo(r*.78,-r*.25);
+  context.lineTo(r*.78,r*.12);
+  context.lineTo(r*.27,r*.12);
+  context.lineTo(r*.27,r*.76);
+
+  // Ngạnh cong bên phải.
+  context.quadraticCurveTo(r*.12,r*1.02,-r*.15,r*.83);
+  context.lineTo(-r*.70,r*.40);
+  context.quadraticCurveTo(-r*.93,r*.20,-r*.68,r*.05);
+
+  // Ngạnh cong bên trái.
+  context.quadraticCurveTo(-r*.39,-r*.02,-r*.18,r*.29);
+  context.closePath();
+  context.fill();
+  context.stroke();
+
+  // Đường sáng kim loại trên thân neo.
+  context.strokeStyle="#d0d9df";
+  context.lineWidth=r*.045;
+  context.beginPath();
+  context.moveTo(-r*.05,-r*.15);
+  context.lineTo(r*.62,-r*.15);
+  context.stroke();
+
+  // Vòng nối giữa neo và xích.
+  context.strokeStyle="#aeb9c1";
+  context.lineWidth=r*.10;
+  context.beginPath();
+  context.arc(-r*.02,-r*.03,r*.20,0,Math.PI*2);
+  context.stroke();
+
+  context.restore();
+}
 
     const runtime = {
       init(owner) { stateOf(owner); },
