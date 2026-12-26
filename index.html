@@ -12506,6 +12506,429 @@ Game.register({
   tương tác gia đình (Vessel, Ronin/Hades) và helper mục tiêu/vật lý vẫn được chia sẻ qua Game.state.
 -->
 <!-- ===== [NEW MODULES SLOT - PASTE BELOW] ===== -->
+  <!-- ===== [MODULE: ball.krampus] START (v1.1 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library, arena.ball_module_api, arena.engine, arena.vfx) ===== -->
+<script data-game-module="ball.krampus">
+Game.register({
+  id: "ball.krampus",
+  version: "1.1.0",
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library","arena.ball_module_api","arena.engine","arena.vfx"],
+  priority: 300200,
+  init(api) {
+    const CONFIG = Object.freeze({
+      healInterval: 0.5,
+      healPerFrozenEnemy: 1,
+      healCarryFraction: 0.5,
+      triggerRangeDiameters: 4.25,
+      anchorRangeDiameters: 5,
+      anchorArcDegrees: 110,
+      anchorCooldown: 0.6,
+      anchorDamage: 5,
+      maxHpPerHit: 5,
+      frostbiteBonusPerStack: 0.03,
+      critPerFreeze: 0.10,
+      critDamageBonus: 0.50,
+      frostbiteFallbackDuration: 10,
+      frostbiteFallbackMaxStacks: 5
+    });
+
+    const states = new WeakMap();
+    const engine = () => Game.state.BALL_MODULE_API;
+    const alive = ball => !!ball && ball.hp > 0 && !ball.isDead;
+    const isFrozen = ball => !!ball && (ball.snowFreezeUntil || 0) > Game.state.simulationTimeMs;
+    const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+    const wrapAngle = angle => Math.atan2(Math.sin(angle),Math.cos(angle));
+
+    function stateOf(ball) {
+      let state = states.get(ball);
+      if (!state) {
+        state = {
+          healTimers: new Map(),
+          insideRange: new Set(),
+          pendingTargets: [],
+          anchorCooldown: 0,
+          swing: null,
+          snow: [],
+          critChance: 0,
+          frozenIds: new Set()
+        };
+        states.set(ball,state);
+      }
+      return state;
+    }
+
+    function addFrostbite(owner,target) {
+      const snowy = Game.state.SKILL_CONFIG.snowy || {};
+      const duration = Number(snowy.frostbiteDuration) || CONFIG.frostbiteFallbackDuration;
+      const maxStacks = Number(snowy.maxFrostbiteStacks) || CONFIG.frostbiteFallbackMaxStacks;
+      target.frostbiteStacks = Array.isArray(target.frostbiteStacks) ? target.frostbiteStacks : [];
+      const newStackCount = target.frostbiteStacks.length + 1;
+      target.frostbiteStacks.push({timer:duration});
+
+      if (target.frostbiteStacks.length >= maxStacks) {
+        target.frostbiteStacks = [];
+        target.snowFreezeStarted = Game.state.simulationTimeMs;
+        target.snowFreezeUntil = Number.MAX_SAFE_INTEGER;
+        target.snowFreezeOwner = owner;
+        engine().shockwave(target.x,target.y,90,"#dffaff",5);
+        engine().particles(target.x,target.y,"#dffaff",38,1.8);
+        engine().floatingText(target.x,target.y-target.radius-25,"❄ ĐÓNG BĂNG · FROST CRYSTAL","#e8fbff");
+      }
+      return Math.min(newStackCount,maxStacks);
+    }
+
+    function clearTargetStatuses(target) {
+      // Gỡ buff/khiên tự thân do mục tiêu kích hoạt và các trạng thái bất lợi.
+      // Hai hàm này không xóa snowFreezeUntil, nên băng vẫn theo đúng mốc 3 giây của Snowy.
+      if (typeof Game.state.cleanseEnemySelfBuffs === "function") {
+        Game.state.cleanseEnemySelfBuffs(target);
+      }
+      if (typeof Game.state.clearVesselStatuses === "function") {
+        Game.state.clearVesselStatuses(target);
+      } else {
+        target.frostbiteStacks = [];
+        target.burnStacks = 0;
+        target.burnTimer = 0;
+        target.burnTickTimer = 0;
+        target.slowTimer = 0;
+        target.slowFactor = 1;
+        target.stunTimer = 0;
+        target.drownedTimer = 0;
+        target.viperPoisonStacks = 0;
+        target.viperPoisonTimer = 0;
+        Game.state.clearBallModuleStatuses?.(target);
+      }
+      engine().updateHUD();
+    }
+
+    function trackFreezeEvents(owner,state,balls) {
+      const current = new Set();
+      for (const enemy of balls) {
+        if (!enemy || enemy.team === owner.team || !alive(enemy) || !isFrozen(enemy)) continue;
+        current.add(enemy.id);
+        if (!state.frozenIds.has(enemy.id)) {
+          const old = state.critChance;
+          state.critChance = Math.min(1,state.critChance + CONFIG.critPerFreeze);
+          if (state.critChance > old) {
+            engine().floatingText(owner.x,owner.y-owner.radius-24,
+              `❄ CHÍ MẠNG ${Math.round(state.critChance*100)}%`,"#e8faff");
+          }
+        }
+      }
+      state.frozenIds = current;
+    }
+
+    function updateHealing(owner,state,dt,balls) {
+      const active = new Set();
+      for (const enemy of balls) {
+        if (!enemy || enemy.team === owner.team || !alive(enemy) || !isFrozen(enemy)) continue;
+        active.add(enemy.id);
+        const elapsed = (state.healTimers.get(enemy.id) || 0) + dt;
+        if (elapsed + 1e-9 >= CONFIG.healInterval) {
+          const ticks = Math.floor((elapsed + 1e-9) / CONFIG.healInterval);
+          engine().heal(owner,ticks * CONFIG.healPerFrozenEnemy);
+          state.healTimers.set(enemy.id,elapsed - ticks * CONFIG.healInterval);
+        } else {
+          state.healTimers.set(enemy.id,elapsed);
+        }
+      }
+
+      // Địch vừa hết băng: làm tròn phần chu kỳ từ 50% trở lên thành một lần hồi.
+      for (const [enemyId,elapsed] of [...state.healTimers.entries()]) {
+        if (active.has(enemyId)) continue;
+        if (elapsed + 1e-9 >= CONFIG.healInterval * CONFIG.healCarryFraction) {
+          engine().heal(owner,CONFIG.healPerFrozenEnemy);
+        }
+        state.healTimers.delete(enemyId);
+      }
+    }
+
+    function updateSnow(owner,state,dt) {
+      for (let i=state.snow.length-1;i>=0;i--) {
+        const p=state.snow[i];
+        p.x+=p.vx*dt;
+        p.y+=p.vy*dt;
+        p.life-=dt;
+        if(p.life<=0) state.snow.splice(i,1);
+      }
+      while(state.snow.length<30) {
+        state.snow.push({
+          x:owner.x+(Math.random()-.5)*owner.radius*3.6,
+          y:owner.y+(Math.random()-.5)*owner.radius*3.6,
+          vx:(Math.random()-.5)*16,
+          vy:8+Math.random()*18,
+          life:.45+Math.random()*.9,
+          size:.8+Math.random()*1.5
+        });
+      }
+    }
+
+    function inAnchorArc(owner,target,angle) {
+      const dx=target.x-owner.x;
+      const dy=target.y-owner.y;
+      const d=Math.hypot(dx,dy);
+      const maxRange=owner.radius*2*CONFIG.anchorRangeDiameters+target.radius;
+      if(d>maxRange) return false;
+      const targetAngle=Math.atan2(dy,dx);
+      return Math.abs(wrapAngle(targetAngle-angle))<=CONFIG.anchorArcDegrees*Math.PI/360;
+    }
+
+    function hitWithAnchor(owner,target) {
+      if(!alive(owner)||!alive(target)) return;
+      const wasFrozen=isFrozen(target);
+
+      // HP tối đa tăng vĩnh viễn khi bị trúng neo; không thay đổi HP hiện tại.
+      target.maxHp=Math.max(1,(Number(target.maxHp)||1)+CONFIG.maxHpPerHit);
+
+      // Đòn này đi qua takeDamage nên giữ nguyên cơ chế Snowy: dưới 3 giây không phá băng;
+      // đủ 3 giây tự phá băng và cộng sát thương phá băng của Snowy.
+      engine().damage(target,CONFIG.anchorDamage,"Krampus • Mỏ Neo",owner);
+
+      if(wasFrozen) {
+        clearTargetStatuses(target);
+      } else if(alive(target)) {
+        const stacksForBonus=addFrostbite(owner,target);
+        const bonus=target.maxHp*stacksForBonus*CONFIG.frostbiteBonusPerStack;
+        engine().damage(target,bonus,"Krampus • Xé Băng",owner);
+      }
+
+      engine().particles(target.x,target.y,"#e7f4fa",13,1.15);
+      engine().floatingText(target.x,target.y-target.radius-17,
+        wasFrozen ? "⛓ THANH TẨY" : "+5 HP TỐI ĐA","#edf7fb");
+    }
+
+    function startAnchorSwing(owner,target,state) {
+      const angle=Math.atan2(target.y-owner.y,target.x-owner.x);
+      state.swing={angle,elapsed:0,duration:.28};
+      state.anchorCooldown=CONFIG.anchorCooldown;
+
+      // Một nhát neo quét trúng TẤT CẢ mục tiêu nằm trong hình quạt.
+      const targets=Game.state.getOpponents(owner)
+        .filter(enemy=>alive(enemy)&&inAnchorArc(owner,enemy,angle));
+      for(const enemy of targets) hitWithAnchor(owner,enemy);
+
+      engine().shockwave(owner.x,owner.y,owner.radius*4.2,"#cbd8df",2.2);
+      engine().particles(owner.x,owner.y,"#e8f7ff",20,1.2);
+    }
+
+    function updateKrampus(owner,state,dt,balls) {
+      if(!alive(owner)) return;
+
+      state.anchorCooldown=Math.max(0,state.anchorCooldown-dt);
+      if(state.swing) {
+        state.swing.elapsed+=dt;
+        if(state.swing.elapsed>=state.swing.duration) state.swing=null;
+      }
+
+      updateHealing(owner,state,dt,balls);
+      trackFreezeEvents(owner,state,balls);
+      updateSnow(owner,state,dt);
+
+      const nowInside=new Set();
+      for(const enemy of balls) {
+        if(!enemy||enemy.team===owner.team||!alive(enemy)) continue;
+        const range=owner.radius*2*CONFIG.triggerRangeDiameters+enemy.radius;
+        if(distance(owner,enemy)<=range) {
+          nowInside.add(enemy.id);
+          if(!state.insideRange.has(enemy.id)) state.pendingTargets.push(enemy);
+        }
+      }
+      state.insideRange=nowInside;
+      state.pendingTargets=state.pendingTargets.filter(enemy=>
+        alive(enemy)&&nowInside.has(enemy.id)
+      );
+
+      if(state.anchorCooldown<=0&&state.pendingTargets.length) {
+        state.pendingTargets.sort((a,b)=>distance(owner,a)-distance(owner,b));
+        const target=state.pendingTargets.shift();
+        startAnchorSwing(owner,target,state);
+      }
+    }
+
+    function drawAnchor(context,owner,state) {
+      if(!state.swing) return;
+      const progress=Math.min(1,state.swing.elapsed/state.swing.duration);
+      const sweep=Math.sin(progress*Math.PI);
+      const angle=state.swing.angle;
+      const r=owner.radius;
+      const startX=owner.x+Math.cos(angle-0.9)*r*.78;
+      const startY=owner.y+Math.sin(angle-0.9)*r*.78;
+      const anchorAngle=angle+0.58-sweep*1.16;
+      const length=r*4.1;
+      const endX=startX+Math.cos(anchorAngle)*length;
+      const endY=startY+Math.sin(anchorAngle)*length;
+
+      // Xích gồm nhiều mắt nối; độ võng thay đổi theo chuyển động tạo cảm giác có quán tính.
+      const links=[];
+      const count=13;
+      for(let i=0;i<=count;i++) {
+        const t=i/count;
+        const sag=Math.sin(t*Math.PI)*r*(.12+sweep*.42);
+        links.push({
+          x:startX+(endX-startX)*t+Math.cos(angle+Math.PI/2)*sag,
+          y:startY+(endY-startY)*t+Math.sin(angle+Math.PI/2)*sag
+        });
+      }
+
+      context.save();
+      context.lineCap="round";
+      context.lineJoin="round";
+      context.strokeStyle="#111820";
+      context.lineWidth=Math.max(2,r*.105);
+      context.beginPath();
+      context.moveTo(links[0].x,links[0].y);
+      for(let i=1;i<links.length;i++) context.lineTo(links[i].x,links[i].y);
+      context.stroke();
+      context.strokeStyle="#9aa5ad";
+      context.lineWidth=Math.max(.8,r*.035);
+      context.beginPath();
+      context.moveTo(links[0].x,links[0].y);
+      for(let i=1;i<links.length;i++) context.lineTo(links[i].x,links[i].y);
+      context.stroke();
+
+      for(let i=1;i<count;i++) {
+        const p=links[i];
+        context.fillStyle=i%2?"#4b5660":"#77838c";
+        context.beginPath();
+        context.arc(p.x,p.y,r*.065,0,Math.PI*2);
+        context.fill();
+      }
+
+      // Mỏ neo kim loại tối, có thân, vòng xích và hai ngạnh cong.
+      context.translate(endX,endY);
+      context.rotate(anchorAngle);
+      context.fillStyle="#171d23";
+      context.strokeStyle="#a6b0b7";
+      context.lineWidth=Math.max(1.2,r*.075);
+      context.beginPath();
+      context.moveTo(-r*.18,-r*.16);
+      context.lineTo(r*.62,-r*.16);
+      context.lineTo(r*.62,r*.12);
+      context.lineTo(r*.18,r*.12);
+      context.lineTo(r*.18,r*.67);
+      context.quadraticCurveTo(-r*.08,r*.8,-r*.22,r*.53);
+      context.lineTo(-r*.5,r*.28);
+      context.quadraticCurveTo(-r*.63,r*.12,-r*.45,r*.04);
+      context.quadraticCurveTo(-r*.25,r*.02,-r*.12,r*.26);
+      context.lineTo(-r*.12,-r*.16);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.beginPath();
+      context.arc(-r*.04,-r*.02,r*.18,0,Math.PI*2);
+      context.stroke();
+      context.restore();
+    }
+
+    const runtime = {
+      init(owner) { stateOf(owner); },
+      updateFrame(balls,dt) {
+        for(const owner of balls) {
+          if(owner?.typeKey==="krampus") updateKrampus(owner,stateOf(owner),dt,balls);
+        }
+      },
+      drawUnder(owner,context) {
+        if(!context||owner?.typeKey!=="krampus"||!alive(owner)) return;
+        const state=states.get(owner);
+        if(!state) return;
+        context.save();
+        for(const p of state.snow) {
+          context.globalAlpha=Math.max(0,Math.min(1,p.life));
+          context.fillStyle="#eaf7ff";
+          context.beginPath();
+          context.arc(p.x,p.y,p.size,0,Math.PI*2);
+          context.fill();
+        }
+        context.restore();
+      },
+      drawOverlay(owner,context) {
+        if(!context||owner?.typeKey!=="krampus"||!alive(owner)) return;
+        const state=states.get(owner);
+        if(!state) return;
+        drawAnchor(context,owner,state);
+        context.save();
+        context.font="bold 9px system-ui";
+        context.textAlign="center";
+        context.fillStyle="#edf8ff";
+        context.shadowColor="#27343d";
+        context.shadowBlur=5;
+        context.fillText(`❄ ${Math.round(state.critChance*100)}% CRIT`,
+          owner.x,owner.y+owner.radius+13);
+        context.restore();
+      },
+      getState(owner) {
+        const state=states.get(owner);
+        return state ? {
+          critChance:state.critChance,
+          anchorCooldown:state.anchorCooldown,
+          frozenEnemyCount:state.frozenIds.size
+        } : null;
+      }
+    };
+
+    const BALL_STATS = {
+      name:"Krampus Ball",
+      color:"#cbd3d8",
+      secondaryColor:"#59636c",
+      hp:110,
+      maxHp:110,
+      radius:18,
+      speed:Game.state.BASE_SPEED*1.15,
+      contactDmg:5,
+      icon:"⛓"
+    };
+
+    api.registerBall({
+      id:"krampus",
+      stats:BALL_STATS,
+      skillConfig:{...CONFIG},
+      profile:{
+        role:"Đấu Sĩ · Frostbite · Mỏ Neo",
+        desc:"Đấu sĩ băng xám dùng mỏ neo xích quét hình quạt, hút sức mạnh từ kẻ địch bị đóng băng."
+      },
+      details:"Mỗi kẻ địch đang đóng băng giúp Krampus hồi 1 HP mỗi 0,5 giây; mỗi mục tiêu có bộ đếm riêng, phần chu kỳ từ 50% trở lên được làm tròn khi băng kết thúc. Khi địch bước vào phạm vi 4,25 đường kính, Krampus vung mỏ neo theo hướng mục tiêu; hồi chiêu 0,6 giây, trúng tất cả mục tiêu trong hình quạt 110°, bán kính 5 đường kính. Neo gây 5 sát thương, cộng 1 tầng Frostbite và sát thương thêm bằng 3% HP tối đa mỗi tầng vừa có. Đủ 5 tầng sẽ đóng băng theo cơ chế Snowy. Đánh trúng mục tiêu đang đóng băng vẫn gây sát thương gốc; thanh tẩy buff/khiên tự thân và trạng thái bất lợi, nhưng băng vẫn tuân theo quy tắc phá băng 3 giây của Snowy. Mỗi lần một kẻ địch chuyển từ không đóng băng sang đóng băng, Krampus tăng vĩnh viễn 10% chí mạng, tối đa 100%; chí mạng gây thêm 50% sát thương. Mỗi lần trúng neo, mục tiêu tăng vĩnh viễn 5 HP tối đa, không hồi HP hiện tại. Khi còn ít nhất một địch đang đóng băng, Krampus không thể bị hạ gục và sẽ được giữ ở 1 HP.",
+      runtime
+    });
+
+    // Chí mạng áp dụng cho mọi nguồn sát thương có attacker là Krampus,
+    // gồm sát thương va chạm, mỏ neo và kỹ năng khác quy nguồn về Krampus.
+    api.hooks.modify("Ball.takeDamage",context=>{
+      const attacker=context.args?.[3];
+      if(!attacker||attacker.typeKey!=="krampus") return;
+      const state=states.get(attacker);
+      if(!state||state.critChance<=0) return;
+      if(Math.random()<state.critChance) {
+        context.args[0]=(Number(context.args[0])||0)*(1+CONFIG.critDamageBonus);
+        engine().floatingText(attacker.x,attacker.y-attacker.radius-28,
+          "✦ CRITICAL ×1.5","#f8fafc");
+      }
+    });
+
+    // Bắt đúng thời điểm lõi chuẩn bị kết thúc trận do Krampus bị hạ gục.
+    // Cancel endGame và giữ 1 HP nếu vẫn còn ít nhất một địch đang đóng băng.
+    api.hooks.cancel("endGame",context=>{
+      const victim=context.args?.[0];
+      if(!victim||victim.typeKey!=="krampus"||!states.has(victim)) return false;
+      const hasFrozenEnemy=Game.state.getOpponents(victim)
+        .some(enemy=>alive(enemy)&&isFrozen(enemy));
+      if(!hasFrozenEnemy) return false;
+      victim.hp=1;
+      engine().floatingText(victim.x,victim.y-victim.radius-25,
+        "⛓ KHÔNG THỂ GỤC · 1 HP","#e8f7ff");
+      engine().shockwave(victim.x,victim.y,victim.radius*2.8,"#d9e8ef",3);
+      engine().updateHUD();
+      return true;
+    });
+  },
+  update:null,
+  render:null,
+  onEvent:null,
+  save(api){return undefined;},
+  load(api,data){},
+  destroy(api){}
+});
+</script>
+<!-- ===== [MODULE: ball.krampus] END ===== -->
+
 <!-- ===== [MODULE: ball.castle] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library, arena.ball_module_api, arena.engine, arena.vfx) ===== -->
 <script data-game-module="ball.castle">
 Game.register({
