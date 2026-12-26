@@ -12672,29 +12672,96 @@ Game.register({
       return Math.abs(wrapAngle(targetAngle-angle))<=CONFIG.anchorArcDegrees*Math.PI/360;
     }
 
-    function hitWithAnchor(owner,target) {
-      if(!alive(owner)||!alive(target)) return;
-      const wasFrozen=isFrozen(target);
+    
+function hitWithAnchor(owner,target) {
+  if(!alive(owner)||!alive(target)) return;
 
-      // HP tối đa tăng vĩnh viễn khi bị trúng neo; không thay đổi HP hiện tại.
-      target.maxHp=Math.max(1,(Number(target.maxHp)||1)+CONFIG.maxHpPerHit);
+  const wasFrozen=isFrozen(target);
+  const now=Game.state.simulationTimeMs;
+  const freezeDelay=(Number(Game.state.SKILL_CONFIG.snowy.freezeBreakDelay)||3)*1000;
+  const freezeElapsed=now-(Number(target.snowFreezeStarted)||0);
+  const canBreakFreeze=wasFrozen&&freezeElapsed>=freezeDelay;
 
-      // Đòn này đi qua takeDamage nên giữ nguyên cơ chế Snowy: dưới 3 giây không phá băng;
-      // đủ 3 giây tự phá băng và cộng sát thương phá băng của Snowy.
-      engine().damage(target,CONFIG.anchorDamage,"Krampus • Mỏ Neo",owner);
+  // HP tối đa tăng vĩnh viễn khi bị trúng neo; không thay đổi HP hiện tại.
+  target.maxHp=Math.max(1,(Number(target.maxHp)||1)+CONFIG.maxHpPerHit);
 
-      if(wasFrozen) {
-        clearTargetStatuses(target);
-      } else if(alive(target)) {
-        const stacksForBonus=addFrostbite(owner,target);
-        const bonus=target.maxHp*stacksForBonus*CONFIG.frostbiteBonusPerStack;
-        engine().damage(target,bonus,"Krampus • Xé Băng",owner);
+  // Gây sát thương qua cơ chế gốc của game.
+  // Nếu đủ 3 giây, takeDamage sẽ tự phá băng và cộng sát thương phá băng.
+  engine().damage(target,CONFIG.anchorDamage,"Krampus • Mỏ Neo",owner);
+
+  if(wasFrozen) {
+    // Thanh tẩy các hiệu ứng khác trên mục tiêu.
+    clearTargetStatuses(target);
+
+    if(canBreakFreeze&&alive(target)) {
+      // Nếu cơ chế takeDamage chưa tự phá băng thì Krampus chủ động phá.
+      // Chỉ cộng sát thương phá băng khi cơ chế gốc chưa kích hoạt,
+      // tránh cộng sát thương hai lần.
+      const freezeStillActive=
+        target.snowFreezeUntil>Game.state.simulationTimeMs;
+
+      if(freezeStillActive) {
+        target.snowFreezeUntil=0;
+        target.snowFreezeStarted=0;
+        target.snowFreezeOwner=null;
+
+        const breakDamage=Math.max(
+          0,
+          Number(Game.state.SKILL_CONFIG.snowy.freezeBreakDamage)||0
+        );
+
+        if(breakDamage>0&&alive(target)) {
+          engine().damage(
+            target,
+            breakDamage,
+            "Krampus • Phá Băng",
+            owner
+          );
+        }
+      } else {
+        // Băng đã được takeDamage phá thành công.
+        target.snowFreezeUntil=0;
+        target.snowFreezeStarted=0;
+        target.snowFreezeOwner=null;
       }
 
-      engine().particles(target.x,target.y,"#e7f4fa",13,1.15);
-      engine().floatingText(target.x,target.y-target.radius-17,
-        wasFrozen ? "⛓ THANH TẨY" : "+5 HP TỐI ĐA","#edf7fb");
+      if(alive(target)) {
+        // Đẩy nhẹ mục tiêu rời khỏi Krampus để nó có thể di chuyển ngay,
+        // không phải chờ va chạm mới thoát trạng thái đứng im.
+        const dx=target.x-owner.x;
+        const dy=target.y-owner.y;
+        const distance=Math.hypot(dx,dy)||1;
+        const releaseSpeed=Game.state.BASE_SPEED*0.45;
+
+        target.vx=(dx/distance)*releaseSpeed;
+        target.vy=(dy/distance)*releaseSpeed;
+
+        engine().particles(target.x,target.y,"#dffaff",30,1.6);
+        engine().particles(target.x,target.y,"#ffffff",18,1.2);
+        engine().shockwave(target.x,target.y,target.radius*3.2,"#c8f4ff",3.5);
+        engine().floatingText(
+          target.x,
+          target.y-target.radius-25,
+          "❄ PHÁ BĂNG!",
+          "#e8fbff"
+        );
+      }
     }
+  } else if(alive(target)) {
+    const stacksForBonus=addFrostbite(owner,target);
+    const bonus=target.maxHp*stacksForBonus*CONFIG.frostbiteBonusPerStack;
+    engine().damage(target,bonus,"Krampus • Xé Băng",owner);
+  }
+
+  engine().particles(target.x,target.y,"#e7f4fa",13,1.15);
+  engine().floatingText(
+    target.x,
+    target.y-target.radius-17,
+    wasFrozen ? "⛓ THANH TẨY" : "+5 HP TỐI ĐA",
+    "#edf7fb"
+  );
+}
+
 
     function startAnchorSwing(owner,target,state) {
       const angle=Math.atan2(target.y-owner.y,target.x-owner.x);
