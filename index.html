@@ -3357,17 +3357,22 @@ Game.register({
         this.vy=this.seraphWallStunVy||this.vy;
         this.seraphWallStunVx=0;
         this.seraphWallStunVy=0;Game.state.createFloatingText(this.x,this.y-this.radius-18,'CHOÁNG · DIVINE NAIL','#fff1b8');}}
-        if(this.seraphWallStunPending>0){
-        this.seraphWallStunPending=Math.max(0,this.seraphWallStunPending-Game.state.FIXED_STEP_SECONDS);
+        
+        if(this.seraphWallStunPending>0&&this.cosmosSilenceTimer<=0){
+          this.seraphWallStunPending=Math.max(0,this.seraphWallStunPending-Game.state.FIXED_STEP_SECONDS);
+
           this.vx=0;
           this.vy=0;
 
           if(this.seraphWallStunPending<=0){
             this.vx=this.seraphWallStunVx||0;
             this.vy=this.seraphWallStunVy||0;
+
             this.seraphWallStunVx=0;
             this.seraphWallStunVy=0;
-            }
+          }
+        }
+
         }
         if(this.wardenGuardTimer>0)this.wardenGuardTimer=Math.max(0,this.wardenGuardTimer-Game.state.FIXED_STEP_SECONDS);
         if(this.wardenSuppressTimer>0){this.wardenSuppressTimer=Math.max(0,this.wardenSuppressTimer-Game.state.FIXED_STEP_SECONDS);this.shield=Math.min(this.shield||0,this.wardenShieldLockValue||0);this.aegisBarrier=Math.min(this.aegisBarrier||0,this.wardenAegisLockValue||0);if(this.wardenSuppressTimer<=0){this.wardenShieldLockValue=0;this.wardenAegisLockValue=0;}}
