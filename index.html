@@ -12029,26 +12029,26 @@ Game.register({
         name: 'Oni Tengu Ball',  // Tên hiển thị của Ball.
         color: '#8f1724',  // Màu chính của thân Ball.
         secondaryColor: '#b8b9bd',  // Màu phụ dùng cho viền và điểm sáng.
-        hp: 100,  // Lượng HP khi bắt đầu trận.
-        maxHp: 100,  // Giới hạn HP tối đa ban đầu.
+        hp: 111,  // Lượng HP khi bắt đầu trận.
+        maxHp: 111,  // Giới hạn HP tối đa ban đầu.
         radius: 18,  // Bán kính va chạm và kích thước thân Ball.
-        speed: Game.state.BASE_SPEED * 1.1,  // Tốc độ di chuyển nền của Ball.
-        contactDmg: 8,  // Sát thương gây ra khi va chạm.
+        speed: Game.state.BASE_SPEED * 1.12,  // Tốc độ di chuyển nền của Ball.
+        contactDmg: 10,  // Sát thương gây ra khi va chạm.
         icon: '👺'  // Biểu tượng hiển thị trong menu và HUD.
       };
     // THAM SỐ NỘI TẠI / KỸ NĂNG — chỉnh từng dòng tại đây.
     const BALL_SKILL_CONFIG = {
-      auraRadiusDiameters: 3.5, // Tham số aura radius diameters của Ball.
+      auraRadiusDiameters: 3.75, // Tham số aura radius diameters của Ball.
       // Bán kính vùng Sát Khí tính theo đường kính Ball.
       slashAngleDegrees: 125, // Giá trị điều chỉnh cho slash angle degrees của Ball.
       // Góc quạt của mỗi nhát chém.
-      slashRadiusDiameters: 4, // Giá trị điều chỉnh cho slash radius diameters của Ball.
+      slashRadiusDiameters: 4.25, // Giá trị điều chỉnh cho slash radius diameters của Ball.
       // Tầm chém tính theo đường kính Ball.
       slashDamage: 4, // Giá trị điều chỉnh cho slash damage của Ball.
       // Sát thương trực tiếp của mỗi nhát chém.
-      auraCooldown: 4, // Giá trị điều chỉnh cho aura cooldown của Ball.
+      auraCooldown: 3.75, // Giá trị điều chỉnh cho aura cooldown của Ball.
       // Thời gian Sát Khí biến mất sau khi kích hoạt (giây).
-      auraHeal: 2, // Giá trị điều chỉnh cho aura heal của Ball.
+      auraHeal: 4, // Giá trị điều chỉnh cho aura heal của Ball.
       // HP hồi khi một vùng Sát Khí được kích hoạt.
       statusDuration: 6, // Giá trị điều chỉnh cho status duration của Ball.
       // Thời gian tồn tại mỗi tầng Viêm Hỏa / Vô Hồn (giây).
