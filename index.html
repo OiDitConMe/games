@@ -3373,7 +3373,7 @@ Game.register({
           }
         }
 
-        }
+        
         if(this.wardenGuardTimer>0)this.wardenGuardTimer=Math.max(0,this.wardenGuardTimer-Game.state.FIXED_STEP_SECONDS);
         if(this.wardenSuppressTimer>0){this.wardenSuppressTimer=Math.max(0,this.wardenSuppressTimer-Game.state.FIXED_STEP_SECONDS);this.shield=Math.min(this.shield||0,this.wardenShieldLockValue||0);this.aegisBarrier=Math.min(this.aegisBarrier||0,this.wardenAegisLockValue||0);if(this.wardenSuppressTimer<=0){this.wardenShieldLockValue=0;this.wardenAegisLockValue=0;}}
         if(this.wardenDeathMark){this.wardenDeathMark.timer-=Game.state.FIXED_STEP_SECONDS;if(this.wardenDeathMark.timer<=0)this.wardenDeathMark=null;}
