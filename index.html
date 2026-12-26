@@ -3136,7 +3136,7 @@ Game.register({
         this.ravenKnifeTimer=Game.state.SKILL_CONFIG.raven.knifeInterval;this.ravenComboStep=0;this.ravenSelfHealTimer=Game.state.SKILL_CONFIG.raven.selfHealInterval;this.ravenAllyDrainTimer=Game.state.SKILL_CONFIG.raven.allyDrainInterval;this.ravenWoundStacks=[];this.ravenPassiveDisabledTimer=0;
         this.marionettePuppet=null;this.marionettePreferredPuppet=null;this.marionetteShieldTimer=Game.state.SKILL_CONFIG.marionette.shieldInterval;this.marionetteWatchTimer=Game.state.SKILL_CONFIG.marionette.watchInterval;this.marionetteWatchActive=false;this.marionetteGearTimer=Game.state.SKILL_CONFIG.marionette.gearInterval;this.marionetteGearAnim=0;this.marionetteGearHasteTimer=0;this.marionettePullTimer=0;this.marionetteLinkedBy=null;
         this.plagueShotTimer=Game.state.SKILL_CONFIG.plague.throwInterval;this.plagueStacks=[];this.plagueTickTimer=1;
-        this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=Game.state.SKILL_CONFIG.seraphvessel.nailInterval;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphWallStunPending=0;
+        this.seraphPurgeTimer=0;this.seraphSavedVx=0;this.seraphSavedVy=0;this.seraphNailTimer=Game.state.SKILL_CONFIG.seraphvessel.nailInterval;this.seraphPressureTimer=0;this.seraphBleedTimer=0;this.seraphBleedTick=0;this.seraphFearTimer=0;this.seraphForcedTimer=0;this.seraphForcedVx=0;this.seraphForcedVy=0;this.seraphWallStunPending=0;this.seraphWallStunVx=0;this.seraphWallStunVy=0;
         this.nogitsuneCharmStacks={};this.nogitsuneFoxCycleTimer=Game.state.SKILL_CONFIG.nogitsune.foxCycle;this.nogitsuneDamageDealt=0;this.nogitsuneThresholdSeen={};
         this.vesselAwakeningCharging=false;this.vesselAwakeningSavedVx=0;this.vesselAwakeningSavedVy=0;this.vesselHitFlash=0;this.vesselSpearHealApplied=false;
         this.angelHealTimer = 0;
@@ -3353,11 +3353,21 @@ Game.register({
           if(this.leviathanSpeedBonusTimer>0){this.leviathanSpeedBonusTimer=Math.max(0,this.leviathanSpeedBonusTimer-Game.state.FIXED_STEP_SECONDS);if(this.leviathanSpeedBonusTimer<=0)this.leviathanSpeedBonus=0;}
           if(this.leviathanSkillTimer>0)this.leviathanSkillTimer=Math.max(0,this.leviathanSkillTimer-Game.state.FIXED_STEP_SECONDS);if(this.leviathanSkillTimer<=0&&(this.leviathanWrath||0)>0)Game.state.castLeviathanSkill(this);
         }
-        if(this.cosmosSilenceTimer>0){this.cosmosSilenceTimer=Math.max(0,this.cosmosSilenceTimer-Game.state.FIXED_STEP_SECONDS);if(this.cosmosSilenceTimer<=0&&this.seraphWallStunPending>0){this.stunTimer=Math.max(this.stunTimer||0,this.seraphWallStunPending);this.seraphWallStunPending=0;Game.state.createFloatingText(this.x,this.y-this.radius-18,'CHOÁNG · DIVINE NAIL','#fff1b8');}}
+        if(this.cosmosSilenceTimer>0){this.cosmosSilenceTimer=Math.max(0,this.cosmosSilenceTimer-Game.state.FIXED_STEP_SECONDS);if(this.cosmosSilenceTimer<=0&&this.seraphWallStunPending>0){this.stunTimer=Math.max(this.stunTimer||0,this.seraphWallStunPending);this.seraphWallStunPending=0;this.vx=this.seraphWallStunVx||this.vx;
+        this.vy=this.seraphWallStunVy||this.vy;
+        this.seraphWallStunVx=0;
+        this.seraphWallStunVy=0;Game.state.createFloatingText(this.x,this.y-this.radius-18,'CHOÁNG · DIVINE NAIL','#fff1b8');}}
         if(this.seraphWallStunPending>0){
         this.seraphWallStunPending=Math.max(0,this.seraphWallStunPending-Game.state.FIXED_STEP_SECONDS);
-        this.vx=0;
-        this.vy=0;
+          this.vx=0;
+          this.vy=0;
+
+          if(this.seraphWallStunPending<=0){
+            this.vx=this.seraphWallStunVx||0;
+            this.vy=this.seraphWallStunVy||0;
+            this.seraphWallStunVx=0;
+            this.seraphWallStunVy=0;
+            }
         }
         if(this.wardenGuardTimer>0)this.wardenGuardTimer=Math.max(0,this.wardenGuardTimer-Game.state.FIXED_STEP_SECONDS);
         if(this.wardenSuppressTimer>0){this.wardenSuppressTimer=Math.max(0,this.wardenSuppressTimer-Game.state.FIXED_STEP_SECONDS);this.shield=Math.min(this.shield||0,this.wardenShieldLockValue||0);this.aegisBarrier=Math.min(this.aegisBarrier||0,this.wardenAegisLockValue||0);if(this.wardenSuppressTimer<=0){this.wardenShieldLockValue=0;this.wardenAegisLockValue=0;}}
@@ -10907,8 +10917,15 @@ skillConfig: BALL_SKILL_CONFIG,
           // leaving the Cosmos-silence branch to repeatedly clamp the ball into the corner.
           if(hitX)target.vx=-Math.sign(hitX)*Math.max(1,target.baseSpeed*.72);
           if(hitY)target.vy=-Math.sign(hitY)*Math.max(1,target.baseSpeed*.72);
-          if(deferStun)target.seraphWallStunPending=Math.max(target.seraphWallStunPending||0,cfg.wallStun);
-          else target.stunTimer=Math.max(target.stunTimer||0,cfg.wallStun);
+          if(deferStun){
+           target.seraphWallStunPending=Math.max(target.seraphWallStunPending||0,cfg.wallStun);
+           target.seraphWallStunVx=target.vx;
+           target.seraphWallStunVy=target.vy;
+           target.vx=0;
+           target.vy=0;
+         }else{
+           target.stunTimer=Math.max(target.stunTimer||0,cfg.wallStun);
+           }
           target.seraphForcedVx=0;target.seraphForcedVy=0;target.seraphForcedOwner=null;
           Game.state.createShockwave(target.x,target.y,72,'#8debff',4);
           Game.state.createParticles(target.x,target.y,'#fff1b8',22,1.5);
