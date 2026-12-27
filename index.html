@@ -13176,7 +13176,11 @@ Game.register({
       cleanseChance: 0.20,
       spiritDelay: 0.70,
       spiritSummonChance: 0.365,
-      spiritDuration: 7.0
+      spiritDuration: 7.0,
+      markDamageInterval: 0.75,
+      markDamage: 1,
+      markLowHpThreshold: 40,
+      markLowHpMaxLoss: 2
     });
 
     const states = new WeakMap();
@@ -13256,12 +13260,13 @@ Game.register({
       // Ma Trơi không cộng dồn và không làm mới thời hạn khi bị đánh trúng tiếp.
       if (old && old.timer > 0) return;
       target.mitamaSpiritMark = {
-        timer: CFG.markDuration,
-        tick: CFG.markTickInterval,
-        owner,
-        lastHp: Number(target.hp) || 0,
-        lastShield: Number(target.shield) || 0
-      };
+  timer: CFG.markDuration,
+  tick: CFG.markTickInterval,
+  damageTick: CFG.markDamageInterval,
+  owner,
+  lastHp: Number(target.hp) || 0,
+  lastShield: Number(target.shield) || 0
+};
       Game.state.createParticles(target.x, target.y, "#70e9ff", 17, 1.1);
       Game.state.createShockwave(target.x, target.y, target.radius * 2.1, "#6deaff", 2.2);
       showText(target, "✧ MA TRƠI", "#8df1ff");
@@ -13302,56 +13307,60 @@ Game.state.createParticles(target.x,target.y,"#7cf1ff",12,1.0);
     }
 
     function updateMarks(balls, dt) {
-      for (const target of balls) {
-        const mark = target?.mitamaSpiritMark;
-        if (!mark || mark.timer <= 0 || !alive(target)) continue;
+  for (const target of balls) {
+    const mark = target?.mitamaSpiritMark;
+    if (!mark || mark.timer <= 0 || !alive(target)) continue;
 
-        mark.timer = Math.max(0, mark.timer - dt);
-        mark.tick -= dt;
+    mark.timer = Math.max(0, mark.timer - dt);
+    mark.tick -= dt;
+    mark.damageTick = (mark.damageTick ?? CFG.markDamageInterval) - dt;
 
-        // Theo dõi HP/khiên hiện tại. Việc chặn tăng HP/khiên do đồng minh
-        // được xử lý trong wrapper update của từng Ball, để không cấm tự hồi phục.
-        mark.lastHp = Number(target.hp) || 0;
-        mark.lastShield = Number(target.shield) || 0;
+    // Ma Trơi gây 1 sát thương HP mỗi 0,75 giây.
+    while (mark.damageTick <= 0.000001 && alive(target)) {
+      mark.damageTick += CFG.markDamageInterval;
+      target.takeDamage(CFG.markDamage, "Mitama • Ma Trơi", false, null);
+    }
 
-        while (mark.tick <= 0.000001) {
-          mark.tick += CFG.markTickInterval;
-          if (target.typeKey === "demon") {
-            // Demon nhân đôi sát thương nhận vào; chia đôi lượng đầu vào để
-            // sát thương thực tế vẫn đúng 1 HP/tick, đồng thời không kích hoạt phản đòn.
-            const demonIncoming = Math.max(1, Number(Game.state.SKILL_CONFIG.demon?.incomingDmgMult) || 2);
-            target.takeDamage(CFG.demonTickDamage / demonIncoming, "Mitama • Ma Trơi", false, null);
-          } else {
-            target.maxHp = Math.max(1, (Number(target.maxHp) || 1) - CFG.markMaxHpLoss);
-            target.hp = Math.min(target.hp, target.maxHp);
-            Game.state.createFloatingText(target.x, target.y - target.radius - 12, "-1 HP TỐI ĐA", "#8cefff");
-          }
-          mark.lastHp = Number(target.hp) || 0;
-          mark.lastShield = Number(target.shield) || 0;
-          Game.state.updateHUD();
-          if (!alive(target)) break;
-        }
+    // Giảm HP tối đa: 1 HP/s, hoặc 2 HP/s khi địch dưới 40 HP.
+    while (mark.tick <= 0.000001 && alive(target)) {
+      mark.tick += CFG.markTickInterval;
 
-                if (mark.timer <= 0 || !alive(target)) {
-          target.mitamaSpiritMark = null;
+      if (target.typeKey === "demon") {
+        const demonIncoming = Math.max(1, Number(Game.state.SKILL_CONFIG.demon?.incomingDmgMult) || 2);
+        target.takeDamage(CFG.demonTickDamage / demonIncoming, "Mitama • Ma Trơi", false, null);
+      } else {
+        const maxHpLoss = target.hp < CFG.markLowHpThreshold
+          ? CFG.markLowHpLoss
+          : CFG.markMaxHpLoss;
 
-          if (alive(target)) {
-            Game.state.createParticles(
-              target.x, target.y, "#8defff", 8, 0.8
-            );
+        target.maxHp = Math.max(1, (Number(target.maxHp) || 1) - maxHpLoss);
+        target.hp = Math.min(target.hp, target.maxHp);
 
-            // Ma Trơi hết thời hạn: xác suất tạo Vùng Đất Linh Hồn theo CFG.
-if (
-  mark.timer <= 0 &&
-  alive(mark.owner) &&
-  Math.random() < CFG.spiritSummonChance
-) {
-  startSpiritLand(mark.owner, true);
-}
-          }
+        Game.state.createFloatingText(
+          target.x, target.y - target.radius - 12,
+          `-${maxHpLoss} HP TỐI ĐA`, "#8cefff"
+        );
+      }
+
+      Game.state.updateHUD();
+    }
+
+    mark.lastHp = Number(target.hp) || 0;
+    mark.lastShield = Number(target.shield) || 0;
+
+    if (mark.timer <= 0 || !alive(target)) {
+      target.mitamaSpiritMark = null;
+
+      if (alive(target)) {
+        Game.state.createParticles(target.x, target.y, "#8defff", 8, 0.8);
+
+        if (mark.timer <= 0 && alive(mark.owner) && Math.random() < CFG.spiritSummonChance) {
+          startSpiritLand(mark.owner, true);
         }
       }
     }
+  }
+}
 
     function isEnemyEnvironmentFor(owner, env) {
       return !!(env?.type && env.type !== "sky" && env.type !== "cosmos" && env.type !== "mitama_spirit" && env.owner && env.owner.team !== owner.team);
@@ -13363,9 +13372,12 @@ if (
         const s = getState(owner);
         if (!s) continue;
 
-        // Mọi môi trường của đội địch đều tăng nhịp tạo Linh Hỏa.
-        const enemyEnvActive = Game.state.isEnemyEnvironmentFor(owner);
-        const spawnInterval = enemyEnvActive ? CFG.fireSpawnIntervalInEnemyEnvironment : CFG.fireSpawnInterval;
+        // Môi trường địch và Vùng Đất Linh Hồn đều tăng nhịp tạo Linh Hỏa.
+const spiritEnvActive = Game.state.activeEnvironment?.type === "mitama_spirit";
+const enemyEnvActive = Game.state.isEnemyEnvironmentFor(owner);
+const spawnInterval = (spiritEnvActive || enemyEnvActive)
+  ? CFG.fireSpawnIntervalInEnemyEnvironment
+  : CFG.fireSpawnInterval;
         if (s.lastSpawnInterval !== spawnInterval) {
           s.spawnTimer = Math.min(s.spawnTimer, spawnInterval);
           s.lastSpawnInterval = spawnInterval;
