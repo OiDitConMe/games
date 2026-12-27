@@ -2151,7 +2151,7 @@ Game.register({
         enemy.typeKey === "pyke" &&
         enemy.team !== ball.team &&
         enemy.pykeInDeepSea &&
-        enemy.isHadesUntargetable?.()
+                !!enemy.pykeInDeepSea
       );
       if (enemyDeepSea) return true;
 
