@@ -2299,7 +2299,7 @@ Game.register({
         }
       }
       Game.state.ctx.restore();
-      Game.state.drawSharedDeathField();
+     if (type !== "mitama_spirit") Game.state.drawSharedDeathField();
     });
 
     // ================================================================
@@ -13434,6 +13434,15 @@ Game.register({
 
         return true;
       }
+            // Chờ Shared Death kết thúc trước khi triệu hồi Vùng Đất Linh Hồn.
+      const sharedDeathActive = (Game.state.sharedDeathLinks || []).some(
+        link => !link.after && link.timer > 0
+      );
+      if (sharedDeathActive) {
+        const state = getState(mitama);
+        if (state) state.spiritQueuedForEnvironment = true;
+        return false;
+      }
       // Không ghi đè môi trường khác; ghi nhớ để triệu hồi sau.
       const currentType = active?.type || null;
       if (currentType && currentType !== "sky") {
@@ -13512,7 +13521,9 @@ if (healedHp > 0) {
 
         const currentType = env.type || null;
         const currentOwner = env.owner || null;
-
+        const sharedDeathActive = (Game.state.sharedDeathLinks || []).some(
+          link => !link.after && link.timer > 0
+        );
         const currentEnv = {
           type: currentType,
           owner: currentOwner
@@ -13520,7 +13531,7 @@ if (healedHp > 0) {
 
         // Ghi nhớ rằng Mitama đã có mục tiêu mang Ma Trơi
         // trong lúc môi trường của đội địch đang hoạt động.
-        if (isEnemyEnvironmentFor(mitama, currentEnv) || enemiesOf(mitama).some(isDeepSeaPyke)) {
+                if (sharedDeathActive || isEnemyEnvironmentFor(mitama, currentEnv) || enemiesOf(mitama).some(isDeepSeaPyke)) {
           const hasMarkedEnemy = enemiesOf(mitama).some(
             e => e.mitamaSpiritMark?.timer > 0
           );
@@ -13536,7 +13547,7 @@ if (healedHp > 0) {
 
         // Chỉ kích hoạt khi môi trường đã kết thúc và chiến trường
         // không còn môi trường cản trở.
-        const safeEnvironment = (!currentType || currentType === "sky") && !enemiesOf(mitama).some(isDeepSeaPyke);
+                const safeEnvironment = (!currentType || currentType === "sky") && !sharedDeathActive && !enemiesOf(mitama).some(isDeepSeaPyke);
         if (
           s.spiritQueuedForEnvironment &&
           safeEnvironment
