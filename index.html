@@ -13097,11 +13097,11 @@ function drawAnchor(context,owner,state) {
 });
 </script>
 <!-- ===== [MODULE: ball.krampus] END ===== -->
-<!-- ===== [MODULE: ball.mitama] START (v1.5 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.ball_module_api, arena.engine, arena.environment) ===== -->
+<!-- ===== [MODULE: ball.mitama] START (v1.6 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.ball_module_api, arena.engine, arena.environment) ===== -->
 <script data-game-module="ball.mitama">
 Game.register({
   id: "ball.mitama",
-  version: "1.4.0",
+  version: "1.6.0",
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.ball_module_api","arena.engine","arena.environment"],
   priority: 100090,
   init(api) {
@@ -13124,7 +13124,7 @@ Game.register({
       fireSpeedMult: 1.5,
       fireDamage: 5,
       maxFires: 33,
-      markDuration: 5.0,
+      markDuration: 3.0,
       markTickInterval: 1.0,
       markMaxHpLoss: 1,
       demonTickDamage: 1,
