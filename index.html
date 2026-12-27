@@ -13167,6 +13167,7 @@ Game.register({
       fireOrbitDuration: 1.0,
       fireSpeedMult: 1.5,
       fireDamage: 5,
+      fireHitMaxHpLoss: 1,
       maxFires: 33,
       markDuration: 3.0,
       markTickInterval: 1.0,
@@ -13291,8 +13292,12 @@ Game.register({
         if (wasDeepSea && alive(target)) target.pykeInDeepSea = true;
       }
 
-      if (alive(target)) addSpiritMark(owner, target);
-      Game.state.createParticles(target.x, target.y, "#7cf1ff", 12, 1.0);
+      if(alive(target)){
+  const oldMaxHp=Math.max(1,Number(target.maxHp)||1),newMaxHp=Math.max(1,oldMaxHp-CFG.fireHitMaxHpLoss);
+  if(newMaxHp<oldMaxHp){target.maxHp=newMaxHp;target.hp=Math.min(target.hp,newMaxHp);Game.state.createFloatingText(target.x,target.y-target.radius-28,`−${oldMaxHp-newMaxHp} HP TỐI ĐA`,"#8cefff");Game.state.createParticles(target.x,target.y,"#8defff",8,0.9);Game.state.updateHUD();}
+  addSpiritMark(owner,target);
+}
+Game.state.createParticles(target.x,target.y,"#7cf1ff",12,1.0);
       Game.state.createShockwave(target.x, target.y, target.radius * 1.6, "#a5f6ff", 1.7);
     }
 
