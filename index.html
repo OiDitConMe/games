@@ -13758,15 +13758,34 @@ Game.register({
 
           ctx.restore();
         },
-        cleanse(target) {
-          if (!target?.mitamaSpiritMark || target.mitamaSpiritMark.timer <= 0) return 0;
+                cleanse(target) {
+          const mark = target?.mitamaSpiritMark;
+          if (!mark || mark.timer <= 0) return 0;
+
           if (Math.random() < CFG.cleanseChance) {
+            // Lưu chủ sở hữu trước khi xóa dấu Ma Trơi.
+            const owner = mark.owner;
             target.mitamaSpiritMark = null;
-            Game.state.createParticles(target.x, target.y, "#c9fbff", 12, 1.0);
-            Game.state.createFloatingText(target.x, target.y - target.radius - 15, "MA TRƠI ĐƯỢC TẨY", "#c9fbff");
+
+            Game.state.createParticles(
+              target.x, target.y, "#c9fbff", 12, 1.0
+            );
+            Game.state.createFloatingText(
+              target.x, target.y - target.radius - 15,
+              "MA TRƠI ĐƯỢC TẨY", "#c9fbff"
+            );
+
+            // Ma Trơi bị thanh tẩy: 30% gọi Vùng Đất Linh Hồn.
+            if (alive(owner) && Math.random() < 0.30) {
+              startSpiritLand(owner, true);
+            }
             return 1;
           }
-          Game.state.createFloatingText(target.x, target.y - target.radius - 15, "MA TRƠI KHÁNG TẨY", "#8defff");
+
+          Game.state.createFloatingText(
+            target.x, target.y - target.radius - 15,
+            "MA TRƠI KHÁNG TẨY", "#8defff"
+          );
           return 0;
         },
         hasDebuffs(target) { return !!(target?.mitamaSpiritMark?.timer > 0); },
