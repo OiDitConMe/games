@@ -13434,7 +13434,13 @@ Game.register({
 
         return true;
       }
-
+      // Không ghi đè môi trường khác; ghi nhớ để triệu hồi sau.
+      const currentType = active?.type || null;
+      if (currentType && currentType !== "sky") {
+        const state = getState(mitama);
+        if (state) state.spiritQueuedForEnvironment = true;
+        return false;
+      }
       // Bình thường phải có mục tiêu mang Ma Trơi.
       // Cho phép bỏ qua điều kiện này khi kích hoạt ngẫu nhiên 30%.
       if (!targets.length && !allowWithoutMarks) return false;
