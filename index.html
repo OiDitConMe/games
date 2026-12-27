@@ -13892,7 +13892,58 @@ Game.register({
       if (owner) Game.state.createFloatingText(owner.x, owner.y - owner.radius - 18, "VÙNG ĐẤT LINH HỒN · TRIỆU HỒI THẤT BẠI", "#9cf3ff");
       return true;
     });
+    // Mitama hồi sinh khi bị hạ trong Vùng Đất Linh Hồn.
+    api.hooks.cancel("endGame", context => {
+      const victim = context.args?.[0];
 
+      if (
+        !victim ||
+        victim.typeKey !== "mitama" ||
+        victim.hp > 0 ||
+        victim.isDead ||
+        victim.sharedDeathGravestone ||
+        victim.dragonAbsoluteExecuted ||
+        victim.nogitsuneExecutionActive ||
+        Game.state.activeEnvironment?.type !== "mitama_spirit"
+      ) return false;
+
+      // Nhường quyền xử lý cho cơ chế Shared Death của lõi.
+      const activeShared = (Game.state.sharedDeathLinks || []).some(link =>
+        !link.after &&
+        link.timer > 0 &&
+        (victim.team === link.teamA || victim.team === link.teamB)
+      );
+      if (activeShared) return false;
+
+      // Hồi sinh với 50% HP tối đa.
+      victim.hp = Math.max(1, victim.maxHp * 0.5);
+      victim.isDead = false;
+
+      Game.state.createShockwave(
+        victim.x, victim.y, 145, "#72e9ff", 7
+      );
+      Game.state.createShockwave(
+        victim.x, victim.y, 82, "#e4ffff", 4
+      );
+      Game.state.createParticles(
+        victim.x, victim.y, "#68eaff", 55, 2.2
+      );
+      Game.state.createParticles(
+        victim.x, victim.y, "#e8ffff", 25, 1.5
+      );
+      Game.state.createFloatingText(
+        victim.x, victim.y - victim.radius - 25,
+        "✧ LINH HỒN TÁI SINH · 50% HP",
+        "#aaf5ff"
+      );
+      Game.state.logMessage(
+        "✧ MITAMA TÁI SINH TỪ VÙNG ĐẤT LINH HỒN!",
+        "mitama"
+      );
+      Game.state.updateHUD();
+
+      return true;
+    });
     // Vẽ Vùng Đất Linh Hồn theo phong cách minh họa phẳng, không dùng gradient.
     api.hooks.after("drawEnvironmentEffects", () => {
       if (Game.state.activeEnvironment?.type !== "mitama_spirit") return;
