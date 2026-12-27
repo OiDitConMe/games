@@ -13437,7 +13437,28 @@ Game.register({
       if (
         Game.state.activeEnvironment?.type !== "mitama_spirit"
       ) return false;
+      // Hồi 15 HP khi Mitama triệu hồi Vùng Đất Linh Hồn thành công.
+const hpBeforeHeal = Number(mitama.hp) || 0;
+const hpMax = Number(mitama.maxHp) || hpBeforeHeal;
 
+mitama.hp = Math.min(hpMax, hpBeforeHeal + 15);
+
+const healedHp = mitama.hp - hpBeforeHeal;
+
+if (healedHp > 0) {
+  Game.state.createFloatingText(
+    mitama.x,
+    mitama.y - mitama.radius - 20,
+    `+${Math.round(healedHp)} HP`,
+    "#9fffe0"
+  );
+
+  Game.state.createParticles(
+    mitama.x, mitama.y, "#8fffe0", 18, 1.0
+  );
+
+  Game.state.updateHUD();
+}
       targets.forEach(target => {
         target.mitamaSpiritMark = null;
       });
