@@ -13180,7 +13180,8 @@ Game.register({
       markDamageInterval: 1,
       markDamage: 0.1,
       markLowHpThreshold: 40,
-      markLowHpLoss: 1
+      markLowHpLoss: 1,
+      reviveHpPercent: 50
     });
 
     const states = new WeakMap();
@@ -14033,7 +14034,7 @@ if (healedHp > 0) {
       if (activeShared) return false;
 
       // Hồi sinh với 50% HP tối đa.
-      victim.hp = Math.max(1, victim.maxHp * 0.5);
+      victim.hp = Math.max(1, victim.maxHp * CFG.reviveHpPercent / 100);
       victim.isDead = false;
 
       Game.state.createShockwave(
