@@ -13282,9 +13282,23 @@ Game.register({
           if (!alive(target)) break;
         }
 
-        if (mark.timer <= 0 || !alive(target)) {
+                if (mark.timer <= 0 || !alive(target)) {
           target.mitamaSpiritMark = null;
-          if (alive(target)) Game.state.createParticles(target.x, target.y, "#8defff", 8, 0.8);
+
+          if (alive(target)) {
+            Game.state.createParticles(
+              target.x, target.y, "#8defff", 8, 0.8
+            );
+
+            // Ma Trơi hết thời hạn: 30% tạo Vùng Đất Linh Hồn.
+            if (
+              mark.timer <= 0 &&
+              alive(mark.owner) &&
+              Math.random() < 0.30
+            ) {
+              startSpiritLand(mark.owner, true);
+            }
+          }
         }
       }
     }
