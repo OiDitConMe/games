@@ -13169,6 +13169,7 @@ Game.register({
       demonTickDamage: 1,
       cleanseChance: 0.20,
       spiritDelay: 0.75,
+      spiritSummonChance: 0.30,
       spiritDuration: 7.0
     });
 
@@ -13329,14 +13330,14 @@ Game.register({
               target.x, target.y, "#8defff", 8, 0.8
             );
 
-            // Ma Trơi hết thời hạn: 30% tạo Vùng Đất Linh Hồn.
-            if (
-              mark.timer <= 0 &&
-              alive(mark.owner) &&
-              Math.random() < 0.30
-            ) {
-              startSpiritLand(mark.owner, true);
-            }
+            // Ma Trơi hết thời hạn: xác suất tạo Vùng Đất Linh Hồn theo CFG.
+if (
+  mark.timer <= 0 &&
+  alive(mark.owner) &&
+  Math.random() < CFG.spiritSummonChance
+) {
+  startSpiritLand(mark.owner, true);
+}
           }
         }
       }
