@@ -13371,19 +13371,77 @@ Game.register({
       }
     }
 
-    function startSpiritLand(mitama) {
+        function startSpiritLand(mitama, allowWithoutMarks = false) {
       if (!alive(mitama)) return false;
-      const targets = enemiesOf(mitama).filter(e => e.mitamaSpiritMark?.timer > 0);
-      if (!targets.length) return false;
-      Game.state.setEnvironment("mitama_spirit", CFG.spiritDuration, mitama);
-      // Chỉ tiêu hao Ma Trơi nếu môi trường thực sự được tạo thành công.
-      if (Game.state.activeEnvironment?.type !== "mitama_spirit") return false;
-      targets.forEach(target => { target.mitamaSpiritMark = null; });
+
+      const targets = enemiesOf(mitama).filter(
+        e => e.mitamaSpiritMark?.timer > 0
+      );
+
+      // Nếu Vùng Đất Linh Hồn đang tồn tại: kéo dài thêm 2 giây.
+      const active = Game.state.activeEnvironment;
+
+      if (active?.type === "mitama_spirit") {
+        active.timer = Math.max(
+          0,
+          Number(active.timer) || 0
+        ) + 2;
+
+        targets.forEach(target => {
+          target.mitamaSpiritMark = null;
+        });
+
+        const cx = Game.state.canvas.width / 2;
+        const cy = Game.state.canvas.height / 2;
+
+        Game.state.createShockwave(
+          cx, cy, 115, "#72e9ff", 3.5
+        );
+        Game.state.createParticles(
+          cx, cy, "#a6f7ff", 24, 1.3
+        );
+        Game.state.createFloatingText(
+          cx, cy - 30,
+          "✧ LINH VỰC KÉO DÀI +2 GIÂY",
+          "#baf7ff"
+        );
+
+        return true;
+      }
+
+      // Bình thường phải có mục tiêu mang Ma Trơi.
+      // Cho phép bỏ qua điều kiện này khi kích hoạt ngẫu nhiên 30%.
+      if (!targets.length && !allowWithoutMarks) return false;
+
+      Game.state.setEnvironment(
+        "mitama_spirit",
+        CFG.spiritDuration,
+        mitama
+      );
+
+      // Kiểm tra tạo vùng thành công trước khi tiêu hao Ma Trơi.
+      if (
+        Game.state.activeEnvironment?.type !== "mitama_spirit"
+      ) return false;
+
+      targets.forEach(target => {
+        target.mitamaSpiritMark = null;
+      });
+
       const cx = Game.state.canvas.width / 2;
       const cy = Game.state.canvas.height / 2;
-      Game.state.createShockwave(cx, cy, 190, "#72e9ff", 6);
-      Game.state.createParticles(cx, cy, "#a6f7ff", 70, 2.0);
-      Game.state.logMessage("✧ MITAMA: VÙNG ĐẤT LINH HỒN bao phủ chiến trường!", "mitama");
+
+      Game.state.createShockwave(
+        cx, cy, 190, "#72e9ff", 6
+      );
+      Game.state.createParticles(
+        cx, cy, "#a6f7ff", 70, 2.0
+      );
+      Game.state.logMessage(
+        "✧ MITAMA: VÙNG ĐẤT LINH HỒN bao phủ chiến trường!",
+        "mitama"
+      );
+
       return true;
     }
 
