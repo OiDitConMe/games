@@ -15083,7 +15083,273 @@ skillConfig: BALL_SKILL_CONFIG,
 });
 </script>
 <!-- ===== [MODULE: ball.castle] END ===== -->
+<!-- ===== [MODULE: ball.elise] START ===== -->
+<script data-game-module="ball.elise">
+Game.register({
+  id:"ball.elise",
+  version:"1.0.0",
+  requires:["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.ball_module_api","arena.ball_module_api"],
+  priority:100110,
+  init(api){
+    const CFG={
+      webLife:3.5,
+      webRadiusDiameters:0.8,
+      webSpacingDiameters:0.65,
+      slowDuration:2,
+      baseSlow:0.25,
+      slowPerMissingHpPercent:0.003,
+      maxSlow:0.55,
+      maxBleedStacks:12,
+      burstStacks:12,
+      burstDamage:25,
+      fangInterval:6,
+      fangSpeedMult:2.55,
+      fangBaseDamage:2,
+      fangMissingHpDamage:0.10,
+      fangSelfCost:1,
+      fangExtraCostChance:0.50,
+      lowHpHomingThreshold:18,
+      webFangDelay:0.25
+    };
+    const states=new Map();
+    const alive=b=>!!b&&b.hp>0&&!b.isDead;
+    const opponents=o=>Game.state.getOpponents(o).filter(alive);
+    const bestTarget=o=>opponents(o).sort((a,b)=>(b.eliseBleedStacks||0)-(a.eliseBleedStacks||0))[0]||null;
+    const stateOf=o=>{
+      if(!states.has(o))states.set(o,{webs:[],fangs:[],pending:[],shotTimer:CFG.fangInterval,lastX:o.x,lastY:o.y,trailDistance:0});
+      return states.get(o);
+    };
+    const fx=(x,y,color="#e9d5ff",count=12)=>{
+      Game.state.createParticles(x,y,color,count,1.1);
+    };
+    const applyBleed=(target,owner)=>{
+      target.eliseBleedStacks=Math.min(CFG.maxBleedStacks,(target.eliseBleedStacks||0)+1);
+      Game.state.createFloatingText(target.x,target.y-target.radius-18,`🩸 XUẤT HUYẾT ${target.eliseBleedStacks}/12`,"#f0abfc");
+      fx(target.x,target.y,"#f0abfc",7);
+    };
+    const applyWebEffect=(target,owner)=>{
+      const missingPct=Math.max(0,Math.min(100,(target.maxHp-target.hp)/Math.max(1,target.maxHp)*100));
+      const slowPct=Math.min(CFG.maxSlow,CFG.baseSlow+missingPct*CFG.slowPerMissingHpPercent);
+      target.applySlow(CFG.slowDuration,1-slowPct,owner);
+      applyBleed(target,owner);
+    };
+    const payFangCost=owner=>{
+      const cost=CFG.fangSelfCost+(Math.random()<CFG.fangExtraCostChance?1:0);
+      owner.hp=Math.max(0,owner.hp-cost);
+      Game.state.createFloatingText(owner.x,owner.y-owner.radius-20,`-${cost} HP · ĐỘC NHA`,"#d8b4fe");
+      if(owner.hp<=0)Game.state.endGame(owner);
+      Game.state.updateHUD();
+    };
+    const launchFang=(owner,s,target)=>{
+      if(!alive(owner))return;
+      target=alive(target)?target:bestTarget(owner);
+      if(!target)return;
+      const angle=Math.atan2(target.y-owner.y,target.x-owner.x);
+      const speed=Game.state.BASE_SPEED*CFG.fangSpeedMult;
+      s.fangs.push({
+        x:owner.x,y:owner.y,
+        vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+        angle,target,life:4.5,hitIds:new Set(),
+        homing:owner.hp<CFG.lowHpHomingThreshold
+      });
+      payFangCost(owner);
+      Game.state.createParticles(owner.x,owner.y,"#c084fc",9,1.1);
+      Game.state.createFloatingText(owner.x,owner.y-owner.radius-30,"✦ ĐỘC NHA!","#d8b4fe");
+    };
+    const fangHit=(owner,target)=>{
+      if(!alive(target))return;
+      const missingHp=Math.max(0,target.maxHp-target.hp);
+      const directDamage=CFG.fangBaseDamage+missingHp*CFG.fangMissingHpDamage;
+      Game.state.BALL_MODULE_API.damage(target,directDamage,"Elise • Nanh Độc",owner);
+      const doubled=(target.eliseBleedStacks||0)*2;
+      if(doubled>=CFG.burstStacks){
+        const bursts=Math.floor(doubled/CFG.burstStacks);
+        const remainder=doubled%CFG.burstStacks;
+        target.eliseBleedStacks=Math.floor(remainder/2);
+        for(let i=0;i<bursts;i++){
+          Game.state.BALL_MODULE_API.damage(target,CFG.burstDamage,"Elise • Bùng Xuất Huyết",owner);
+          Game.state.createShockwave(target.x,target.y,target.radius*3.1,"#ec4899",3);
+          fx(target.x,target.y,"#f0abfc",22);
+        }
+        Game.state.createFloatingText(target.x,target.y-target.radius-28,`🩸 BÙNG NỔ ×${bursts}`,"#f0abfc");
+      }else{
+        target.eliseBleedStacks=doubled;
+        Game.state.createFloatingText(target.x,target.y-target.radius-24,`XUẤT HUYẾT ×${doubled}`,"#f0abfc");
+      }
+      Game.state.updateHUD();
+    };
+    const updateFrame=(balls,dt)=>{
+      const owners=balls.filter(b=>b.typeKey==="elise");
+      for(const owner of owners){
+        const s=stateOf(owner);
+        if(!alive(owner))continue;
 
+        // Tạo mạng nhện thành từng mảng dọc theo đường di chuyển.
+        const moved=Math.hypot(owner.x-s.lastX,owner.y-s.lastY);
+        s.trailDistance+=moved;
+        const spacing=owner.radius*2*CFG.webSpacingDiameters;
+        while(s.trailDistance>=spacing){
+          s.trailDistance-=spacing;
+          s.webs.push({x:owner.x,y:owner.y,radius:owner.radius*2*CFG.webRadiusDiameters,life:CFG.webLife,inside:new Set()});
+        }
+        s.lastX=owner.x;s.lastY=owner.y;
+
+        // Kẻ địch bước vào từng mảng mạng: làm chậm, cộng tầng và đặt lịch bắn.
+        const enemies=opponents(owner);
+        for(let wi=s.webs.length-1;wi>=0;wi--){
+          const web=s.webs[wi];
+          web.life-=dt;
+          if(web.life<=0){s.webs.splice(wi,1);continue;}
+          for(const enemy of enemies){
+            const inside=Math.hypot(enemy.x-web.x,enemy.y-web.y)<=web.radius+enemy.radius;
+            if(inside&&!web.inside.has(enemy.id)){
+              web.inside.add(enemy.id);
+              applyWebEffect(enemy,owner);
+              s.pending.push({target:enemy,timer:CFG.webFangDelay});
+              Game.state.createFloatingText(enemy.x,enemy.y-enemy.radius-30,"🕸️ VƯỚNG MẠNG!","#e5e7eb");
+            }else if(!inside)web.inside.delete(enemy.id);
+          }
+        }
+
+        // Nanh độc từ những lần bước vào mạng; độc lập với chu kỳ 6 giây.
+        for(let i=s.pending.length-1;i>=0;i--){
+          const job=s.pending[i];job.timer-=dt;
+          if(job.timer<=0){
+            launchFang(owner,s,job.target);
+            s.pending.splice(i,1);
+          }
+        }
+
+        // Chu kỳ bắn nanh độc tự động.
+        s.shotTimer-=dt;
+        if(s.shotTimer<=0){
+          s.shotTimer+=CFG.fangInterval;
+          launchFang(owner,s,bestTarget(owner));
+        }
+
+        // Nanh bay xuyên qua toàn bộ mục tiêu trên đường đi.
+        for(let i=s.fangs.length-1;i>=0;i--){
+          const p=s.fangs[i],oldX=p.x,oldY=p.y;
+          p.life-=dt;
+          if(p.life<=0){s.fangs.splice(i,1);continue;}
+          if(p.homing){
+            if(!alive(p.target))p.target=bestTarget(owner);
+            if(alive(p.target)){
+              const desired=Math.atan2(p.target.y-p.y,p.target.x-p.x);
+              const speed=Game.state.BASE_SPEED*CFG.fangSpeedMult;
+              p.vx=Math.cos(desired)*speed;p.vy=Math.sin(desired)*speed;p.angle=desired;
+            }
+          }
+          p.x+=p.vx*dt;p.y+=p.vy*dt;
+          for(const target of enemies){
+            if(p.hitIds.has(target.id))continue;
+            const dx=p.x-oldX,dy=p.y-oldY,len2=dx*dx+dy*dy;
+            const t=len2?Math.max(0,Math.min(1,((target.x-oldX)*dx+(target.y-oldY)*dy)/len2)):0;
+            const nearX=oldX+dx*t,nearY=oldY+dy*t;
+            if(Math.hypot(target.x-nearX,target.y-nearY)>target.radius+7)continue;
+            p.hitIds.add(target.id);
+            fangHit(owner,target);
+          }
+          if(p.x< -30||p.x>Game.state.canvas.width+30||p.y< -30||p.y>Game.state.canvas.height+30)s.fangs.splice(i,1);
+        }
+      }
+    };
+    const drawUnder=(owner,ctx)=>{
+      const s=states.get(owner);if(!s)return;
+      for(const web of s.webs){
+        const fade=Math.max(0,Math.min(1,web.life/CFG.webLife));
+        const r=web.radius;
+        ctx.save();ctx.translate(web.x,web.y);ctx.globalAlpha=fade*.78;
+        ctx.lineCap="round";ctx.lineJoin="round";
+        // Sợi tơ tỏa từ tâm.
+        for(let k=0;k<12;k++){
+          const a=k*Math.PI/6;
+          ctx.strokeStyle=k%3===0?"rgba(255,255,255,.9)":"rgba(203,213,225,.72)";
+          ctx.lineWidth=k%3===0?1.35:0.8;
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();
+        }
+        // Các vòng tơ cong, tạo cấu trúc mạng nhện nhiều lớp.
+        for(let ring=1;ring<=5;ring++){
+          const rr=r*ring/5;
+          ctx.beginPath();
+          for(let k=0;k<=48;k++){
+            const a=k*Math.PI*2/48;
+            const wobble=1+Math.sin(a*6+ring*.8)*.035;
+            const x=Math.cos(a)*rr*wobble,y=Math.sin(a)*rr*wobble;
+            if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+          }
+          ctx.strokeStyle=ring===5?"rgba(255,255,255,.9)":"rgba(226,232,240,.72)";
+          ctx.lineWidth=ring===5?1.25:.85;ctx.stroke();
+        }
+        ctx.restore();
+      }
+    };
+    const drawOverlay=(owner,ctx)=>{
+      const s=states.get(owner);if(!s)return;
+      // Quầng tơ đỏ tím và những sợi tơ buông quanh Elise.
+      const tick=Game.state.globalTick||0,r=owner.radius;
+      ctx.save();ctx.translate(owner.x,owner.y);
+      const glow=ctx.createRadialGradient(0,0,r*.2,0,0,r*2.5);
+      glow.addColorStop(0,"rgba(126,34,206,.22)");
+      glow.addColorStop(.55,"rgba(190,24,93,.13)");
+      glow.addColorStop(1,"rgba(88,28,135,0)");
+      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*2.5,0,Math.PI*2);ctx.fill();
+      for(let k=0;k<9;k++){
+        const a=k*Math.PI*2/9+tick*.006;
+        const length=r*(1.05+.35*Math.sin(tick*.055+k));
+        ctx.strokeStyle="rgba(244,114,182,.55)";ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.7,Math.sin(a)*r*.7);
+        ctx.quadraticCurveTo(Math.cos(a+.18)*r*1.35,Math.sin(a+.18)*r*1.35,Math.cos(a)*length,Math.sin(a)*length);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Nanh độc tím bạc đen, đầu nhọn hướng theo quỹ đạo.
+      for(const p of s.fangs){
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+        ctx.shadowColor="#c084fc";ctx.shadowBlur=12;
+        const g=ctx.createLinearGradient(-11,0,12,0);
+        g.addColorStop(0,"#27212f");g.addColorStop(.45,"#d8d4e2");g.addColorStop(1,"#7e22ce");
+        ctx.fillStyle=g;ctx.strokeStyle="#e9d5ff";ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-7,-3.3);ctx.lineTo(-10,-1.1);ctx.lineTo(-10,1.1);ctx.lineTo(-7,3.3);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.strokeStyle="#a855f7";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(-13,0);ctx.stroke();
+        ctx.restore();
+      }
+    };
+    const BALL_STATS={
+      name:"Elise Ball",color:"#24142f",secondaryColor:"#a21caf",
+      hp:90,maxHp:90,radius:18,
+      speed:Game.state.BASE_SPEED*1.05,contactDmg:5,icon:"🕷️"
+    };
+    const SKILL_CONFIG={
+      webLife:CFG.webLife,webRadiusDiameters:CFG.webRadiusDiameters,
+      webSpacingDiameters:CFG.webSpacingDiameters,
+      slowDuration:CFG.slowDuration,baseSlow:CFG.baseSlow,
+      slowPerMissingHpPercent:CFG.slowPerMissingHpPercent,
+      maxSlow:CFG.maxSlow,maxBleedStacks:CFG.maxBleedStacks,
+      burstStacks:CFG.burstStacks,burstDamage:CFG.burstDamage,
+      fangInterval:CFG.fangInterval,fangSpeedMult:CFG.fangSpeedMult,
+      fangBaseDamage:CFG.fangBaseDamage,fangMissingHpDamage:CFG.fangMissingHpDamage,
+      fangSelfCost:CFG.fangSelfCost,fangExtraCostChance:CFG.fangExtraCostChance,
+      lowHpHomingThreshold:CFG.lowHpHomingThreshold,webFangDelay:CFG.webFangDelay
+    };
+    api.registerBall({
+      id:"elise",stats:BALL_STATS,skillConfig:SKILL_CONFIG,
+      profile:{role:"Sát Thủ · Mạng Nhện · Xuất Huyết",desc:"Giăng mạng làm chậm, tích Xuất Huyết và bắn nanh độc xuyên qua nhiều mục tiêu."},
+      details:"HP 90, sát thương va chạm 5, tốc độ 1,05×. Khi di chuyển, Elise để lại mạng nhện tồn tại 3,5 giây, bán kính 0,8 đường kính Ball. Địch bước vào mạng bị làm chậm 2 giây: 25%, tăng 0,3 điểm phần trăm cho mỗi 1% HP đã mất, tối đa 55%; đồng thời nhận 1 tầng Xuất Huyết vĩnh viễn, tối đa 12 tầng. Mỗi lần địch bước vào một mảng mạng, Elise bắn nanh sau 0,25 giây. Ngoài ra, cứ 6 giây Elise bắn một nanh vào địch có nhiều tầng Xuất Huyết nhất. Nanh bay 2,55× tốc độ nền, xuyên tất cả địch, gây 2 sát thương cộng 10% lượng HP mục tiêu đã mất; mỗi mục tiêu trúng đòn bị nhân đôi tầng Xuất Huyết. Nếu sau khi nhân đôi đạt ít nhất 12 tầng, mỗi 12 tầng gây 25 sát thương; số tầng dư chia đôi và được giữ lại. Nếu chưa đạt 12 tầng thì giữ nguyên số tầng sau khi nhân đôi. Mỗi lần bắn Elise mất 1 HP, có 50% mất thêm 1 HP. Khi Elise dưới 18 HP, nanh tự khóa mục tiêu.",
+      runtime:{
+        init:stateOf,updateFrame,drawUnder,drawOverlay,
+        hasDebuffs:target=>(target?.eliseBleedStacks||0)>0,
+        cleanse:()=>0,
+        getState:stateOf
+      }
+    });
+  },
+  update:null,render:null,onEvent:null,
+  save(api){return undefined;},load(api,data){},destroy(api){}
+});
+</script>
+<!-- ===== [MODULE: ball.elise] END ===== -->
 <!--
      DÁN NGUYÊN BLOCK MODULE MỚI NGAY DƯỚI DÒNG SLOT NÀY.
      Mỗi module phải có ID duy nhất và đăng ký bằng Game.register({...}).
