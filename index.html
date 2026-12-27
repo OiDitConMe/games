@@ -13097,11 +13097,11 @@ function drawAnchor(context,owner,state) {
 });
 </script>
 <!-- ===== [MODULE: ball.krampus] END ===== -->
-<!-- ===== [MODULE: ball.mitama] START (v1.3 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.ball_module_api, arena.engine, arena.environment) ===== -->
+<!-- ===== [MODULE: ball.mitama] START (v1.4 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.ball_module_api, arena.engine, arena.environment) ===== -->
 <script data-game-module="ball.mitama">
 Game.register({
   id: "ball.mitama",
-  version: "1.3.0",
+  version: "1.4.0",
   requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.ball_module_api","arena.engine","arena.environment"],
   priority: 100090,
   init(api) {
@@ -13190,11 +13190,11 @@ Game.register({
     }
 
     function bestTarget(mitama) {
-      // Không dùng getOpponents: hàm lõi loại Pyke khỏi danh sách khi đang ẩn.
-      // Linh Hỏa được phép truy dấu Pyke trong Biển Sâu để làm Mitama counter chuyên biệt.
       let best = null;
       let bestGap = -1;
       for (const enemy of enemiesOf(mitama)) {
+        // Pyke đang ẩn trong Biển Sâu không phải mục tiêu hợp lệ.
+        if (isDeepSeaPyke(enemy)) continue;
         const gap = targetGap(mitama, enemy);
         if (gap > bestGap) {
           best = enemy;
@@ -13319,7 +13319,8 @@ Game.register({
               x: owner.x + Math.cos(angle) * owner.radius * 1.45,
               y: owner.y + Math.sin(angle) * owner.radius * 1.45,
               target: null,
-              launched: false
+              launched: false,
+              trail: []
             });
           }
         }
@@ -13342,11 +13343,17 @@ Game.register({
           }
 
           if (fire.launched) {
-            if (!alive(fire.target) || fire.target.team === owner.team) fire.target = bestTarget(owner);
+            // Mục tiêu có thể biến mất hoặc chuyển sang trạng thái ẩn giữa đường bay.
+            if (!alive(fire.target) || fire.target.team === owner.team || isDeepSeaPyke(fire.target)) {
+              fire.target = bestTarget(owner);
+            }
             if (!fire.target) {
               fire.launched = false;
               continue;
             }
+            fire.trail ||= [];
+            fire.trail.push({ x: fire.x, y: fire.y });
+            if (fire.trail.length > 9) fire.trail.shift();
             const dx = fire.target.x - fire.x;
             const dy = fire.target.y - fire.y;
             const distance = Math.hypot(dx, dy) || 1;
@@ -13467,16 +13474,56 @@ Game.register({
           const s = getState(ball);
           if (!s || !ctx) return;
           ctx.save();
+          // Thân Mitama: lõi than tối, viền xanh lạnh và hào quang phẳng.
+          ctx.globalAlpha = 0.24;
+          ctx.fillStyle = "#36c8e8";
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, ball.radius * 1.72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#18232d";
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, ball.radius * 1.02, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = "#8cecff";
+          ctx.stroke();
+          ctx.fillStyle = "#344b58";
+          ctx.beginPath();
+          ctx.arc(ball.x - ball.radius * 0.22, ball.y - ball.radius * 0.2, ball.radius * 0.52, 0, Math.PI * 2);
+          ctx.fill();
           for (const fire of s.fires) {
-            const pulse = 0.82 + Math.sin(Game.state.globalTick * 0.18 + fire.angle) * 0.12;
-            const glow = ctx.createRadialGradient(fire.x, fire.y, 1, fire.x, fire.y, 12 * pulse);
-            glow.addColorStop(0, "rgba(230,255,255,1)");
-            glow.addColorStop(0.28, "rgba(112,239,255,.95)");
-            glow.addColorStop(1, "rgba(37,157,190,0)");
-            ctx.fillStyle = glow;
-            ctx.beginPath(); ctx.arc(fire.x, fire.y, 12 * pulse, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#e7ffff";
-            ctx.beginPath(); ctx.arc(fire.x, fire.y, 2.7, 0, Math.PI * 2); ctx.fill();
+            const pulse = 0.9 + Math.sin(Game.state.globalTick * 0.18 + fire.angle) * 0.1;
+            const trail = fire.trail || [];
+            if (trail.length > 1) {
+              ctx.save();
+              ctx.lineCap = "round";
+              for (let j = 1; j < trail.length; j++) {
+                const alpha = j / trail.length;
+                ctx.globalAlpha = alpha * 0.62;
+                ctx.strokeStyle = "#53dff7";
+                ctx.lineWidth = 2 + alpha * 3.2;
+                ctx.beginPath();
+                ctx.moveTo(trail[j - 1].x, trail[j - 1].y);
+                ctx.lineTo(trail[j].x, trail[j].y);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+            ctx.globalAlpha = 0.34;
+            ctx.fillStyle = "#3bd7f2";
+            ctx.beginPath();
+            ctx.arc(fire.x, fire.y, 11 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "#49dff8";
+            ctx.beginPath();
+            ctx.ellipse(fire.x, fire.y, 5.5 * pulse, 8 * pulse, fire.angle || 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#efffff";
+            ctx.beginPath();
+            ctx.arc(fire.x, fire.y, 2.7, 0, Math.PI * 2);
+            ctx.fill();
           }
           ctx.restore();
         },
@@ -13596,32 +13643,108 @@ Game.register({
       return true;
     });
 
-    // Vẽ lớp nền riêng cho môi trường mới sau renderer gốc.
+    // Vẽ Vùng Đất Linh Hồn theo phong cách minh họa phẳng, không dùng gradient.
     api.hooks.after("drawEnvironmentEffects", () => {
       if (Game.state.activeEnvironment?.type !== "mitama_spirit") return;
       const ctx = Game.state.ctx, w = Game.state.canvas.width, h = Game.state.canvas.height;
       const t = Game.state.globalTick || 0;
+      const path = (points, close = false) => {
+        ctx.beginPath();
+        points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        if (close) ctx.closePath();
+      };
+      const pine = (x, y, scale) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = "#102d32";
+        ctx.fillRect(-2.5 * scale, 0, 5 * scale, 18 * scale);
+        ctx.fillStyle = "#17434a";
+        for (let k = 0; k < 3; k++) {
+          const yy = -k * 13 * scale;
+          path([[0, yy - 17 * scale],[-12 * scale, yy + 3 * scale],[12 * scale, yy + 3 * scale]], true);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
       ctx.save();
-      const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, "rgba(4,25,43,.88)");
-      bg.addColorStop(.5, "rgba(9,58,75,.82)");
-      bg.addColorStop(1, "rgba(3,18,39,.90)");
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
-      for (let i = 0; i < 42; i++) {
-        const x = (i * 97.3 + Math.sin(t * .012 + i) * 19) % w;
-        const y = (i * 61.7 - t * (.18 + (i % 4) * .045) + h * 3) % h;
-        const pulse = .35 + .35 * Math.sin(t * .045 + i * 1.9);
+      ctx.fillStyle = "#102d48";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#183e59";
+      ctx.fillRect(0, h * 0.43, w, h * 0.57);
+
+      ctx.fillStyle = "#d8f1df";
+      ctx.beginPath();
+      ctx.arc(w * 0.77, h * 0.2, Math.min(w, h) * 0.075, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#183e59";
+      ctx.beginPath();
+      ctx.arc(w * 0.80, h * 0.175, Math.min(w, h) * 0.067, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineCap = "round";
+      ctx.lineWidth = Math.max(7, h * 0.018);
+      ctx.strokeStyle = "#31596a";
+      for (let i = 0; i < 4; i++) {
+        const x = ((i * 0.29 + t * 0.00008) % 1.3 - 0.12) * w;
+        const y = h * (0.18 + (i % 3) * 0.095);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + w * 0.07, y - 8, x + w * 0.14, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#24545a";
+      path([[0,h*.55],[w*.13,h*.43],[w*.29,h*.54],[w*.48,h*.42],[w*.67,h*.55],[w*.86,h*.44],[w,h*.53],[w,h],[0,h]], true);
+      ctx.fill();
+      ctx.fillStyle = "#173f43";
+      path([[0,h*.69],[w*.18,h*.57],[w*.36,h*.68],[w*.58,h*.55],[w*.79,h*.68],[w,h*.57],[w,h],[0,h]], true);
+      ctx.fill();
+      ctx.fillStyle = "#102f35";
+      path([[0,h*.82],[w*.2,h*.72],[w*.43,h*.8],[w*.65,h*.69],[w*.84,h*.8],[w,h*.72],[w,h],[0,h]], true);
+      ctx.fill();
+
+      ctx.fillStyle = "#287f91";
+      path([[w*.42,h],[w*.48,h*.86],[w*.43,h*.75],[w*.51,h*.65],[w*.56,h*.61],[w*.62,h*.64],[w*.57,h*.72],[w*.52,h*.82],[w*.57,h]], true);
+      ctx.fill();
+      ctx.strokeStyle = "#8bdce0";
+      ctx.lineWidth = Math.max(2, h * .006);
+      ctx.globalAlpha = .72;
+      ctx.beginPath();
+      ctx.moveTo(w*.48,h*.96);
+      ctx.quadraticCurveTo(w*.45,h*.83,w*.52,h*.74);
+      ctx.quadraticCurveTo(w*.59,h*.67,w*.57,h*.65);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      for (let i = 0; i < 5; i++) {
+        pine(w * (0.025 + i * 0.055), h * (0.77 + (i % 2) * 0.055), 0.72 + (i % 3) * 0.16);
+        pine(w * (0.975 - i * 0.055), h * (0.75 + (i % 2) * 0.06), 0.78 + (i % 3) * 0.14);
+      }
+
+      ctx.strokeStyle = "#e5f5e9";
+      ctx.lineWidth = Math.max(1.5, h * .004);
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const x = ((i * .31 + t * .00018) % 1.25 - .12) * w;
+        const y = h * (.31 + (i % 2) * .09);
+        ctx.beginPath();
+        ctx.moveTo(x - 10, y);
+        ctx.quadraticCurveTo(x - 3, y - 8, x + 3, y);
+        ctx.quadraticCurveTo(x + 9, y - 8, x + 16, y);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < 26; i++) {
+        const x = (i * 83.7 + Math.sin(t * .012 + i) * 13 + w * 2) % w;
+        const y = (i * 47.9 - t * (.12 + (i % 4) * .035) + h * 3) % h;
+        const pulse = .45 + .35 * Math.sin(t * .04 + i * 1.7);
         ctx.globalAlpha = pulse;
-        ctx.fillStyle = i % 5 === 0 ? "#e6ffff" : "#69eaff";
-        ctx.shadowColor = "#6deaff"; ctx.shadowBlur = 9;
-        ctx.beginPath(); ctx.arc(x, y, 1.1 + (i % 3) * .55, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = i % 5 === 0 ? "#f0fff0" : "#8cecff";
+        ctx.beginPath();
+        ctx.arc(x, y, 1.2 + (i % 3) * .55, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.globalAlpha = .28;
-      ctx.strokeStyle = "#a4f4ff"; ctx.lineWidth = 1.5;
-      for (let ring = 0; ring < 3; ring++) {
-        ctx.beginPath(); ctx.ellipse(w * .5, h * .5, w * (.18 + ring * .09), h * (.14 + ring * .07), 0, 0, Math.PI * 2); ctx.stroke();
-      }
+      ctx.globalAlpha = 1;
       ctx.restore();
     });
 
@@ -13635,7 +13758,6 @@ Game.register({
 });
 </script>
 <!-- ===== [MODULE: ball.mitama] END ===== -->
-
 <!-- ===== [MODULE: ball.castle] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library, arena.ball_module_api, arena.engine, arena.vfx) ===== -->
 <script data-game-module="ball.castle">
 Game.register({
