@@ -2129,7 +2129,34 @@ Game.register({
         Game.state.activeEnvironment = { type, timer: duration, owner };
       }
     });
+    // Phân loại mọi môi trường thuộc đội địch, kể cả môi trường đặc biệt.
+    Game.defineFunction("isEnemyEnvironmentFor", function isEnemyEnvironmentFor(ball) {
+      if (!ball) return false;
 
+      // 1. Môi trường toàn sân thông thường.
+      const env = Game.state.activeEnvironment;
+      if (env?.type && env.type !== "mitama_spirit" && env.owner && env.owner.team !== ball.team) {
+        return true;
+      }
+
+      // 2. Shared Death của Warrior Vessel.
+      const sharedDeath = (Game.state.sharedDeathLinks || []).some(link =>
+        !link.after && link.timer > 0 && link.owner && link.owner.team !== ball.team
+      );
+      if (sharedDeath) return true;
+
+      // 3. Deep Sea của Pyke.
+      const enemyDeepSea = Game.state.getAllBalls().some(enemy =>
+        enemy &&
+        enemy.typeKey === "pyke" &&
+        enemy.team !== ball.team &&
+        enemy.pykeInDeepSea &&
+        enemy.isHadesUntargetable?.()
+      );
+      if (enemyDeepSea) return true;
+
+      return false;
+    });
     Game.defineFunction("updateEnvironmentState", function updateEnvironmentState() {
       if (!Game.state.activeEnvironment.type || Game.state.activeEnvironment.type === 'sky') return;
       Game.state.activeEnvironment.timer -= Game.state.FIXED_STEP_SECONDS;
@@ -13320,14 +13347,13 @@ Game.register({
     }
 
     function updateFires(balls, dt) {
-      const env = Game.state.activeEnvironment || { type: null, owner: null };
-      for (const owner of balls) {
+            for (const owner of balls) {
         if (!alive(owner) || owner.typeKey !== "mitama") continue;
         const s = getState(owner);
         if (!s) continue;
 
-        // Mọi môi trường do đội địch sở hữu (kể cả Cosmos/Dragon Sky) tăng nhịp Linh Hỏa.
-        const enemyEnvActive = !!(env.type && env.type !== "mitama_spirit" && env.owner && env.owner.team !== owner.team);
+        // Mọi môi trường của đội địch đều tăng nhịp tạo Linh Hỏa.
+        const enemyEnvActive = Game.state.isEnemyEnvironmentFor(owner);
         const spawnInterval = enemyEnvActive ? CFG.fireSpawnIntervalInEnemyEnvironment : CFG.fireSpawnInterval;
         if (s.lastSpawnInterval !== spawnInterval) {
           s.spawnTimer = Math.min(s.spawnTimer, spawnInterval);
