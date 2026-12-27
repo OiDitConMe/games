@@ -15088,7 +15088,7 @@ skillConfig: BALL_SKILL_CONFIG,
 Game.register({
   id:"ball.elise",
   version:"1.0.0",
-  requires:["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.ball_module_api","arena.ball_module_api"],
+requires:["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.ball_module_api"],
   priority:100110,
   init(api){
     const CFG={
@@ -15240,7 +15240,7 @@ Game.register({
               p.vx=Math.cos(desired)*speed;p.vy=Math.sin(desired)*speed;p.angle=desired;
             }
           }
-          p.x+=p.vx*dt;p.y+=p.vy*dt;
+p.x+=p.vx;p.y+=p.vy;
           for(const target of enemies){
             if(p.hitIds.has(target.id))continue;
             const dx=p.x-oldX,dy=p.y-oldY,len2=dx*dx+dy*dy;
