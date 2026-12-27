@@ -1589,7 +1589,12 @@ Game.register({
       Game.state.logMessage('⚔️ LAST FUNERAL: Warrior Vessel hy sinh 20 HP tối đa vĩnh viễn để gây 20 sát thương lên mọi kẻ địch còn sống!','wrath');
     });
     Game.defineFunction("activateSharedDeath", function activateSharedDeath(owner,target){
-      if(!owner||!target||Game.state.sharedDeathLinks.some(l=>l.timer>0||l.after))return;
+  if(!owner||!target)return false;
+
+  // Vùng Đất Linh Hồn đang hoạt động: không cho Shared Death xuất hiện.
+  if(Game.state.activeEnvironment?.type==='mitama_spirit')return false;
+
+  if(Game.state.sharedDeathLinks.some(l=>l.timer>0||l.after))return false;
       // Shared Death is a six-second death-denial field, not an immediate mark:
       // enemies keep taking normal damage and receive the gravestone only when a hit would kill them.
       const link={owner,target,teamA:owner.team,teamB:target.team,timer:Game.state.SKILL_CONFIG.warriorvessel.sharedDeathDuration,after:false,tick:0,pendingTargets:[],funeralApplied:false};
