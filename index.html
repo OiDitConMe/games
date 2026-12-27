@@ -13459,38 +13459,58 @@ Game.register({
       return true;
     }
 
-    function updateSpiritEnvironment(balls, dt) {
-      const env = Game.state.activeEnvironment || { type: null, owner: null };
+        function updateSpiritEnvironment(balls, dt) {
+      const env = Game.state.activeEnvironment || {
+        type: null,
+        owner: null
+      };
+
       for (const mitama of balls) {
         if (!alive(mitama) || mitama.typeKey !== "mitama") continue;
+
         const s = getState(mitama);
         if (!s) continue;
 
         const currentType = env.type || null;
         const currentOwner = env.owner || null;
-        const changed = currentType !== s.lastEnvironmentType || currentOwner !== s.lastEnvironmentOwner;
 
-        if (changed) {
-          const previous = { type: s.lastEnvironmentType, owner: s.lastEnvironmentOwner };
-          // Chỉ môi trường thuộc đội địch mới kích hoạt; Cosmos và Dragon Sky bị loại trừ.
-          if (isEnemyEnvironmentFor(mitama, previous) && (!currentType || currentType === "sky")) {
-            const hasMarkedEnemy = enemiesOf(mitama).some(e => e.mitamaSpiritMark?.timer > 0);
-            if (hasMarkedEnemy) s.spiritPending = CFG.spiritDelay;
+        const currentEnv = {
+          type: currentType,
+          owner: currentOwner
+        };
+
+        // Ghi nhớ rằng Mitama đã có mục tiêu mang Ma Trơi
+        // trong lúc môi trường của đội địch đang hoạt động.
+        if (isEnemyEnvironmentFor(mitama, currentEnv)) {
+          const hasMarkedEnemy = enemiesOf(mitama).some(
+            e => e.mitamaSpiritMark?.timer > 0
+          );
+
+          if (hasMarkedEnemy) {
+            s.spiritQueuedForEnvironment = true;
           }
-          // Nếu một môi trường mới vừa được tạo, không được tạo Vùng Đất Linh Hồn chồng lên nó.
-          if (currentType && currentType !== "sky" && currentType !== "mitama_spirit") s.spiritPending = 0;
-          s.lastEnvironmentType = currentType;
-          s.lastEnvironmentOwner = currentOwner;
         }
 
-        if (s.spiritPending > 0) {
-          // Chờ đúng 0,75 giây sau khi môi trường địch kết thúc.
-          s.spiritPending = Math.max(0, s.spiritPending - dt);
-          if (s.spiritPending <= 0.000001) {
-            const latest = Game.state.activeEnvironment || { type: null, owner: null };
-            const safeEnvironment = !latest.type || latest.type === "sky";
-            if (safeEnvironment) startSpiritLand(mitama);
-            else s.spiritPending = 0;
+        // Cập nhật trạng thái môi trường hiện tại.
+        s.lastEnvironmentType = currentType;
+        s.lastEnvironmentOwner = currentOwner;
+
+        // Chỉ kích hoạt khi môi trường đã kết thúc và chiến trường
+        // không còn môi trường cản trở.
+        const safeEnvironment =
+          !currentType || currentType === "sky";
+
+        if (
+          s.spiritQueuedForEnvironment &&
+          safeEnvironment
+        ) {
+          // Không yêu cầu Ma Trơi vẫn còn thời gian tồn tại.
+          // Điều kiện đã được ghi nhớ từ lúc môi trường địch hoạt động.
+          const summoned = startSpiritLand(mitama, true);
+
+          if (summoned) {
+            s.spiritQueuedForEnvironment = false;
+            s.spiritPending = 0;
           }
         }
       }
