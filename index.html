@@ -10223,7 +10223,7 @@ skillConfig: BALL_SKILL_CONFIG,
             this.pykePassCooldown=Math.max(0,this.pykePassCooldown-dt);
             this.pykeCycleTimer-=dt;
             if(enemy && enemy.hp>0 && enemy.hp<enemy.maxHp*0.2){
-              if(!this.pykePermanentSea){this.pykePermanentSea=true;this.enterPykeDeepSea(true);}
+              if(!this.pykePermanentSea&&Game.state.activeEnvironment?.type!=='mitama_spirit'){this.pykePermanentSea=true;this.enterPykeDeepSea(true);}
             } else if(this.pykePermanentSea && enemy && enemy.hp>enemy.maxHp*0.2){
               this.pykePermanentSea=false;this.pykeInDeepSea=false;this.pykeSeaTimer=0;this.pykeSeaElapsed=0;
               Game.state.createShockwave(this.x,this.y,90,'#3dd6c5',3);Game.state.createParticles(this.x,this.y,'#9fffee',24,1.4);
@@ -10233,7 +10233,7 @@ skillConfig: BALL_SKILL_CONFIG,
               this.pykeCycleTimer=cfg.cycle;
               if(enemy && enemy.hp>0 && !enemy.isHadesUntargetable()){
                 if(enemy.hp>=enemy.maxHp*0.2){this.launchPykeHook(enemy);}
-                else {this.pykeKnifeCooldown=0;if(!this.pykePermanentSea)this.enterPykeDeepSea(true);this.throwPykeKnife(enemy);}
+                else {this.pykeKnifeCooldown=0;if(!this.pykePermanentSea&&Game.state.activeEnvironment?.type!=='mitama_spirit')this.enterPykeDeepSea(true);this.throwPykeKnife(enemy);}
               } else if(this.pykePermanentSea && enemy){this.throwPykeKnife(enemy);}
             }
             if(this.pykeInDeepSea){
@@ -10256,6 +10256,7 @@ skillConfig: BALL_SKILL_CONFIG,
             }
           },
     enterPykeDeepSea(permanent=false){
+            if(Game.state.activeEnvironment?.type==='mitama_spirit')return false;
             const cfg=Game.state.SKILL_CONFIG.pyke,alreadyHidden=this.pykeInDeepSea,wasPermanent=this.pykePermanentSea;
             this.pykeInDeepSea=true;this.pykePermanentSea=!!permanent;
             this.pykeSeaTimer=permanent?999999:cfg.environmentDuration;
@@ -13514,7 +13515,7 @@ if (healedHp > 0) {
 
         // Ghi nhớ rằng Mitama đã có mục tiêu mang Ma Trơi
         // trong lúc môi trường của đội địch đang hoạt động.
-        if (isEnemyEnvironmentFor(mitama, currentEnv)) {
+        if (isEnemyEnvironmentFor(mitama, currentEnv) || enemiesOf(mitama).some(isDeepSeaPyke)) {
           const hasMarkedEnemy = enemiesOf(mitama).some(
             e => e.mitamaSpiritMark?.timer > 0
           );
@@ -13530,9 +13531,7 @@ if (healedHp > 0) {
 
         // Chỉ kích hoạt khi môi trường đã kết thúc và chiến trường
         // không còn môi trường cản trở.
-        const safeEnvironment =
-          !currentType || currentType === "sky";
-
+        const safeEnvironment = (!currentType || currentType === "sky") && !enemiesOf(mitama).some(isDeepSeaPyke);
         if (
           s.spiritQueuedForEnvironment &&
           safeEnvironment
