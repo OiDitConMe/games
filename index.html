@@ -13097,6 +13097,544 @@ function drawAnchor(context,owner,state) {
 });
 </script>
 <!-- ===== [MODULE: ball.krampus] END ===== -->
+<!-- ===== [MODULE: ball.mitama] START (v1.3 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.ball_module_api, arena.engine, arena.environment) ===== -->
+<script data-game-module="ball.mitama">
+Game.register({
+  id: "ball.mitama",
+  version: "1.3.0",
+  requires: ["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.ball_module_api","arena.engine","arena.environment"],
+  priority: 100090,
+  init(api) {
+    // ================================================================
+    // MITAMA BALL — HỖ TRỢ / KHẮC CHẾ PYKE, HỒI PHỤC VÀ KHIÊN
+    // Tốc độ tạm đặt 1.0x vì người thiết kế chưa chốt X.
+    // Interceptor dùng wrapper per-instance vì Ball methods không đi qua hook bus; wrapper per-instance được dùng thay thế.
+    // ================================================================
+    const CFG = Object.freeze({
+      baseHp: 105,
+      minHp: 75,
+      maxHp: 150,
+      speedMult: 1.0,
+      contactDmg: 4,
+      maxDamageBonusPct: 990,
+      maxDamageReductionPct: 33.35,
+      fireSpawnInterval: 2.5,
+      fireSpawnIntervalInEnemyEnvironment: 0.75,
+      fireOrbitDuration: 1.0,
+      fireSpeedMult: 1.5,
+      fireDamage: 3,
+      maxFires: 33,
+      markDuration: 5.0,
+      markTickInterval: 1.0,
+      markMaxHpLoss: 1,
+      demonTickDamage: 1,
+      cleanseChance: 0.25,
+      spiritDelay: 0.75,
+      spiritDuration: 4.75
+    });
+
+    const states = new WeakMap();
+    const alive = b => !!(b && b.hp > 0 && !b.isDead);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const allBalls = () => Game.state.getAllBalls().filter(Boolean);
+    const enemiesOf = owner => allBalls().filter(b => b !== owner && b.team !== owner.team && alive(b));
+    const getState = ball => states.get(ball);
+    const isDeepSeaPyke = ball => ball?.typeKey === "pyke" && !!ball.pykeInDeepSea && ball.isHadesUntargetable?.();
+
+    function showText(ball, text, color = "#b9f5ff") {
+      Game.state.createFloatingText(ball.x, ball.y - ball.radius - 18, text, color);
+    }
+
+    function getInitialMaxHp(ball) {
+      if (Number.isFinite(ball._mitamaInitialMaxHp)) return ball._mitamaInitialMaxHp;
+      const value = Math.max(1, Number(ball.maxHp) || CFG.baseHp);
+      ball._mitamaInitialMaxHp = value;
+      return value;
+    }
+
+    function applyStartingHp(ball) {
+      const s = getState(ball);
+      if (!s || s.hpAdjusted) return;
+      const enemies = enemiesOf(ball);
+      // Đợi đến khi toàn bộ đội hình đã xuất hiện trên sân.
+      if (!enemies.length) return;
+
+      let chosenHp = null;
+      let largestGap = -1;
+      for (const enemy of enemies) {
+        const initialHp = getInitialMaxHp(enemy);
+        const gap = Math.abs(CFG.baseHp - initialHp);
+        if (gap > largestGap) {
+          largestGap = gap;
+          chosenHp = initialHp;
+        }
+      }
+      if (chosenHp === null) return;
+
+      // Địch HP thấp hơn 105: Mitama được cộng phần chênh.
+      // Địch HP cao hơn 105: Mitama bị trừ phần chênh.
+      const adjustedMax = clamp(CFG.baseHp + (CFG.baseHp - chosenHp), CFG.minHp, CFG.maxHp);
+      ball.maxHp = adjustedMax;
+      ball.hp = adjustedMax;
+      s.hpAdjusted = true;
+      s.hpChange = adjustedMax - CFG.baseHp;
+      s.initialTargetHp = chosenHp;
+      Game.state.createShockwave(ball.x, ball.y, ball.radius * 3.4, "#8deeff", 3.5);
+      Game.state.createParticles(ball.x, ball.y, "#a8f5ff", 28, 1.25);
+      showText(ball, `✦ HP ${adjustedMax} (${s.hpChange >= 0 ? "+" : ""}${s.hpChange})`, "#baf6ff");
+      Game.state.updateHUD();
+    }
+
+    function targetGap(mitama, target) {
+      return Math.abs((Number(target?.maxHp) || 0) - (Number(mitama?.maxHp) || CFG.baseHp));
+    }
+
+    function bestTarget(mitama) {
+      // Không dùng getOpponents: hàm lõi loại Pyke khỏi danh sách khi đang ẩn.
+      // Linh Hỏa được phép truy dấu Pyke trong Biển Sâu để làm Mitama counter chuyên biệt.
+      let best = null;
+      let bestGap = -1;
+      for (const enemy of enemiesOf(mitama)) {
+        const gap = targetGap(mitama, enemy);
+        if (gap > bestGap) {
+          best = enemy;
+          bestGap = gap;
+        }
+      }
+      return best;
+    }
+
+    function addSpiritMark(owner, target) {
+      if (!alive(target)) return;
+      const old = target.mitamaSpiritMark;
+      // Ma Trơi không cộng dồn và không làm mới thời hạn khi bị đánh trúng tiếp.
+      if (old && old.timer > 0) return;
+      target.mitamaSpiritMark = {
+        timer: CFG.markDuration,
+        tick: CFG.markTickInterval,
+        owner,
+        lastHp: Number(target.hp) || 0,
+        lastShield: Number(target.shield) || 0
+      };
+      Game.state.createParticles(target.x, target.y, "#70e9ff", 17, 1.1);
+      Game.state.createShockwave(target.x, target.y, target.radius * 2.1, "#6deaff", 2.2);
+      showText(target, "✧ MA TRƠI", "#8df1ff");
+    }
+
+    function hitWithFire(owner, fire, target) {
+      if (!alive(owner) || !alive(target)) return;
+
+      // Chỉ xuyên khiên thường: tạm đưa shield thường về 0 trong đúng đòn đánh,
+      // sau đó trả lại lượng khiên còn nguyên. Các lá chắn đặc biệt vẫn hoạt động.
+      const ordinaryShield = Math.max(0, Number(target.shield) || 0);
+      const ordinaryShieldTimer = target.shieldTimer;
+      const hasShieldBacking = Object.prototype.hasOwnProperty.call(target, "_shieldValue");
+      const wasDeepSea = isDeepSeaPyke(target);
+      if (ordinaryShield > 0) {
+        if (hasShieldBacking) target._shieldValue = 0;
+        else target.shield = 0;
+      }
+      if (wasDeepSea) target.pykeInDeepSea = false;
+      try {
+        target.takeDamage(CFG.fireDamage, "Mitama • Linh Hỏa", false, owner);
+      } finally {
+        if (alive(target) && ordinaryShield > 0) {
+          if (hasShieldBacking) target._shieldValue = ordinaryShield;
+          else target.shield = Math.max(Number(target.shield) || 0, ordinaryShield);
+          if (ordinaryShieldTimer !== undefined) target.shieldTimer = ordinaryShieldTimer;
+        }
+        if (wasDeepSea && alive(target)) target.pykeInDeepSea = true;
+      }
+
+      if (alive(target)) addSpiritMark(owner, target);
+      Game.state.createParticles(target.x, target.y, "#7cf1ff", 12, 1.0);
+      Game.state.createShockwave(target.x, target.y, target.radius * 1.6, "#a5f6ff", 1.7);
+    }
+
+    function updateMarks(balls, dt) {
+      for (const target of balls) {
+        const mark = target?.mitamaSpiritMark;
+        if (!mark || mark.timer <= 0 || !alive(target)) continue;
+
+        mark.timer = Math.max(0, mark.timer - dt);
+        mark.tick -= dt;
+
+        // Theo dõi HP/khiên hiện tại. Việc chặn tăng HP/khiên do đồng minh
+        // được xử lý trong wrapper update của từng Ball, để không cấm tự hồi phục.
+        mark.lastHp = Number(target.hp) || 0;
+        mark.lastShield = Number(target.shield) || 0;
+
+        while (mark.tick <= 0.000001) {
+          mark.tick += CFG.markTickInterval;
+          if (target.typeKey === "demon") {
+            // Demon nhân đôi sát thương nhận vào; chia đôi lượng đầu vào để
+            // sát thương thực tế vẫn đúng 1 HP/tick, đồng thời không kích hoạt phản đòn.
+            const demonIncoming = Math.max(1, Number(Game.state.SKILL_CONFIG.demon?.incomingDmgMult) || 2);
+            target.takeDamage(CFG.demonTickDamage / demonIncoming, "Mitama • Ma Trơi", false, null);
+          } else {
+            target.maxHp = Math.max(1, (Number(target.maxHp) || 1) - CFG.markMaxHpLoss);
+            target.hp = Math.min(target.hp, target.maxHp);
+            Game.state.createFloatingText(target.x, target.y - target.radius - 12, "-1 HP TỐI ĐA", "#8cefff");
+          }
+          mark.lastHp = Number(target.hp) || 0;
+          mark.lastShield = Number(target.shield) || 0;
+          Game.state.updateHUD();
+          if (!alive(target)) break;
+        }
+
+        if (mark.timer <= 0 || !alive(target)) {
+          target.mitamaSpiritMark = null;
+          if (alive(target)) Game.state.createParticles(target.x, target.y, "#8defff", 8, 0.8);
+        }
+      }
+    }
+
+    function isEnemyEnvironmentFor(owner, env) {
+      return !!(env?.type && env.type !== "sky" && env.type !== "cosmos" && env.type !== "mitama_spirit" && env.owner && env.owner.team !== owner.team);
+    }
+
+    function updateFires(balls, dt) {
+      const env = Game.state.activeEnvironment || { type: null, owner: null };
+      for (const owner of balls) {
+        if (!alive(owner) || owner.typeKey !== "mitama") continue;
+        const s = getState(owner);
+        if (!s) continue;
+
+        // Mọi môi trường do đội địch sở hữu (kể cả Cosmos/Dragon Sky) tăng nhịp Linh Hỏa.
+        const enemyEnvActive = !!(env.type && env.type !== "mitama_spirit" && env.owner && env.owner.team !== owner.team);
+        const spawnInterval = enemyEnvActive ? CFG.fireSpawnIntervalInEnemyEnvironment : CFG.fireSpawnInterval;
+        if (s.lastSpawnInterval !== spawnInterval) {
+          s.spawnTimer = Math.min(s.spawnTimer, spawnInterval);
+          s.lastSpawnInterval = spawnInterval;
+        }
+        s.spawnTimer -= dt;
+        while (s.spawnTimer <= 0.000001) {
+          s.spawnTimer += spawnInterval;
+          if (s.fires.length < CFG.maxFires) {
+            const angle = Math.random() * Math.PI * 2;
+            s.fires.push({
+              angle,
+              orbitTimer: CFG.fireOrbitDuration,
+              orbitElapsed: 0,
+              x: owner.x + Math.cos(angle) * owner.radius * 1.45,
+              y: owner.y + Math.sin(angle) * owner.radius * 1.45,
+              target: null,
+              launched: false
+            });
+          }
+        }
+
+        for (let i = s.fires.length - 1; i >= 0; i--) {
+          const fire = s.fires[i];
+          if (!fire.launched) {
+            if (fire.orbitTimer > 0) {
+              fire.orbitTimer = Math.max(0, fire.orbitTimer - dt);
+              fire.orbitElapsed += dt;
+              fire.angle += dt * 5.2;
+              const radius = owner.radius * (1.25 + 0.18 * Math.sin(fire.orbitElapsed * 8));
+              fire.x = owner.x + Math.cos(fire.angle) * radius;
+              fire.y = owner.y + Math.sin(fire.angle) * radius;
+            }
+            if (fire.orbitTimer <= 0) {
+              fire.target = bestTarget(owner);
+              if (fire.target) fire.launched = true;
+            }
+          }
+
+          if (fire.launched) {
+            if (!alive(fire.target) || fire.target.team === owner.team) fire.target = bestTarget(owner);
+            if (!fire.target) {
+              fire.launched = false;
+              continue;
+            }
+            const dx = fire.target.x - fire.x;
+            const dy = fire.target.y - fire.y;
+            const distance = Math.hypot(dx, dy) || 1;
+            // Ball core di chuyển theo đơn vị mỗi frame (không nhân dt).
+            const step = Game.state.BASE_SPEED * CFG.fireSpeedMult;
+            if (distance <= step + fire.target.radius * 0.55) {
+              hitWithFire(owner, fire, fire.target);
+              s.fires.splice(i, 1);
+            } else {
+              fire.x += dx / distance * step;
+              fire.y += dy / distance * step;
+            }
+          }
+        }
+      }
+    }
+
+    function startSpiritLand(mitama) {
+      if (!alive(mitama)) return false;
+      const targets = enemiesOf(mitama).filter(e => e.mitamaSpiritMark?.timer > 0);
+      if (!targets.length) return false;
+      Game.state.setEnvironment("mitama_spirit", CFG.spiritDuration, mitama);
+      // Chỉ tiêu hao Ma Trơi nếu môi trường thực sự được tạo thành công.
+      if (Game.state.activeEnvironment?.type !== "mitama_spirit") return false;
+      targets.forEach(target => { target.mitamaSpiritMark = null; });
+      const cx = Game.state.canvas.width / 2;
+      const cy = Game.state.canvas.height / 2;
+      Game.state.createShockwave(cx, cy, 190, "#72e9ff", 6);
+      Game.state.createParticles(cx, cy, "#a6f7ff", 70, 2.0);
+      Game.state.logMessage("✧ MITAMA: VÙNG ĐẤT LINH HỒN bao phủ chiến trường!", "mitama");
+      return true;
+    }
+
+    function updateSpiritEnvironment(balls, dt) {
+      const env = Game.state.activeEnvironment || { type: null, owner: null };
+      for (const mitama of balls) {
+        if (!alive(mitama) || mitama.typeKey !== "mitama") continue;
+        const s = getState(mitama);
+        if (!s) continue;
+
+        const currentType = env.type || null;
+        const currentOwner = env.owner || null;
+        const changed = currentType !== s.lastEnvironmentType || currentOwner !== s.lastEnvironmentOwner;
+
+        if (changed) {
+          const previous = { type: s.lastEnvironmentType, owner: s.lastEnvironmentOwner };
+          // Chỉ môi trường thuộc đội địch mới kích hoạt; Cosmos và Dragon Sky bị loại trừ.
+          if (isEnemyEnvironmentFor(mitama, previous) && (!currentType || currentType === "sky")) {
+            const hasMarkedEnemy = enemiesOf(mitama).some(e => e.mitamaSpiritMark?.timer > 0);
+            if (hasMarkedEnemy) s.spiritPending = CFG.spiritDelay;
+          }
+          // Nếu một môi trường mới vừa được tạo, không được tạo Vùng Đất Linh Hồn chồng lên nó.
+          if (currentType && currentType !== "sky" && currentType !== "mitama_spirit") s.spiritPending = 0;
+          s.lastEnvironmentType = currentType;
+          s.lastEnvironmentOwner = currentOwner;
+        }
+
+        if (s.spiritPending > 0) {
+          // Chờ đúng 0,75 giây sau khi môi trường địch kết thúc.
+          s.spiritPending = Math.max(0, s.spiritPending - dt);
+          if (s.spiritPending <= 0.000001) {
+            const latest = Game.state.activeEnvironment || { type: null, owner: null };
+            const safeEnvironment = !latest.type || latest.type === "sky";
+            if (safeEnvironment) startSpiritLand(mitama);
+            else s.spiritPending = 0;
+          }
+        }
+      }
+    }
+
+    api.registerBall({
+      id: "mitama",
+      replace: true,
+      stats: {
+        name: "Mitama Ball",
+        color: "#b9e8ef",
+        secondaryColor: "#287c91",
+        hp: CFG.baseHp,
+        maxHp: CFG.baseHp,
+        radius: 18,
+        speed: Game.state.BASE_SPEED * CFG.speedMult,
+        contactDmg: CFG.contactDmg,
+        icon: "🦋"
+      },
+      skillConfig: CFG,
+      profile: {
+        role: "Hỗ Trợ",
+        desc: "Điều chỉnh HP theo đối thủ, triệu hồi Linh Hỏa và gieo ấn Ma Trơi để khóa hồi phục, khiên và môi trường."
+      },
+      details: "Đầu trận, Mitama điều chỉnh HP tối đa theo Ball địch có độ chênh HP lớn nhất (75–150). Cô gây thêm sát thương theo chênh lệch HP lên mục tiêu có HP tối đa thấp hơn (không áp dụng Demon, tối đa +990%) và giảm sát thương nhận từ kẻ có HP tối đa cao hơn (tối đa 33,35%). Mỗi 2,5 giây tạo một Linh Hỏa; trong môi trường địch chu kỳ còn 0,75 giây. Sau 1 giây bay quanh, hỏa cầu khóa mục tiêu, gây 3 sát thương xuyên khiên thường và đặt Ma Trơi 5 giây. Ma Trơi không cộng dồn, có 25% khả năng bị tẩy, mỗi giây giảm 1 HP tối đa (Demon nhận 1 sát thương), đồng thời chặn hồi HP/tăng khiên. Khi môi trường địch kết thúc, Mitama tiêu ấn và tạo Vùng Đất Linh Hồn 4,75 giây; chỉ Dragon Sky và Cosmos Universe được ghi đè.",
+      runtime: {
+        init(ball) {
+          states.set(ball, {
+            hpAdjusted: false,
+            hpChange: 0,
+            initialTargetHp: null,
+            spawnTimer: CFG.fireSpawnInterval,
+            lastSpawnInterval: CFG.fireSpawnInterval,
+            fires: [],
+            lastEnvironmentType: Game.state.activeEnvironment?.type || null,
+            lastEnvironmentOwner: Game.state.activeEnvironment?.owner || null,
+            spiritPending: 0
+          });
+          // Chờ updateFrame: lúc này toàn bộ đội hình đã được spawn,
+          // tránh khóa HP quá sớm trong trận 2v2/6v6.
+        },
+        updateFrame(balls, dt) {
+          balls.forEach(ball => {
+            if (!ball) return;
+            installBallInterceptors(ball);
+            if (ball.typeKey === "mitama") applyStartingHp(ball);
+          });
+          updateFires(balls, dt);
+          updateMarks(balls, dt);
+          updateSpiritEnvironment(balls, dt);
+        },
+        drawOverlay(ball, ctx) {
+          const s = getState(ball);
+          if (!s || !ctx) return;
+          ctx.save();
+          for (const fire of s.fires) {
+            const pulse = 0.82 + Math.sin(Game.state.globalTick * 0.18 + fire.angle) * 0.12;
+            const glow = ctx.createRadialGradient(fire.x, fire.y, 1, fire.x, fire.y, 12 * pulse);
+            glow.addColorStop(0, "rgba(230,255,255,1)");
+            glow.addColorStop(0.28, "rgba(112,239,255,.95)");
+            glow.addColorStop(1, "rgba(37,157,190,0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(fire.x, fire.y, 12 * pulse, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#e7ffff";
+            ctx.beginPath(); ctx.arc(fire.x, fire.y, 2.7, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        },
+        cleanse(target) {
+          if (!target?.mitamaSpiritMark || target.mitamaSpiritMark.timer <= 0) return 0;
+          if (Math.random() < CFG.cleanseChance) {
+            target.mitamaSpiritMark = null;
+            Game.state.createParticles(target.x, target.y, "#c9fbff", 12, 1.0);
+            Game.state.createFloatingText(target.x, target.y - target.radius - 15, "MA TRƠI ĐƯỢC TẨY", "#c9fbff");
+            return 1;
+          }
+          Game.state.createFloatingText(target.x, target.y - target.radius - 15, "MA TRƠI KHÁNG TẨY", "#8defff");
+          return 0;
+        },
+        hasDebuffs(target) { return !!(target?.mitamaSpiritMark?.timer > 0); },
+        getState(ball) { return getState(ball) || null; }
+      }
+    });
+
+    // Lõi hiện chỉ hỗ trợ hook cho các hàm Game.defineFunction; các phương thức
+    // Ball như takeDamage/applySlow là method của instance, không đi qua hook.
+    // Vì vậy Mitama bọc trực tiếp method trên từng Ball (mỗi instance đúng một lần).
+    const wrapped = new WeakMap();
+    function wrapMethod(ball, methodName, factory) {
+      if (!ball || typeof ball[methodName] !== "function") return;
+      let names = wrapped.get(ball);
+      if (!names) { names = new Set(); wrapped.set(ball, names); }
+      if (names.has(methodName)) return;
+      const original = ball[methodName];
+      ball[methodName] = factory(original);
+      names.add(methodName);
+    }
+
+    function installBallInterceptors(ball) {
+      if (!ball) return;
+      // Nhân sát thương Mitama gây ra; giảm sát thương nhận từ kẻ có HP tối đa cao hơn.
+      wrapMethod(ball, "takeDamage", original => function(amount, source, bypassShield = false, attacker = null) {
+        let adjusted = Number(amount) || 0;
+        if (adjusted > 0 && attacker && attacker.team !== this.team) {
+          if (attacker.typeKey === "mitama" && this.typeKey !== "demon") {
+            const gap = Math.max(0, (Number(attacker.maxHp) || CFG.baseHp) - (Number(this.maxHp) || 0));
+            adjusted *= 1 + Math.min(CFG.maxDamageBonusPct, gap) / 100;
+          }
+          if (this.typeKey === "mitama") {
+            const gap = Math.max(0, (Number(attacker.maxHp) || 0) - (Number(this.maxHp) || CFG.baseHp));
+            adjusted *= 1 - Math.min(CFG.maxDamageReductionPct, gap) / 100;
+          }
+        }
+        return original.call(this, adjusted, source, bypassShield, attacker);
+      });
+
+      // Theo dõi update của từng đồng minh: nếu lượt update của họ trực tiếp
+      // tăng HP/khiên cho một mục tiêu đang mang Ma Trơi, phần tăng đó bị hoàn tác.
+      // Update của chính mục tiêu không bị chặn, nên tự hồi phục vẫn hoạt động.
+      wrapMethod(ball, "update", original => function(...args) {
+        const markedAllies = allBalls().filter(target => target !== this && target.team === this.team && alive(target) && target.mitamaSpiritMark?.timer > 0);
+        const before = markedAllies.map(target => ({
+          target,
+          hp: Number(target.hp) || 0,
+          shield: Number(target.shield) || 0
+        }));
+        const result = original.apply(this, args);
+        for (const entry of before) {
+          const target = entry.target;
+          if (!alive(target) || target.mitamaSpiritMark?.timer <= 0) continue;
+          if ((Number(target.hp) || 0) > entry.hp + 0.0001) target.hp = entry.hp;
+          if ((Number(target.shield) || 0) > entry.shield + 0.0001) {
+            if (Object.prototype.hasOwnProperty.call(target, "_shieldValue")) target._shieldValue = entry.shield;
+            else target.shield = entry.shield;
+          }
+          target.mitamaSpiritMark.lastHp = Number(target.hp) || 0;
+          target.mitamaSpiritMark.lastShield = Number(target.shield) || 0;
+        }
+        return result;
+      });
+
+      // Ma Trơi chặn trạng thái do đồng minh truyền vào. Các phương thức lõi
+      // này nhận attacker ở các vị trí khác nhau, nên kiểm tra đúng tham số.
+      wrapMethod(ball, "applySlow", original => function(duration, factor = 0.7, attacker = null, ...rest) {
+        const mark = this.mitamaSpiritMark;
+        if (mark?.timer > 0 && attacker && attacker.team === this.team && attacker !== this) {
+          showText(this, "MA TRƠI · CHẶN HỖ TRỢ", "#8defff"); return;
+        }
+        return original.call(this, duration, factor, attacker, ...rest);
+      });
+      wrapMethod(ball, "applyStun", original => function(duration, attacker = null, ...rest) {
+        const mark = this.mitamaSpiritMark;
+        if (mark?.timer > 0 && attacker && attacker.team === this.team && attacker !== this) {
+          showText(this, "MA TRƠI · CHẶN HỖ TRỢ", "#8defff"); return;
+        }
+        return original.call(this, duration, attacker, ...rest);
+      });
+      wrapMethod(ball, "applyBurn", original => function(attacker = null, ...rest) {
+        const mark = this.mitamaSpiritMark;
+        if (mark?.timer > 0 && attacker && attacker.team === this.team && attacker !== this) {
+          showText(this, "MA TRƠI · CHẶN HỖ TRỢ", "#8defff"); return;
+        }
+        return original.call(this, attacker, ...rest);
+      });
+      wrapMethod(ball, "receiveHealingFromAngel", original => function(amount, healer = null, ...rest) {
+        const mark = this.mitamaSpiritMark;
+        if (mark?.timer > 0 && healer && healer.team === this.team && healer !== this) {
+          showText(this, "MA TRƠI · CHẶN HỒI HP", "#8defff"); return 0;
+        }
+        return original.call(this, amount, healer, ...rest);
+      });
+    }
+
+    // Hook setEnvironment là hợp lệ vì đây là Game.defineFunction trong lõi.
+    // Trong Vùng Đất Linh Hồn, mọi môi trường khác đều bị từ chối trừ Dragon Sky/Cosmos.
+    api.hooks.cancel("setEnvironment", context => {
+      if (Game.state.activeEnvironment?.type !== "mitama_spirit") return false;
+      const type = context.args?.[0];
+      if (type === "sky" || type === "cosmos") return false;
+      const owner = context.args?.[2];
+      if (owner) Game.state.createFloatingText(owner.x, owner.y - owner.radius - 18, "VÙNG ĐẤT LINH HỒN · TRIỆU HỒI THẤT BẠI", "#9cf3ff");
+      return true;
+    });
+
+    // Vẽ lớp nền riêng cho môi trường mới sau renderer gốc.
+    api.hooks.after("drawEnvironmentEffects", () => {
+      if (Game.state.activeEnvironment?.type !== "mitama_spirit") return;
+      const ctx = Game.state.ctx, w = Game.state.canvas.width, h = Game.state.canvas.height;
+      const t = Game.state.globalTick || 0;
+      ctx.save();
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, "rgba(4,25,43,.88)");
+      bg.addColorStop(.5, "rgba(9,58,75,.82)");
+      bg.addColorStop(1, "rgba(3,18,39,.90)");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 42; i++) {
+        const x = (i * 97.3 + Math.sin(t * .012 + i) * 19) % w;
+        const y = (i * 61.7 - t * (.18 + (i % 4) * .045) + h * 3) % h;
+        const pulse = .35 + .35 * Math.sin(t * .045 + i * 1.9);
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = i % 5 === 0 ? "#e6ffff" : "#69eaff";
+        ctx.shadowColor = "#6deaff"; ctx.shadowBlur = 9;
+        ctx.beginPath(); ctx.arc(x, y, 1.1 + (i % 3) * .55, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = .28;
+      ctx.strokeStyle = "#a4f4ff"; ctx.lineWidth = 1.5;
+      for (let ring = 0; ring < 3; ring++) {
+        ctx.beginPath(); ctx.ellipse(w * .5, h * .5, w * (.18 + ring * .09), h * (.14 + ring * .07), 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+  },
+  update: null,
+  render: null,
+  onEvent: null,
+  save(api) { return undefined; },
+  load(api, data) {},
+  destroy(api) {}
+});
+</script>
+<!-- ===== [MODULE: ball.mitama] END ===== -->
 
 <!-- ===== [MODULE: ball.castle] START (v1.0 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.hud_library, arena.ball_module_api, arena.engine, arena.vfx) ===== -->
 <script data-game-module="ball.castle">
