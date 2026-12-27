@@ -13097,7 +13097,7 @@ function drawAnchor(context,owner,state) {
 });
 </script>
 <!-- ===== [MODULE: ball.krampus] END ===== -->
-<!-- ===== [MODULE: ball.mitama] START (v1.4 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.ball_module_api, arena.engine, arena.environment) ===== -->
+<!-- ===== [MODULE: ball.mitama] START (v1.5 | requires: core, arena.balls.data, arena.balls.skills, arena.ball_profiles, arena.ball_module_api, arena.engine, arena.environment) ===== -->
 <script data-game-module="ball.mitama">
 Game.register({
   id: "ball.mitama",
@@ -13571,7 +13571,7 @@ Game.register({
             const phase = tick * 0.19 + (fire.angle || 0) + fireIndex * 1.73;
             const pulse = 1 + Math.sin(phase * 1.7) * 0.09
                             + Math.sin(phase * 3.1) * 0.045;
-            const size = 1.75 * pulse;
+            const size = 1.355 * pulse;
 
             ctx.save();
             ctx.translate(fire.x, fire.y);
