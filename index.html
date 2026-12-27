@@ -5826,6 +5826,10 @@ Game.register({
       const badges = document.getElementById(`${prefix}-badges`);
       badges.innerHTML = '';
 
+      if(ball.typeKey==='krampus'){const ks=Game.state.getBallModuleState(ball,'krampus');if(ks)badges.innerHTML+=`<span class="bg-sky-950 text-sky-200 border border-sky-400 px-1 rounded">❄️ Chí Mạng ${Math.round(ks.critChance*100)}%</span>`;if(ks?.frozenEnemyCount>0)badges.innerHTML+=`<span class="bg-cyan-950 text-cyan-100 border border-cyan-300 px-1 rounded">⛓ Bất Khuất · ${ks.frozenEnemyCount} địch đóng băng</span>`;}
+      if(ball._castleBurnState?.timer>0)badges.innerHTML+=`<span class="bg-orange-950 text-orange-200 border border-orange-400 px-1 rounded">🔥 Castle Thiêu Rụi ${ball._castleBurnState.timer.toFixed(1)}s</span>`;
+      if((ball.nogitsuneSoulShield||0)>0)badges.innerHTML+=`<span class="bg-orange-950 text-orange-200 border border-orange-400 px-1 rounded">🦊 Lá Chắn Linh Hồn ${Math.ceil(ball.nogitsuneSoulShield)} HP</span>`;
+      if(ball.typeKey==='nogitsune'){const charmText=Object.entries(ball.nogitsuneCharmStacks||{}).filter(([,n])=>n>0).map(([k,n])=>`${k} ${n}/2`).join(' · ');if(charmText)badges.innerHTML+=`<span class="bg-red-950 text-red-200 border border-red-400 px-1 rounded">🦊 Mị Hoặc: ${charmText}</span>`;}
       if(ball.leviathanSpeedBonusTimer>0)badges.innerHTML+=`<span class="bg-cyan-950 text-cyan-200 border border-cyan-400 px-1 rounded">🌊 Tăng Tốc ${ball.leviathanSpeedBonusTimer.toFixed(1)}s</span>`;
       if(ball.marionetteGearHasteTimer>0)badges.innerHTML+=`<span class="bg-indigo-950 text-indigo-200 border border-indigo-400 px-1 rounded">⚙️ Gear Haste ${ball.marionetteGearHasteTimer.toFixed(1)}s</span>`;
       if(ball.kittyHasteTimer>0)badges.innerHTML+=`<span class="bg-pink-950 text-pink-200 border border-pink-400 px-1 rounded">🐾 Tăng Tốc ${ball.kittyHasteTimer.toFixed(1)}s</span>`;
