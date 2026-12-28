@@ -15325,14 +15325,7 @@ function updateFrame(balls,dt){
   for(const o of balls)if(o.typeKey==="elise")updateOwner(o,dt,balls);
 }
 
-      // Chặn mọi dạng hồi máu bằng cách khôi phục HP trước khi tăng trái phép.
-      for(const t of balls){
-        const n=activeMarkCount(t);
-        const locked=n*CFG.daggerHealBlockMult>=t.hp&&n>0;
-        if(locked&&t.hp>Number(t.eliseHpSnapshot??t.hp))t.hp=Number(t.eliseHpSnapshot);
-        t.eliseHpSnapshot=t.hp;
-      }
-    }
+
     function drawUnder(o,ctx){
       if(!alive(o))return;
       const s=stateOf(o),time=Game.state.simulationTimeMs/1000;
