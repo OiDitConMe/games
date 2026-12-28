@@ -15378,16 +15378,18 @@ function updateFrame(balls,dt){
     });
 
     // Giảm sát thương đầu ra của mọi Ball đang mang Dao Găm.
-    const originalDamage=Ball.prototype.takeDamage;
-if(!Ball.prototype._eliseDamageWrapped){
-  Object.defineProperty(Ball.prototype,"_eliseDamageWrapped",{value:true});
-  Ball.prototype.takeDamage=function(amount,source,bypassShield=false,attacker=null){
-    if(this.typeKey==="elise"&&(this.eliseExecuteInvuln||0)>0)return;
-    const stacks=attacker?activeMarkCount(attacker):0;
-    if(stacks>0)amount*=1-Math.min(CFG.daggerReductionCap,stacks*CFG.daggerDamageReduction);
-    return originalDamage.call(this,amount,source,bypassShield,attacker);
-  };
-}
+    const BallClass=Game.state.Ball;
+    if(!BallClass?.prototype?.takeDamage)throw new Error("Elise: không tìm thấy Ball.prototype.takeDamage");
+    const originalDamage=BallClass.prototype.takeDamage;
+    if(!BallClass.prototype._eliseDamageWrapped){
+      Object.defineProperty(BallClass.prototype,"_eliseDamageWrapped",{value:true});
+      BallClass.prototype.takeDamage=function(amount,source,bypassShield=false,attacker=null){
+        if(this.typeKey==="elise"&&(this.eliseExecuteInvuln||0)>0)return;
+        const stacks=attacker?activeMarkCount(attacker):0;
+        if(stacks>0)amount*=1-Math.min(CFG.daggerReductionCap,stacks*CFG.daggerDamageReduction);
+        return originalDamage.call(this,amount,source,bypassShield,attacker);
+      };
+    }
     
     api.hooks.cancel("checkAllCollisions",ctx=>{
       const [a,b]=ctx.args||[];
