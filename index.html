@@ -15388,7 +15388,7 @@ if(!Ball.prototype._eliseDamageWrapped){
     return originalDamage.call(this,amount,source,bypassShield,attacker);
   };
 }
-    }
+    
     api.hooks.cancel("checkAllCollisions",ctx=>{
       const [a,b]=ctx.args||[];
       return !!((a?.typeKey==="elise"&&stateOf(a).dash)||(b?.typeKey==="elise"&&stateOf(b).dash));
