@@ -15492,12 +15492,12 @@ Game.register({
 
           if(owner.eliseExecutionCooldown>0) continue;
 
-          const range=target.radius*10;
+          
           const candidate=[...marked]
             .filter(target=>alive(target) &&
               target.eliseDaggerOwner===owner &&
               stacksOf(target)>0 &&
-              dist(owner,target)<=range+owner.radius)
+              dist(owner,target)<=target.radius*10+owner.radius)
             .sort((a,b)=>dist(owner,a)-dist(owner,b))[0];
 
           if(!candidate) continue;
