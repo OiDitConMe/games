@@ -2981,13 +2981,19 @@ Game.register({
       Object.entries(Game.state.BALL_MODULES).forEach(([key,module])=>{try{module.updateFrame?.(balls,dt,Game.state.BALL_MODULE_API);}catch(error){console.error(`[BALL MODULE ERROR] ${key}:`,error);}});
     });
 
-    Game.defineFunction("drawBallModuleUnderlay", function drawBallModuleUnderlay(ball, context = Game.state.ctx) {
-      Game.state.BALL_MODULES[ball?.typeKey]?.drawUnder?.(ball, context, Game.state.BALL_MODULE_API);
-    });
+    
+Game.defineFunction("drawBallModuleUnderlay", function drawBallModuleUnderlay(ball, context = Game.state.ctx) {
+  const key=ball?.typeKey,module=Game.state.BALL_MODULES[key];
+  try{module?.drawUnder?.(ball,context,Game.state.BALL_MODULE_API);}
+  catch(error){console.error(`[BALL MODULE DRAW UNDER ERROR] ${key}:`,error);}
+});
 
-    Game.defineFunction("drawBallModuleOverlay", function drawBallModuleOverlay(ball, context = Game.state.ctx) {
-      Game.state.BALL_MODULES[ball?.typeKey]?.drawOverlay?.(ball, context, Game.state.BALL_MODULE_API);
-    });
+Game.defineFunction("drawBallModuleOverlay", function drawBallModuleOverlay(ball, context = Game.state.ctx) {
+  const key=ball?.typeKey,module=Game.state.BALL_MODULES[key];
+  try{module?.drawOverlay?.(ball,context,Game.state.BALL_MODULE_API);}
+  catch(error){console.error(`[BALL MODULE DRAW OVERLAY ERROR] ${key}:`,error);}
+});
+
 
     Game.defineFunction("getBallModuleState", function getBallModuleState(ball, typeKey = ball?.typeKey) {
       return Game.state.BALL_MODULES[typeKey]?.getState?.(ball) || null;
