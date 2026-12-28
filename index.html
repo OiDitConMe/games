@@ -2978,7 +2978,7 @@ Game.register({
     });
 
     Game.defineFunction("updateBallModules", function updateBallModules(balls, dt = Game.state.FIXED_STEP_SECONDS) {
-      Object.values(Game.state.BALL_MODULES).forEach(module => module.updateFrame?.(balls, dt, Game.state.BALL_MODULE_API));
+      Object.entries(Game.state.BALL_MODULES).forEach(([key,module])=>{try{module.updateFrame?.(balls,dt,Game.state.BALL_MODULE_API);}catch(error){console.error(`[BALL MODULE ERROR] ${key}:`,error);}});
     });
 
     Game.defineFunction("drawBallModuleUnderlay", function drawBallModuleUnderlay(ball, context = Game.state.ctx) {
