@@ -15342,7 +15342,185 @@ Game.register({
 });
 </script>
 <!-- ===== [MODULE: ball.elise] END ===== -->
+<!-- ===== [MODULE: ball.elise.interactions] START ===== -->
+<script data-game-module="ball.elise.interactions">
+Game.register({
+  id:"ball.elise.interactions",
+  version:"2.0.0",
+  requires:["core","arena.engine","arena.ball_module_api"],
+  priority:300400,
+  init(api) {
+    const proto=Game.state.Ball?.prototype;
+    if(!proto || proto.__eliseInteractionV2) {
+      if(!proto) throw new Error("Elise: Ball.prototype chưa sẵn sàng.");
+      return;
+    }
 
+    const originalDamage=proto.takeDamage;
+    const originalHeal=proto.receiveHealingFromAngel;
+    const owners=new Set();
+    const targetsByOwner=new Map();
+    const lastHp=new WeakMap();
+    const alive=b=>b&&b.hp>0&&!b.isDead;
+    const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const stacksOf=b=>Math.max(0,Number(b?.eliseDaggerStacks)||0);
+
+    proto.takeDamage=function(amount,source,bypassShield=false,attacker=null) {
+      if(this.typeKey==="elise" &&
+        Game.state.simulationTimeMs<(this.eliseExecutionInvulnUntil||0)) return;
+
+      const execution=String(source)==="Elise • Hành Quyết";
+
+      if(attacker && attacker!==this && stacksOf(attacker)>0) {
+        amount*=1-Math.min(80,stacksOf(attacker))/100;
+      }
+
+      if(attacker?.typeKey==="elise" && String(source)==="Elise • Dao Găm") {
+        this.eliseDaggerOwner=attacker;
+        owners.add(attacker);
+        if(!targetsByOwner.has(attacker)) targetsByOwner.set(attacker,new Set());
+        targetsByOwner.get(attacker).add(this);
+      }
+
+      let oldBloom,oldFrost,oldIncoming,oldOutgoing;
+      if(execution) {
+        amount=Math.max(0,Number(this.hp)||0)*3;
+        bypassShield=true;
+
+        oldBloom=this.bloomStacks;
+        oldFrost=this.frostbiteStacks;
+        oldIncoming=Game.state.runeDamageIncoming;
+        oldOutgoing=Game.state.runeDamageOutgoing;
+
+        this.bloomStacks=0;
+        this.frostbiteStacks=[];
+        if(typeof oldIncoming==="function") Game.state.runeDamageIncoming=(target,enemy,value)=>value;
+        if(typeof oldOutgoing==="function") Game.state.runeDamageOutgoing=(enemy,target,value)=>value;
+      }
+
+      let result;
+      try {
+        result=originalDamage.call(this,amount,source,bypassShield,attacker);
+      } finally {
+        if(execution) {
+          this.bloomStacks=oldBloom;
+          this.frostbiteStacks=oldFrost;
+          if(typeof oldIncoming==="function") Game.state.runeDamageIncoming=oldIncoming;
+          if(typeof oldOutgoing==="function") Game.state.runeDamageOutgoing=oldOutgoing;
+        }
+      }
+
+      const stacks=stacksOf(this);
+      if(stacks>0 && stacks*3>=Math.max(0,this.hp)) this.eliseHealingLocked=true;
+
+      if(execution && this.hp<=0) {
+        this.eliseDaggerStacks=0;
+        this.eliseDaggerOwner=null;
+        this.eliseHealingLocked=false;
+      }
+      return result;
+    };
+
+    if(typeof originalHeal==="function") {
+      proto.receiveHealingFromAngel=function(amount,healer) {
+        const stacks=stacksOf(this);
+        if(this.eliseHealingLocked || (stacks>0 && stacks*3>=this.hp)) {
+          this.eliseHealingLocked=true;
+          Game.state.createFloatingText(this.x,this.y-this.radius-14,"🗡️ KHÓA HỒI HP","#d98b9b");
+          return 0;
+        }
+        return originalHeal.call(this,amount,healer);
+      };
+    }
+
+    Game.state.registerBallModule("eliseInteractions",{
+      updateFrame(balls,dt) {
+        for(const owner of [...owners]) {
+          const marked=targetsByOwner.get(owner);
+          if(!marked) continue;
+
+          if(!alive(owner)) {
+            for(const target of marked) {
+              if(!target) continue;
+              target.eliseDaggerStacks=0;
+              target.eliseDaggerOwner=null;
+              target.eliseHealingLocked=false;
+              lastHp.delete(target);
+            }
+            marked.clear();
+            targetsByOwner.delete(owner);
+            owners.delete(owner);
+            continue;
+          }
+
+          owner.eliseExecutionCooldown=Math.max(0,(owner.eliseExecutionCooldown||0)-dt);
+
+          for(const target of marked) {
+            if(!target) continue;
+            const stacks=stacksOf(target);
+
+            if(!stacks || target.eliseDaggerOwner!==owner) continue;
+
+            if(stacks*3>=Math.max(0,target.hp)) target.eliseHealingLocked=true;
+
+            const previous=lastHp.has(target)?lastHp.get(target):target.hp;
+            if(target.eliseHealingLocked && target.hp>previous) {
+              target.hp=previous;
+              Game.state.updateHUD();
+            }
+            lastHp.set(target,target.hp);
+          }
+
+          if(owner.eliseExecutionCooldown>0) continue;
+
+          const range=owner.radius*10;
+          const candidate=[...marked]
+            .filter(target=>alive(target) &&
+              target.eliseDaggerOwner===owner &&
+              stacksOf(target)>0 &&
+              dist(owner,target)<=range+target.radius)
+            .sort((a,b)=>dist(owner,a)-dist(owner,b))[0];
+
+          if(!candidate) continue;
+
+          const dx=candidate.x-owner.x;
+          const dy=candidate.y-owner.y;
+          const d=Math.hypot(dx,dy)||1;
+          const ux=dx/d,uy=dy/d;
+
+          owner.eliseExecutionInvulnUntil=Game.state.simulationTimeMs+250;
+          owner.eliseExecutionCooldown=3;
+
+          owner.x=candidate.x+ux*(owner.radius+candidate.radius+5);
+          owner.y=candidate.y+uy*(owner.radius+candidate.radius+5);
+
+          Game.state.createParticles(owner.x,owner.y,"#c9a46b",22,1.6);
+          Game.state.createParticles(candidate.x,candidate.y,"#d8b77d",18,1.3);
+          Game.state.createShockwave(candidate.x,candidate.y,candidate.radius*3,"rgba(190,145,85,.65)",3);
+          Game.state.createFloatingText(candidate.x,candidate.y-candidate.radius-20,"ELISE · HÀNH QUYẾT","#e8b7a2");
+
+          const hpBefore=candidate.hp;
+          candidate.takeDamage(hpBefore*3,"Elise • Hành Quyết",true,owner);
+
+          if(candidate.hp<=0) {
+            candidate.eliseDaggerStacks=0;
+            candidate.eliseDaggerOwner=null;
+            candidate.eliseHealingLocked=false;
+            marked.delete(candidate);
+            lastHp.delete(candidate);
+          }
+          Game.state.updateHUD();
+        }
+      }
+    });
+
+    proto.__eliseInteractionV2=true;
+  },
+  update:null,render:null,onEvent:null,
+  save(){return undefined;},load(){},destroy(){}
+});
+</script>
+<!-- ===== [MODULE: ball.elise.interactions] END ===== -->
 <!--
      DÁN NGUYÊN BLOCK MODULE MỚI NGAY DƯỚI DÒNG SLOT NÀY.
      Mỗi module phải có ID duy nhất và đăng ký bằng Game.register({...}).
