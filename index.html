@@ -15118,6 +15118,25 @@ Game.register({
       }
       return n;
     };
+    
+function installHealLock(target){
+  if(target._eliseHealLockInstalled)return;
+  const d=Object.getOwnPropertyDescriptor(target,"hp");
+  if(!d?.get||!d?.set)return;
+  Object.defineProperty(target,"hp",{
+    configurable:true,enumerable:d.enumerable,
+    get(){return d.get.call(this)},
+    set(value){
+      const old=Number(d.get.call(this))||0;
+      const next=Number(value)||0;
+      const n=activeMarkCount(this);
+      if(next>old&&old>0&&n>0&&n*CFG.daggerHealBlockMult>=old)return;
+      d.set.call(this,value);
+    }
+  });
+  Object.defineProperty(target,"_eliseHealLockInstalled",{value:true,configurable:true});
+}
+
     function stateOf(o){
       let s=states.get(o);
       if(!s){
@@ -15208,13 +15227,15 @@ Game.register({
       apiBall().particles(o.x,o.y,"#c5a56a",18,1.1);
       s.stage="execute";
     }
-    function addDagger(o,target){
-      const all=marks(target),id=String(o.id);
-      all[id]=(Number(all[id])||0)+1;
-      target.eliseHealLockOwner=id;
-      apiBall().floatingText(target.x,target.y-target.radius-16,`🗡 DAO GĂM ×${all[id]}`,"#d9dce3");
-      apiBall().particles(target.x,target.y,"#d7dce5",8,.7);
-    }
+    
+function addDagger(o,target){
+  const all=marks(target),id=String(o.id);
+  all[id]=(Number(all[id])||0)+1;
+  installHealLock(target);
+  apiBall().floatingText(target.x,target.y-target.radius-16,`🗡 DAO GĂM ×${all[id]}`,"#d9dce3");
+  apiBall().particles(target.x,target.y,"#d7dce5",8,.7);
+}
+
     function throwKnife(o,s,target){
       const dx=target.x-o.x,dy=target.y-o.y,d=Math.hypot(dx,dy)||1;
       s.projectiles.push({x:o.x,y:o.y,vx:dx/d*Game.state.BASE_SPEED*CFG.knifeSpeed,
@@ -15299,8 +15320,11 @@ Game.register({
         s.follow=true;s.stage="spinA";s.timer=CFG.spinTime;spin(o,s);
       }
     }
-    function updateFrame(balls,dt){
-      for(const o of balls)if(o.typeKey==="elise")updateOwner(o,dt,balls);
+    
+function updateFrame(balls,dt){
+  for(const o of balls)if(o.typeKey==="elise")updateOwner(o,dt,balls);
+}
+
       // Chặn mọi dạng hồi máu bằng cách khôi phục HP trước khi tăng trái phép.
       for(const t of balls){
         const n=activeMarkCount(t);
