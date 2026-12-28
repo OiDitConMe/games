@@ -15370,7 +15370,7 @@ function updateFrame(balls,dt){
       ctx.restore();
     }
     const runtime=Object.freeze({
-      init(o){stateOf(o);o.eliseHpSnapshot=o.hp;},
+      init(o){stateOf(o);},
       updateFrame,drawUnder,drawOverlay,
       hasDebuffs(t){return activeMarkCount(t)>0;},
       cleanse(){return 0;},
