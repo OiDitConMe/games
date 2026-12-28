@@ -15311,22 +15311,23 @@ return crossed.length>0;
           }
           ctx.restore();
 
+                    if(s.dashTrail){
+            const t=Math.max(0,s.dashTrail.t/.22);
+            ctx.save();
+            ctx.globalAlpha=t*.8;
+            ctx.strokeStyle="#e5c58b";
+            ctx.lineWidth=owner.radius*.48*t;
+            ctx.lineCap="round";
+            ctx.shadowColor="#d5a85f";
+            ctx.shadowBlur=12*t;
+            ctx.beginPath();
+            ctx.moveTo(s.dashTrail.x1,s.dashTrail.y1);
+            ctx.lineTo(s.dashTrail.x2,s.dashTrail.y2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
           for(const p of s.projectiles||[]){
-            if(s.dashTrail){
-  const t=Math.max(0,s.dashTrail.t/.22);
-  ctx.save();
-  ctx.globalAlpha=t*.8;
-  ctx.strokeStyle="#e5c58b";
-  ctx.lineWidth=owner.radius*.48*t;
-  ctx.lineCap="round";
-  ctx.shadowColor="#d5a85f";
-  ctx.shadowBlur=12*t;
-  ctx.beginPath();
-  ctx.moveTo(s.dashTrail.x1,s.dashTrail.y1);
-  ctx.lineTo(s.dashTrail.x2,s.dashTrail.y2);
-  ctx.stroke();
-  ctx.restore();
-}
             ctx.save();
             ctx.strokeStyle="rgba(210,185,140,.35)";
             ctx.lineWidth=2;
@@ -15491,12 +15492,12 @@ Game.register({
 
           if(owner.eliseExecutionCooldown>0) continue;
 
-          const range=owner.radius*10;
+          const range=target.radius*10;
           const candidate=[...marked]
             .filter(target=>alive(target) &&
               target.eliseDaggerOwner===owner &&
               stacksOf(target)>0 &&
-              dist(owner,target)<=range+target.radius)
+              dist(owner,target)<=range+owner.radius)
             .sort((a,b)=>dist(owner,a)-dist(owner,b))[0];
 
           if(!candidate) continue;
@@ -15507,7 +15508,6 @@ Game.register({
           const ux=dx/d,uy=dy/d;
 
           owner.eliseExecutionInvulnUntil=Game.state.simulationTimeMs+250;
-          owner.eliseExecutionCooldown=3;
 
           owner.x=candidate.x+ux*(owner.radius+candidate.radius+5);
           owner.y=candidate.y+uy*(owner.radius+candidate.radius+5);
@@ -15521,12 +15521,14 @@ Game.register({
           candidate.takeDamage(hpBefore*3,"Elise • Hành Quyết",true,owner);
 
           if(candidate.hp<=0) {
-            candidate.eliseDaggerStacks=0;
-            candidate.eliseDaggerOwner=null;
-            candidate.eliseHealingLocked=false;
-            marked.delete(candidate);
-            lastHp.delete(candidate);
-          }
+  candidate.eliseDaggerStacks=0;
+  candidate.eliseDaggerOwner=null;
+  candidate.eliseHealingLocked=false;
+  marked.delete(candidate);
+  lastHp.delete(candidate);
+} else {
+  owner.eliseExecutionCooldown=3;
+}
           Game.state.updateHUD();
         }
       }
