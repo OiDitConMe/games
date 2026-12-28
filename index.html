@@ -15084,6 +15084,318 @@ skillConfig: BALL_SKILL_CONFIG,
 </script>
 <!-- ===== [MODULE: ball.castle] END ===== -->
 
+<!-- ===== [MODULE: ball.elise] START ===== -->
+<script data-game-module="ball.elise">
+Game.register({
+  id:"ball.elise",
+  version:"1.0.0",
+  requires:["core","arena.balls.data","arena.balls.skills","arena.ball_profiles","arena.hud_library","arena.ball_module_api","arena.engine","arena.vfx"],
+  priority:300350,
+  init(api){
+    const CFG={
+      hp:85,contact:5,speed:1.2,radius:18,
+      spinRange:2.75,spinDamage:10,spinSlow:.6,spinSlowTime:1,
+      firstDash:4.25,followDash:7,dashTime:.25,
+      extraDamage:5,missingBonus:.10,followDelay:.5,
+      skillCooldown:4,spinTime:.28,
+      knifeInterval:2.5,knifeSpeed:4,knifeDamage:1,
+      markRange:5,executeMult:3,executeRetry:3,
+      daggerDamageReduction:.01,daggerReductionCap:.8,
+      daggerHealBlockMult:3,daggerClearTime:3
+    };
+    const apiBall=()=>Game.state.BALL_MODULE_API;
+    const states=new WeakMap();
+    const alive=b=>!!b&&b.hp>0&&!b.isDead;
+    const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const enemies=o=>Game.state.getOpponents(o).filter(alive);
+    const marks=b=>b.eliseDaggerMarks||(b.eliseDaggerMarks={});
+    const markCount=(target,owner)=>Math.max(0,Number(marks(target)[String(owner.id)])||0);
+    const activeMarkCount=target=>{
+      const all=marks(target);let n=0;
+      for(const [id,v] of Object.entries(all)){
+        const owner=Game.state.getAllBalls().find(b=>String(b.id)===id);
+        if(owner&&(!owner.isDead||Number(owner.eliseDeadTimer||0)<CFG.daggerClearTime))n+=Math.max(0,Number(v)||0);
+      }
+      return n;
+    };
+    function stateOf(o){
+      let s=states.get(o);
+      if(!s){
+        s={phase:1,stage:"idle",timer:CFG.skillCooldown,follow:false,
+          crossed:false,dash:null,knives:[],projectiles:[],throwTimer:.25,
+          lockedTarget:null,deadTimer:0,lastHp:o.hp,executeCooldown:new Map()};
+        states.set(o,s);
+      }
+      return s;
+    }
+    function spin(o,s){
+      const range=o.radius*2*CFG.spinRange;
+      for(const t of enemies(o)){
+        if(dist(o,t)<=range+t.radius){
+          apiBall().damage(t,CFG.spinDamage,"Elise • Song Đao",o);
+          if(alive(t))apiBall().slow(t,CFG.spinSlowTime,CFG.spinSlow,o);
+          apiBall().particles(t.x,t.y,"#d9dce3",8,.8);
+        }
+      }
+      s.spinFlash=.28;
+      apiBall().shockwave(o.x,o.y,range,"rgba(190,190,205,.45)",2);
+    }
+    function segmentHit(a,b,t){
+      const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy||1;
+      const q=Math.max(0,Math.min(1,((t.x-a.x)*dx+(t.y-a.y)*dy)/len2));
+      const px=a.x+q*dx,py=a.y+q*dy;
+      return {hit:Math.hypot(t.x-px,t.y-py)<=t.radius+a.radius,progress:q};
+    }
+    function startDash(o,s,length,follow){
+      const list=enemies(o);
+      if(!list.length){s.stage="spinB";s.timer=CFG.spinTime;spin(o,s);return;}
+      const target=list.sort((a,b)=>dist(o,a)-dist(o,b))[0];
+      const dx=target.x-o.x,dy=target.y-o.y,d=Math.hypot(dx,dy)||1;
+      const ux=dx/d,uy=dy/d,travel=o.radius*2*length;
+      const end={x:o.x+ux*travel,y:o.y+uy*travel};
+      let crossed=[];
+      for(const t of list){
+        const h=segmentHit(o,end,t);
+        if(h.hit&&h.progress>0&&h.progress<=1)crossed.push({target:t,progress:h.progress});
+      }
+      crossed.sort((a,b)=>a.progress-b.progress);
+      let destination=end;
+      if(!follow&&crossed.length){
+        const first=crossed[0].target;
+        destination={x:first.x+ux*(first.radius+o.radius+2),y:first.y+uy*(first.radius+o.radius+2)};
+        s.crossed=true;
+      }
+      s.dash={x:o.x,y:o.y,startX:o.x,startY:o.y,endX:destination.x,endY:destination.y,
+        elapsed:0,duration:CFG.dashTime,follow,targets:follow?crossed.map(v=>v.target):crossed.slice(0,1).map(v=>v.target),
+        ux,uy,execute:false};
+      s.stage="dash";
+    }
+    function finishDash(o,s){
+      const d=s.dash;if(!d)return;
+      if(d.follow){
+        for(const t of d.targets){
+          if(!alive(t))continue;
+          const bonus=Math.max(0,t.maxHp-t.hp)*CFG.missingBonus;
+          apiBall().damage(t,CFG.extraDamage+bonus,"Elise • Truy Kích",o);
+          apiBall().particles(t.x,t.y,"#c9a66b",12,1.1);
+        }
+      }else if(d.targets.length&&alive(d.targets[0])){
+        apiBall().damage(d.targets[0],CFG.extraDamage,"Elise • Xuyên Kích",o);
+      }
+      s.dash=null;
+      s.stage="spinB";s.timer=CFG.spinTime;spin(o,s);
+    }
+    function startExecute(o,s,target){
+      if(!alive(target)||s.dash)return;
+      const now=Game.state.simulationTimeMs;
+      if((s.executeCooldown.get(target.id)||0)>now)return;
+      s.executeCooldown.set(target.id,now+CFG.executeRetry*1000);
+      const dx=target.x-o.x,dy=target.y-o.y,d=Math.hypot(dx,dy)||1;
+      s.dash={x:o.x,y:o.y,startX:o.x,startY:o.y,
+        endX:target.x+dx/d*(target.radius+o.radius+3),
+        endY:target.y+dy/d*(target.radius+o.radius+3),
+        elapsed:0,duration:CFG.dashTime,execute:true,target,
+        targets:[],ux:dx/d,uy:dy/d};
+      const hp=Math.max(0,target.hp);
+      if(hp>0){
+        target.takeDamage(hp*CFG.executeMult,"Elise • Ám Sát",true,o);
+        if(target.hp<=0){
+          delete marks(target)[String(o.id)];
+          apiBall().floatingText(target.x,target.y-target.radius-18,"✦ ÁM SÁT","#e8d6a8");
+        }
+      }
+      apiBall().particles(o.x,o.y,"#c5a56a",18,1.1);
+      s.stage="execute";
+    }
+    function addDagger(o,target){
+      const all=marks(target),id=String(o.id);
+      all[id]=(Number(all[id])||0)+1;
+      target.eliseHealLockOwner=id;
+      apiBall().floatingText(target.x,target.y-target.radius-16,`🗡 DAO GĂM ×${all[id]}`,"#d9dce3");
+      apiBall().particles(target.x,target.y,"#d7dce5",8,.7);
+    }
+    function throwKnife(o,s,target){
+      const dx=target.x-o.x,dy=target.y-o.y,d=Math.hypot(dx,dy)||1;
+      s.projectiles.push({x:o.x,y:o.y,vx:dx/d*Game.state.BASE_SPEED*CFG.knifeSpeed,
+        vy:dy/d*Game.state.BASE_SPEED*CFG.knifeSpeed,target,life:3});
+    }
+    function updateKnifePhase(o,s,dt){
+      s.throwTimer-=dt;
+      if(s.throwTimer<=0){
+        if(!alive(s.lockedTarget))s.lockedTarget=null;
+        if(!s.lockedTarget){
+          s.lockedTarget=enemies(o).sort((a,b)=>a.hp-b.hp)[0]||null;
+        }
+        if(s.lockedTarget)throwKnife(o,s,s.lockedTarget);
+        s.throwTimer=CFG.knifeInterval;
+      }
+      for(let i=s.projectiles.length-1;i>=0;i--){
+        const p=s.projectiles[i],t=p.target;
+        p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
+        if(!alive(t)||p.life<=0){s.projectiles.splice(i,1);continue;}
+        if(Math.hypot(p.x-t.x,p.y-t.y)<=t.radius+4){
+          apiBall().damage(t,CFG.knifeDamage,"Elise • Phi Đao",o);
+          addDagger(o,t);
+          s.projectiles.splice(i,1);
+          if(!alive(t))s.lockedTarget=null;
+        }
+      }
+      for(const t of enemies(o)){
+        const count=markCount(t,o);
+        if(count<=0)continue;
+        const range=t.radius*2*CFG.markRange;
+        if(dist(o,t)<=range+o.radius)startExecute(o,s,t);
+        if(s.dash)break;
+      }
+    }
+    function updateDash(o,s,dt){
+      const d=s.dash;if(!d)return;
+      d.elapsed=Math.min(d.duration,d.elapsed+dt);
+      const p=Math.min(1,d.elapsed/d.duration);
+      o.x=d.startX+(d.endX-d.startX)*p;
+      o.y=d.startY+(d.endY-d.startY)*p;
+      o.vx=0;o.vy=0;
+      if(p>=1){
+        if(d.execute){
+          const t=d.target;
+          if(alive(t)&&markCount(t,o)>0&&t.hp<=0)delete marks(t)[String(o.id)];
+          s.dash=null;s.stage="idle";
+        }else finishDash(o,s);
+      }
+    }
+    function updateOwner(o,dt,balls){
+      const s=stateOf(o);
+      if(o.isDead||o.hp<=0){
+        s.deadTimer+=dt;o.eliseDeadTimer=s.deadTimer;
+        if(s.deadTimer>=CFG.daggerClearTime){
+          for(const t of balls)if(t.eliseDaggerMarks)delete t.eliseDaggerMarks[String(o.id)];
+        }
+        return;
+      }
+      s.deadTimer=0;o.eliseDeadTimer=0;
+      if(s.phase===1&&o.hp<35){
+        s.phase=2;s.stage="idle";s.dash=null;s.projectiles=[];
+        s.throwTimer=.15;s.lockedTarget=null;
+        apiBall().floatingText(o.x,o.y-o.radius-24,"ELISE • SÁT THỦ","#e9c9a0");
+        apiBall().shockwave(o.x,o.y,90,"rgba(175,35,55,.65)",4);
+      }
+      if(s.dash){updateDash(o,s,dt);return;}
+      if(s.phase===2){updateKnifePhase(o,s,dt);return;}
+      if(s.spinFlash>0)s.spinFlash=Math.max(0,s.spinFlash-dt);
+      s.timer-=dt;
+      if(s.stage==="idle"&&s.timer<=0){
+        s.follow=false;s.crossed=false;s.stage="spinA";s.timer=CFG.spinTime;spin(o,s);
+      }else if(s.stage==="spinA"&&s.timer<=0){
+        startDash(o,s,s.follow?CFG.followDash:CFG.firstDash,s.follow);
+      }else if(s.stage==="spinB"&&s.timer<=0){
+        if(!s.follow&&s.crossed){
+          s.stage="waitFollow";s.timer=CFG.followDelay;
+        }else{
+          s.stage="idle";s.timer=CFG.skillCooldown;
+        }
+      }else if(s.stage==="waitFollow"&&s.timer<=0){
+        s.follow=true;s.stage="spinA";s.timer=CFG.spinTime;spin(o,s);
+      }
+    }
+    function updateFrame(balls,dt){
+      for(const o of balls)if(o.typeKey==="elise")updateOwner(o,dt,balls);
+      // Chặn mọi dạng hồi máu bằng cách khôi phục HP trước khi tăng trái phép.
+      for(const t of balls){
+        const n=activeMarkCount(t);
+        const locked=n*CFG.daggerHealBlockMult>=t.hp&&n>0;
+        if(locked&&t.hp>Number(t.eliseHpSnapshot??t.hp))t.hp=Number(t.eliseHpSnapshot);
+        t.eliseHpSnapshot=t.hp;
+      }
+    }
+    function drawUnder(o,ctx){
+      if(!alive(o))return;
+      const s=stateOf(o),time=Game.state.simulationTimeMs/1000;
+      ctx.save();ctx.globalCompositeOperation="lighter";
+      const aura=ctx.createRadialGradient(o.x,o.y,o.radius*.65,o.x,o.y,o.radius*2.15);
+      aura.addColorStop(0,"rgba(110,12,30,.12)");
+      aura.addColorStop(.7,"rgba(170,25,45,.10)");
+      aura.addColorStop(1,"rgba(170,25,45,0)");
+      ctx.fillStyle=aura;ctx.beginPath();ctx.arc(o.x,o.y,o.radius*2.15,0,Math.PI*2);ctx.fill();
+      if(s.phase===1){
+        for(let i=0;i<2;i++){
+          const a=time*5*(i?1:-1)+i*Math.PI;
+          ctx.save();ctx.translate(o.x,o.y);ctx.rotate(a);
+          ctx.strokeStyle="#d7dce4";ctx.lineWidth=2.2;ctx.shadowColor="#e1e5ed";ctx.shadowBlur=8;
+          ctx.beginPath();ctx.moveTo(o.radius*.45,-o.radius*.12);ctx.lineTo(o.radius*1.45,0);ctx.lineTo(o.radius*.45,o.radius*.12);ctx.stroke();
+          ctx.strokeStyle="#9e824e";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(o.radius*.65,0);ctx.lineTo(o.radius*1.35,0);ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+    function drawOverlay(o,ctx){
+      if(!alive(o))return;
+      const s=stateOf(o);
+      ctx.save();
+      ctx.strokeStyle="rgba(210,205,195,.65)";ctx.lineWidth=1.4;
+      ctx.shadowColor="#b7a58b";ctx.shadowBlur=8;
+      ctx.beginPath();ctx.arc(o.x,o.y,o.radius+2,0,Math.PI*2);ctx.stroke();
+      if(s.dash){
+        const d=s.dash,p=Math.min(1,d.elapsed/d.duration);
+        ctx.globalAlpha=1-p*.8;ctx.strokeStyle="#d2b16e";ctx.lineWidth=4;
+        ctx.shadowColor="#e7c783";ctx.shadowBlur=12;
+        ctx.beginPath();ctx.moveTo(d.startX,d.startY);ctx.lineTo(o.x,o.y);ctx.stroke();
+      }
+      for(const p of s.projectiles){
+        const a=Math.atan2(p.vy,p.vx);
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);
+        ctx.strokeStyle="#dce1e9";ctx.lineWidth=2.2;ctx.shadowColor="#d9e0ec";ctx.shadowBlur=7;
+        ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(7,0);ctx.lineTo(11,-2);ctx.lineTo(7,0);ctx.lineTo(11,2);ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    const runtime=Object.freeze({
+      init(o){stateOf(o);o.eliseHpSnapshot=o.hp;},
+      updateFrame,drawUnder,drawOverlay,
+      hasDebuffs(t){return activeMarkCount(t)>0;},
+      cleanse(){return 0;},
+      getState(o){const s=stateOf(o);return {phase:s.phase,daggers:activeMarkCount(o)};}
+    });
+
+    // Giảm sát thương đầu ra của mọi Ball đang mang Dao Găm.
+    const originalDamage=Ball.prototype.takeDamage;
+    if(!Ball.prototype._eliseDamageWrapped){
+      Object.defineProperty(Ball.prototype,"_eliseDamageWrapped",{value:true});
+      Ball.prototype.takeDamage=function(amount,source,bypassShield=false,attacker=null){
+        if(this.typeKey==="elise"&&(this.eliseExecuteInvuln||0)>0)return;
+        const stacks=activeMarkCount(this);
+        if(stacks>0)amount*=1-Math.min(CFG.daggerReductionCap,stacks*CFG.daggerDamageReduction);
+        return originalDamage.call(this,amount,source,bypassShield,attacker);
+      };
+    }
+    api.hooks.cancel("checkAllCollisions",ctx=>{
+      const [a,b]=ctx.args||[];
+      return !!((a?.typeKey==="elise"&&stateOf(a).dash)||(b?.typeKey==="elise"&&stateOf(b).dash));
+    });
+    api.hooks.after("endGame",ctx=>{
+      const loser=ctx.args?.[0];
+      if(loser?.typeKey==="elise"&&loser.isDead){loser.eliseDeadTimer=0;stateOf(loser).deadTimer=0;}
+    });
+
+    api.registerBall({
+      id:"elise",
+      stats:{
+        name:"Elise Ball",maxHp:CFG.hp,radius:CFG.radius,
+        speed:Game.state.BASE_SPEED*CFG.speed,
+        contactDmg:CFG.contact,icon:"🗡️",
+        color:"#641323",glow:"#a51f38"
+      },
+      details:"Elise: Song Đao, Phi Đao, Dao Găm và Ám Sát.",
+      runtime
+    });
+  },
+  update:null,render:null,onEvent:null,
+  save(api){return undefined;},load(api,data){},destroy(api){}
+});
+</script>
+<!-- ===== [MODULE: ball.elise] END ===== -->
+
 <!--
      DÁN NGUYÊN BLOCK MODULE MỚI NGAY DƯỚI DÒNG SLOT NÀY.
      Mỗi module phải có ID duy nhất và đăng ký bằng Game.register({...}).
