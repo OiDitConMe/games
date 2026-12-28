@@ -15129,7 +15129,7 @@ Game.register({
       if (!s) {
         s = {phase:1, timer:CFG.spinInterval, chain:0, chainTimer:0,
           angle:0, dashTimer:0, daggers:0, knifeTimer:0,
-          projectiles:[], healLock:false, oldHp:b.hp};
+          projectiles:[], healLock:false, oldHp:b.hp,dashTrail:null};
         states.set(b,s);
       }
       return s;
@@ -15149,6 +15149,7 @@ Game.register({
 
     function dash(owner,target,length,stopBehind,api,second=false) {
       if (!alive(owner) || !alive(target)) return false;
+      const startX=owner.x,startY=owner.y;
       const dx=target.x-owner.x, dy=target.y-owner.y;
       const d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d;
       const travel=owner.radius*2*length;
@@ -15169,6 +15170,7 @@ Game.register({
         owner.y=hit.y-uy*(owner.radius+hit.radius+2);
         api.damage(hit,CFG.hitBonus,"Elise • Xuyên Kích",owner);
         api.particles(hit.x,hit.y,"#c9a46b",14,1.1);
+        getState(owner).dashTrail={x1:startX,y1:startY,x2:owner.x,y2:owner.y,t:0.22};
         return true;
       }
 
@@ -15182,7 +15184,8 @@ Game.register({
           api.particles(e.x,e.y,"#c9a46b",8,.9);
         }
       }
-      return crossed.length>0;
+getState(owner).dashTrail={x1:startX,y1:startY,x2:owner.x,y2:owner.y,t:0.22};
+return crossed.length>0;
     }
 
     api.registerBall({
@@ -15213,14 +15216,14 @@ Game.register({
               api.floatingText(owner.x,owner.y-owner.radius-20,"ELISE · HUNT MODE","#e8a5a9");
             }
 
-            s.angle+=dt*7;
+            s.angle+=dt*7;if(s.dashTrail){s.dashTrail.t-=dt;if(s.dashTrail.t<=0)s.dashTrail=null;}
 
             if (s.phase===1) {
               if (s.chain>0) {
                 s.chainTimer-=dt;
                 if (s.chainTimer<=0) {
                   const target=api.getOpponents(owner).sort((a,b)=>dist(owner,a)-dist(owner,b))[0];
-                  if (target) dash(owner,target,CFG.dashTwo,false,api,true);
+                  if (target) {spin(owner,api.getOpponents(owner),api);dash(owner,target,CFG.dashTwo,false,api,true);}
                   s.chain=0;
                   s.timer=CFG.spinInterval;
                 }
@@ -15309,6 +15312,21 @@ Game.register({
           ctx.restore();
 
           for(const p of s.projectiles||[]){
+            if(s.dashTrail){
+  const t=Math.max(0,s.dashTrail.t/.22);
+  ctx.save();
+  ctx.globalAlpha=t*.8;
+  ctx.strokeStyle="#e5c58b";
+  ctx.lineWidth=owner.radius*.48*t;
+  ctx.lineCap="round";
+  ctx.shadowColor="#d5a85f";
+  ctx.shadowBlur=12*t;
+  ctx.beginPath();
+  ctx.moveTo(s.dashTrail.x1,s.dashTrail.y1);
+  ctx.lineTo(s.dashTrail.x2,s.dashTrail.y2);
+  ctx.stroke();
+  ctx.restore();
+}
             ctx.save();
             ctx.strokeStyle="rgba(210,185,140,.35)";
             ctx.lineWidth=2;
