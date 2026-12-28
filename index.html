@@ -15196,6 +15196,7 @@ Game.register({
         endY:target.y+dy/d*(target.radius+o.radius+3),
         elapsed:0,duration:CFG.dashTime,execute:true,target,
         targets:[],ux:dx/d,uy:dy/d};
+      o.eliseExecuteInvuln=CFG.dashTime;
       const hp=Math.max(0,target.hp);
       if(hp>0){
         target.takeDamage(hp*CFG.executeMult,"Elise • Ám Sát",true,o);
@@ -15251,6 +15252,7 @@ Game.register({
     function updateDash(o,s,dt){
       const d=s.dash;if(!d)return;
       d.elapsed=Math.min(d.duration,d.elapsed+dt);
+      if(d.execute)o.eliseExecuteInvuln=Math.max(0,d.duration-d.elapsed);
       const p=Math.min(1,d.elapsed/d.duration);
       o.x=d.startX+(d.endX-d.startX)*p;
       o.y=d.startY+(d.endY-d.startY)*p;
@@ -15258,8 +15260,8 @@ Game.register({
       if(p>=1){
         if(d.execute){
           const t=d.target;
-          if(alive(t)&&markCount(t,o)>0&&t.hp<=0)delete marks(t)[String(o.id)];
-          s.dash=null;s.stage="idle";
+          if(t&&(t.hp<=0||t.isDead))delete marks(t)[String(o.id)];
+        o.eliseExecuteInvuln=0;s.dash=null;s.stage="idle";
         }else finishDash(o,s);
       }
     }
@@ -15363,8 +15365,8 @@ Game.register({
     if(!Ball.prototype._eliseDamageWrapped){
       Object.defineProperty(Ball.prototype,"_eliseDamageWrapped",{value:true});
       Ball.prototype.takeDamage=function(amount,source,bypassShield=false,attacker=null){
-        if(this.typeKey==="elise"&&(this.eliseExecuteInvuln||0)>0)return;
-        const stacks=activeMarkCount(this);
+        const stacks=attacker?activeMarkCount(attacker):0;
+if(stacks>0)amount*=1-Math.min(CFG.daggerReductionCap,stacks*CFG.daggerDamageReduction);
         if(stacks>0)amount*=1-Math.min(CFG.daggerReductionCap,stacks*CFG.daggerDamageReduction);
         return originalDamage.call(this,amount,source,bypassShield,attacker);
       };
@@ -15381,7 +15383,7 @@ Game.register({
     api.registerBall({
       id:"elise",
       stats:{
-        name:"Elise Ball",maxHp:CFG.hp,radius:CFG.radius,
+        name:"Elise Ball",hp:CFG.hp,maxHp:CFG.hp,radius:CFG.radius,
         speed:Game.state.BASE_SPEED*CFG.speed,
         contactDmg:CFG.contact,icon:"🗡️",
         color:"#641323",glow:"#a51f38"
